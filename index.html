@@ -841,6 +841,190 @@
         .tool-btn svg { width: 43px; height: 43px; }
         .fab { width: 66px; height: 66px; }
       }
+      /* ================= ATTRIBUTE BUTTS + LOADOUT ================= */
+      .enemy-bar { height: 152px; }
+      .bubble { height: 44px; flex-basis: 44px; }
+      .butt-info {
+        font-size: .7rem; font-weight: 900; color: #8a5a28; line-height: 1.2;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .butt-badge {
+        position: absolute; left: 66%; top: 33%; z-index: 11; pointer-events: none;
+        transform: translateX(-50%) rotate(-8deg);
+        width: 52px; height: 52px; border-radius: 50%;
+        background: rgba(255,253,244,.94); border: 3.5px solid #3a2418;
+        box-shadow: 0 4px 0 rgba(58,36,24,.8);
+        display: grid; place-items: center; font-size: 1.75rem; line-height: 1;
+      }
+      .stage[data-butt="iron"] svg.scene { filter: contrast(1.08) saturate(.82); }
+      .stage[data-butt="ninja"] svg.scene { filter: brightness(.94) saturate(.9); }
+      .stage[data-butt="jelly"] svg.scene { filter: saturate(1.35) brightness(1.04); }
+      .stage[data-butt="capital"] svg.scene { filter: sepia(.28) saturate(1.1); }
+      .stage[data-butt="magic"] svg.scene { filter: hue-rotate(-14deg) saturate(1.2); }
+      .stage[data-butt="frost"] svg.scene { filter: brightness(1.09) saturate(.78); }
+      .stage[data-butt="king"] svg.scene { filter: sepia(.22) saturate(1.25); }
+      .attr-toast {
+        position: absolute; left: 50%; top: 16.5%; transform: translate(-50%,-50%) scale(.8) rotate(-1.5deg);
+        z-index: 23; pointer-events: none; white-space: nowrap; max-width: 94%;
+        background: #3a2418; color: #ffd94d; border: 3px solid #ffd94d; border-radius: 999px;
+        padding: 4px 16px; font-weight: 900; font-size: .95rem;
+        box-shadow: 0 5px 0 rgba(58,36,24,.7); opacity: 0; transition: opacity .18s, transform .22s cubic-bezier(.2,1.5,.4,1);
+      }
+      .attr-toast.on { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(-1.5deg); }
+      .clone-el {
+        position: absolute; top: 47%; z-index: 10; pointer-events: none; display: none;
+        transform: translate(-50%,-50%); text-align: center; opacity: .62;
+        filter: grayscale(.35) drop-shadow(0 0 12px rgba(139,92,246,.9));
+      }
+      .clone-el.on { display: block; animation: cloneFlicker .18s steps(2) infinite; }
+      .clone-el .clone-icon { font-size: clamp(3.4rem,15vw,5rem); line-height: 1; display: block; }
+      .clone-el .clone-name {
+        display: inline-block; background: #5b2ea6; color: #fff; border: 2.5px solid #3a2418;
+        border-radius: 999px; padding: 0 10px; font-size: .7rem; font-weight: 900; line-height: 1.6;
+      }
+      @keyframes cloneFlicker { 50% { opacity: .38; margin-left: 3px; } }
+      .king-shield {
+        position: absolute; left: 50%; top: 47%; width: 72%; max-width: 430px; aspect-ratio: 1.35;
+        transform: translate(-50%,-50%); z-index: 9; pointer-events: none; display: none;
+        clip-path: polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+        background:
+          linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,240,180,.9) 48%, rgba(255,255,255,0) 62%),
+          radial-gradient(circle at 50% 42%, rgba(255,217,77,.30), rgba(245,166,35,.40) 62%, rgba(200,120,10,.55));
+        background-size: 240% 100%, 100% 100%;
+        animation: shieldShine 1.9s linear infinite;
+        filter: drop-shadow(0 0 12px rgba(255,190,0,.9));
+      }
+      .king-shield.on { display: block; }
+      .king-shield.cracked {
+        background:
+          linear-gradient(38deg, transparent 46%, rgba(255,255,255,.95) 47%, transparent 49%),
+          linear-gradient(-52deg, transparent 44%, rgba(255,255,255,.9) 45%, transparent 47%),
+          radial-gradient(circle at 50% 42%, rgba(255,217,77,.3), rgba(245,166,35,.45) 62%, rgba(200,120,10,.6));
+      }
+      .king-shield-label {
+        position: absolute; left: 50%; top: 20%; transform: translateX(-50%); z-index: 10;
+        display: none; pointer-events: none; white-space: nowrap;
+        background: #ffd94d; color: #7a2b00; border: 3px solid #3a2418; border-radius: 999px;
+        padding: 2px 14px; font-weight: 900; font-size: .85rem; box-shadow: 0 4px 0 rgba(58,36,24,.85);
+      }
+      .king-shield-label.on { display: block; }
+      .shield.elem-fire { filter: drop-shadow(0 0 9px rgba(255,90,40,.95)) hue-rotate(150deg) saturate(1.6); }
+      .shield.elem-ice { filter: drop-shadow(0 0 9px rgba(120,220,255,.95)) brightness(1.15); }
+      .shield.elem-bolt { filter: drop-shadow(0 0 9px rgba(255,220,60,.95)) hue-rotate(55deg) saturate(1.7); }
+      .weapon-stage.frozen { filter: drop-shadow(0 6px 4px rgba(58,36,24,.35)) hue-rotate(160deg) saturate(.7) brightness(1.25); }
+      .frozen-badge {
+        position: absolute; left: 50%; top: 30%; transform: translate(-50%,-50%); z-index: 13;
+        display: none; pointer-events: none; white-space: nowrap;
+        background: #dff4ff; color: #1c5d8a; border: 3px solid #3a6ea5; border-radius: 999px;
+        padding: 3px 16px; font-weight: 900; font-size: .95rem; box-shadow: 0 4px 0 rgba(58,36,24,.7);
+      }
+      .frozen-badge.on { display: block; }
+      #gameScreen.boss-mode .buff-bar { grid-template-columns: repeat(2,1fr); }
+      #gameScreen.boss-mode .buff-btn { flex-direction: row; justify-content: center; gap: 7px; padding: 6px 4px 8px; }
+      #gameScreen.boss-mode .buff-btn .buff-icon { font-size: 1.5rem; }
+      #gameScreen.boss-mode .buff-btn .buff-name { font-size: .82rem; }
+      #gameScreen.boss-mode .fab { bottom: calc(202px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .sw-butt-iron { background: radial-gradient(circle at 22% 30%, #d8dde3 3px, #7d848e 4px, transparent 5px), radial-gradient(circle at 72% 62%, #d8dde3 3px, #7d848e 4px, transparent 5px), repeating-linear-gradient(90deg,#8a919c 0 16px,#6b7280 16px 18px); }
+      .sw-butt-ninja { background: repeating-linear-gradient(45deg,#16161c 0 12px,#3b2a63 12px 17px,#16161c 17px 29px); }
+      .sw-butt-jelly { background: radial-gradient(circle at 30% 35%, rgba(255,255,255,.9) 4px, transparent 8px), radial-gradient(circle at 70% 68%, rgba(255,255,255,.75) 3px, transparent 7px), linear-gradient(135deg,#ffb3d1,#ff7eb0 60%,#f95d9b); }
+      .sw-butt-capital { background: repeating-linear-gradient(90deg,#1f2a44 0 9px,#31456e 9px 11px); box-shadow: inset 0 8px 0 #f5b90d; }
+      .sw-butt-magic { background: radial-gradient(circle at 26% 30%, #ffd94d 2.5px, transparent 4px), radial-gradient(circle at 68% 58%, #fff 2px, transparent 3.5px), radial-gradient(circle at 46% 78%, #ffd94d 2px, transparent 3.5px), linear-gradient(150deg,#3b2a7a,#1e1445); }
+      .sw-butt-frost { background: linear-gradient(135deg,#dff4ff,#8fd8f2 55%,#4aa3c7); }
+      .sw-butt-king { background: radial-gradient(circle at 50% 40%, #ffd94d 5px, transparent 8px), linear-gradient(150deg,#a32436,#6e1423); box-shadow: inset 0 0 0 3px rgba(255,217,77,.65); }
+      .butts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .butt-btn {
+        border: 3px solid #3a2418; border-radius: 16px; background: #fff; padding: 8px 10px;
+        box-shadow: 0 3px 0 rgba(58,36,24,.85); color: #3a2418; text-align: left;
+        display: flex; gap: 9px; align-items: center; min-width: 0;
+      }
+      .butt-btn .butt-emoji { font-size: 1.9rem; line-height: 1; flex: 0 0 auto; }
+      .butt-btn .butt-meta { min-width: 0; }
+      .butt-btn .butt-name { display: block; font-weight: 900; font-size: .98rem; line-height: 1.2; }
+      .butt-btn .butt-desc { display: block; font-size: .68rem; font-weight: 700; color: #9a6a3f; line-height: 1.35; }
+      .butt-btn[aria-pressed="true"] { background: #ffd23f; transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
+      .butt-btn[disabled] { opacity: .5; }
+      /* loadout modal */
+      .loadout-modal {
+        position: fixed; inset: 0; z-index: 90; display: none; place-items: center; padding: 12px;
+        background: rgba(40,24,16,.58);
+      }
+      .loadout-modal.on { display: grid; }
+      .loadout-card {
+        width: min(100%,520px); max-height: 96dvh; overflow-y: auto; background: #fffdf4;
+        border: 4px solid #3a2418; border-radius: 26px; box-shadow: 0 10px 0 rgba(58,36,24,.9);
+        padding: 14px 16px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        animation: cardPop .38s cubic-bezier(.2,1.5,.4,1);
+      }
+      .loadout-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .loadout-head h2 { font-family: "ZCOOL KuaiLe", sans-serif; margin: 0; color: #5b2ea6; font-size: clamp(1.45rem,6vw,2rem); line-height: 1.1; }
+      .loadout-reveal {
+        margin-top: 10px; border: 3.5px solid #3a2418; border-radius: 20px; padding: 10px 12px;
+        background: linear-gradient(150deg,#efe6ff,#fff3d6); box-shadow: 0 4px 0 rgba(58,36,24,.85);
+        display: flex; gap: 12px; align-items: center; text-align: left;
+      }
+      .loadout-reveal .lr-emoji { font-size: 2.3rem; line-height: 1; flex: 0 0 auto; }
+      .loadout-reveal .lr-k { font-size: .7rem; font-weight: 900; letter-spacing: .14em; color: #5b2ea6; }
+      .loadout-reveal .lr-name { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.32rem; line-height: 1.15; color: #3a2418; }
+      .loadout-reveal .lr-desc { font-weight: 800; font-size: .85rem; color: #7a4a21; line-height: 1.45; }
+      .loadout-reveal .lr-pants { font-weight: 900; font-size: .76rem; color: #9a6a3f; }
+      .loadout-note { margin: 9px 2px 6px; font-weight: 900; color: #7a4a21; font-size: .92rem; text-align: left; }
+      .loadout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .loadout-weapons { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; }
+      .loadout-weapon-btn {
+        position: relative; border: 3px solid #3a2418; border-radius: 14px; background: #fff;
+        box-shadow: 0 3px 0 rgba(58,36,24,.85); padding: 5px 2px 6px; color: #3a2418; text-align: center;
+      }
+      .loadout-weapon-btn svg { width: 30px; height: 30px; display: block; margin: 0 auto; overflow: visible; }
+      .loadout-weapon-btn .lw-name { display: block; font-weight: 900; font-size: .8rem; line-height: 1.15; }
+      .loadout-weapon-btn .lo-check {
+        position: absolute; top: -9px; right: -6px; width: 26px; height: 26px; border-radius: 50%;
+        background: #e33f2e; color: #fff; border: 2.5px solid #3a2418; font-weight: 900;
+        display: none; place-items: center; font-size: .85rem; line-height: 1; z-index: 2;
+      }
+      .loadout-weapon-btn[aria-pressed="true"] { background: #ffd23f; transform: translateY(2px) rotate(-.6deg); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
+      .loadout-weapon-btn[aria-pressed="true"] .lo-check { display: grid; }
+      html[lang="en"] .loadout-weapon-btn .lw-name { font-size: .68rem; }
+      .loadout-btn {
+        position: relative; border: 3px solid #3a2418; border-radius: 16px; background: #fff;
+        box-shadow: 0 3px 0 rgba(58,36,24,.85); padding: 6px 9px 7px; color: #3a2418;
+        display: flex; gap: 9px; align-items: center; text-align: left; min-width: 0;
+      }
+      .loadout-btn .lo-icon { font-size: 1.45rem; line-height: 1; flex: 0 0 auto; }
+      .loadout-btn .lo-meta { min-width: 0; }
+      .loadout-btn .lo-name { display: block; font-weight: 900; font-size: .95rem; line-height: 1.2; }
+      .loadout-btn .lo-desc { display: block; font-size: .66rem; font-weight: 700; color: #9a6a3f; line-height: 1.35; }
+      .loadout-btn .lo-check {
+        position: absolute; top: -9px; right: -6px; width: 26px; height: 26px; border-radius: 50%;
+        background: #e33f2e; color: #fff; border: 2.5px solid #3a2418; font-weight: 900;
+        display: none; place-items: center; font-size: .85rem; line-height: 1;
+      }
+      .loadout-btn[aria-pressed="true"] { background: #ffd23f; transform: translateY(2px) rotate(-.6deg); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
+      .loadout-btn[aria-pressed="true"] .lo-check { display: grid; }
+      .loadout-btns { display: flex; gap: 9px; margin-top: 12px; position: sticky; bottom: 0; background: #fffdf4; padding: 8px 0 2px; }
+      .loadout-btns button {
+        border: 3.5px solid #3a2418; border-radius: 18px; padding: 11px 8px;
+        font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.12rem; box-shadow: 0 5px 0 rgba(58,36,24,.9);
+        background: #fffdf4; color: #3a2418;
+      }
+      .loadout-btns button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(58,36,24,.9); }
+      #loadoutBackBtn { flex: 0 0 auto; }
+      #loadoutRandomBtn { flex: 1; background: #d8f3f0; }
+      #loadoutEnterBtn { flex: 1.5; background: linear-gradient(180deg,#8b5cf6,#5b2ea6); color: #fff; text-shadow: 0 2px 0 rgba(58,36,24,.4); }
+      #loadoutEnterBtn[disabled] { opacity: .42; filter: grayscale(.6); }
+      html[lang="en"] .loadout-head h2, html[lang="en"] .loadout-reveal .lr-name,
+      html[lang="en"] .loadout-btns button { font-family: "Fredoka", sans-serif; font-weight: 700; }
+      html[lang="en"] .butt-info { font-size: .64rem; }
+      html[lang="en"] .butt-btn .butt-name { font-size: .86rem; }
+      @media (max-width: 420px) {
+        .enemy-bar { height: 146px; }
+        .butt-badge { width: 46px; height: 46px; font-size: 1.55rem; }
+        .loadout-grid { gap: 7px; }
+        .loadout-btn { padding: 7px 8px 8px; }
+        .loadout-btn .lo-icon { font-size: 1.5rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .clone-el.on, .king-shield { animation: none !important; }
+      }
       @media (prefers-reduced-motion: reduce) {
         #legL, #legR, .cover-leg-l, .cover-leg-r, .charge-btn.full, .start-btn, .fab,
         .avatar-frame.dizzy-on .dizzy { animation: none !important; }
@@ -1116,6 +1300,7 @@
             <div class="momentum-track" id="momentumTrack"><div class="momentum-fill" id="momentumFill"></div></div>
             <span class="lbl" id="momentumNum">1000</span>
           </div>
+          <div class="butt-info" id="buttInfo">🍑 普通屁股 · 无属性，纯纯挨打</div>
           <div class="stat-line">
             <span id="chipScore"><span id="scoreLbl">分数</span> <b id="statScore">0</b></span>
             <span id="chipCombo"><span id="comboLbl">连击</span> <b id="statCombo">×0</b></span>
@@ -1188,6 +1373,51 @@
                 <path d="M14 22 C8 14 18 6 14 14 C10 6 20 14 14 22 Z" fill="#e7548c" transform="translate(2 2) scale(1.15)"/>
                 <circle cx="40" cy="38" r="3.4" fill="#fff"/><circle cx="42" cy="12" r="2.6" fill="#fff"/>
                 <circle cx="10" cy="44" r="2.6" fill="#ffd23f"/>
+              </pattern>
+              <pattern id="pat-butt-iron" width="56" height="56" patternUnits="userSpaceOnUse">
+                <rect width="56" height="56" fill="#8a919c"/>
+                <rect width="26" height="56" fill="#7d848e"/><rect x="28" width="26" height="56" fill="#98a0ab"/>
+                <path d="M0 28 L56 28" stroke="#5a6068" stroke-width="3"/>
+                <g fill="#d8dde3" stroke="#4a4e59" stroke-width="1.6">
+                  <circle cx="9" cy="10" r="3.4"/><circle cx="47" cy="10" r="3.4"/>
+                  <circle cx="9" cy="46" r="3.4"/><circle cx="47" cy="46" r="3.4"/><circle cx="28" cy="28" r="3.4"/>
+                </g>
+              </pattern>
+              <pattern id="pat-butt-ninja" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                <rect width="52" height="52" fill="#16161c"/><rect width="12" height="52" fill="#3b2a63"/>
+                <rect x="18" width="3" height="52" fill="#5b2ea6"/>
+                <circle cx="38" cy="14" r="3" fill="#e33f2e"/><circle cx="38" cy="40" r="3" fill="#e33f2e"/>
+              </pattern>
+              <pattern id="pat-butt-jelly" width="58" height="58" patternUnits="userSpaceOnUse">
+                <rect width="58" height="58" fill="#ff8fb5"/>
+                <circle cx="16" cy="18" r="11" fill="#ffb3d1"/><circle cx="44" cy="42" r="13" fill="#ff7eb0"/>
+                <ellipse cx="12" cy="13" rx="5" ry="3.4" fill="#fff" opacity=".85" transform="rotate(-24 12 13)"/>
+                <ellipse cx="40" cy="36" rx="6" ry="4" fill="#fff" opacity=".8" transform="rotate(-24 40 36)"/>
+                <circle cx="50" cy="12" r="3" fill="#ffd6e7"/><circle cx="8" cy="48" r="2.6" fill="#ffd6e7"/>
+              </pattern>
+              <pattern id="pat-butt-capital" width="34" height="34" patternUnits="userSpaceOnUse">
+                <rect width="34" height="34" fill="#1f2a44"/><rect x="6" width="2.6" height="34" fill="#31456e"/>
+                <rect x="20" width="2.6" height="34" fill="#31456e"/>
+                <text x="13" y="24" font-size="15" font-weight="900" fill="#f5b90d">¥</text>
+              </pattern>
+              <pattern id="pat-butt-magic" width="62" height="62" patternUnits="userSpaceOnUse">
+                <rect width="62" height="62" fill="#2b1e5e"/>
+                <circle cx="48" cy="14" r="8" fill="#ffd94d"/><circle cx="44" cy="11" r="7" fill="#2b1e5e"/>
+                <path d="M16 8 L19 16 L27 19 L19 22 L16 30 L13 22 L5 19 L13 16 Z" fill="#ffd94d"/>
+                <path d="M40 38 L42 44 L48 46 L42 48 L40 54 L38 48 L32 46 L38 44 Z" fill="#fff"/>
+                <circle cx="12" cy="50" r="2.4" fill="#fff"/><circle cx="56" cy="44" r="2" fill="#ffd94d"/>
+              </pattern>
+              <pattern id="pat-butt-frost" width="54" height="54" patternUnits="userSpaceOnUse">
+                <rect width="54" height="54" fill="#a8dcf2"/>
+                <path d="M8 48 L20 14 L32 48 Z" fill="#dff4ff" stroke="#4aa3c7" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M30 50 L42 24 L52 50 Z" fill="#8fd8f2" stroke="#3a8ab5" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M20 14 L20 48 M42 24 L42 50" stroke="#7ec8e3" stroke-width="2"/>
+              </pattern>
+              <pattern id="pat-butt-king" width="58" height="58" patternUnits="userSpaceOnUse">
+                <rect width="58" height="58" fill="#8a1f2e"/>
+                <path d="M14 34 L14 20 L22 28 L29 14 L36 28 L44 20 L44 34 Z" fill="#ffd94d" stroke="#b8860b" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="14" y="36" width="30" height="5" rx="2" fill="#f5b90d"/>
+                <circle cx="10" cy="10" r="2.4" fill="#ffd94d"/><circle cx="50" cy="48" r="2.4" fill="#ffd94d"/>
               </pattern>
               <radialGradient id="holeShade" cx="50%" cy="42%" r="65%">
                 <stop offset="0%" stop-color="#5d3a2c"/><stop offset="70%" stop-color="#472a20"/><stop offset="100%" stop-color="#33201a"/>
@@ -1275,6 +1505,12 @@
           <div class="cd-half left" id="cdHalfL" aria-hidden="true"></div>
           <div class="cd-half right" id="cdHalfR" aria-hidden="true"></div>
         </div>
+        <div class="butt-badge" id="buttBadge" aria-hidden="true">🍑</div>
+        <div class="clone-el" id="cloneEl" aria-hidden="true"><span class="clone-icon">🍑</span><span class="clone-name" id="cloneName">残影</span></div>
+        <div class="king-shield" id="kingShield" aria-hidden="true"></div>
+        <div class="king-shield-label" id="kingShieldLabel">👑 共享护盾 · 蓄满击碎！</div>
+        <div class="frozen-badge" id="frozenBadge">❄️ 道具冻住了！连点轻击解冻</div>
+        <div class="attr-toast" id="attrToast" aria-hidden="true"></div>
         <div class="shield-layer" id="shieldLayer" aria-hidden="true"></div>
         <div class="hazard-layer" id="hazardLayer" aria-hidden="true"></div>
         <div class="boss-overlay" aria-hidden="true">
@@ -1341,6 +1577,7 @@
           <div class="tabs" id="drawerTabs" role="tablist" aria-label="菜单页签">
             <button type="button" class="tab-btn" id="tabTools" role="tab" aria-selected="true">道具</button>
             <button type="button" class="tab-btn" id="tabPants" role="tab" aria-selected="false">裤子</button>
+            <button type="button" class="tab-btn" id="tabButts" role="tab" aria-selected="false">屁股</button>
           </div>
           <button type="button" class="drawer-close" id="drawerClose" aria-label="关闭菜单">✕</button>
         </div>
@@ -1365,6 +1602,10 @@
           </div>
           <div class="pants-grid" id="pantsGrid"></div>
         </div>
+        <div class="drawer-pane" id="paneButts" hidden>
+          <div class="pane-note"><span id="buttsNote">自由模式任选一款屁股，属性立刻生效</span></div>
+          <div class="butts-grid" id="buttsGrid"></div>
+        </div>
       </section>
       <div class="boss-modal" id="bossModal" role="dialog" aria-modal="true" aria-label="Boss讨伐结算">
         <div class="boss-card">
@@ -1379,6 +1620,9 @@
             <div><span class="k" id="bsKTime">讨伐用时</span><span class="v" id="bsTime">0秒</span></div>
             <div><span class="k" id="bsKRage">怒气爆发</span><span class="v" id="bsRage">0</span></div>
             <div><span class="k" id="bsKFriendly">误伤友军</span><span class="v" id="bsFriendly">0</span></div>
+            <div class="wide"><span class="k" id="bsKButt">本局屁股</span><span class="v combo-list" id="bsButt">🍑 普通屁股</span></div>
+            <div class="wide"><span class="k" id="bsKWeapons">携带武器</span><span class="v combo-list" id="bsWeapons">无</span></div>
+            <div class="wide"><span class="k" id="bsKLoadout">携带增益</span><span class="v combo-list" id="bsLoadout">无</span></div>
             <div class="wide"><span class="k" id="bsKCombos">触发组合技</span><span class="v combo-list" id="bsCombos">无</span></div>
           </div>
           <p class="boss-rating" id="bossRating"></p>
@@ -1389,6 +1633,33 @@
         </div>
       </div>
     </main>
+
+    <div class="loadout-modal" id="loadoutModal" role="dialog" aria-modal="true" aria-label="Boss讨伐配装">
+      <div class="loadout-card">
+        <div class="loadout-head">
+          <h2 id="loadoutTitle">⚔️ 入场配装</h2>
+          <button type="button" class="lang-btn" id="loadoutLangBtn" aria-label="切换语言 / Switch language"><span id="loadoutLangZh">中文</span> / <span id="loadoutLangEn">EN</span></button>
+        </div>
+        <div class="loadout-reveal">
+          <span class="lr-emoji" id="lrEmoji">🍑</span>
+          <span>
+            <span class="lr-k" id="lrK">本局随机屁股</span>
+            <span class="lr-name" id="lrName">普通屁股</span>
+            <span class="lr-desc" id="lrDesc" style="display:block">无属性，纯纯挨打</span>
+            <span class="lr-pants" id="lrPants">自带裤子：蓝牛仔裤</span>
+          </span>
+        </div>
+        <p class="loadout-note" id="loadoutWeaponNote">选 2 件武器携带入场，局内只能在这 2 件间切换（已选 0/2）</p>
+        <div class="loadout-weapons" id="loadoutWeapons"></div>
+        <p class="loadout-note" id="loadoutNote">针对这颗屁股挑 2 件增益携带入场，每件本局可用 2 次（已选 0/2）</p>
+        <div class="loadout-grid" id="loadoutGrid"></div>
+        <div class="loadout-btns">
+          <button type="button" id="loadoutBackBtn">返回</button>
+          <button type="button" id="loadoutRandomBtn">🎲 随机配装</button>
+          <button type="button" id="loadoutEnterBtn" disabled>入场讨伐！</button>
+        </div>
+      </div>
+    </div>
 
     <input type="file" id="fileInput" accept="image/*" hidden />
 
@@ -1428,8 +1699,64 @@
           { id: "pajama",      name: "条纹睡裤", nameEn: "Striped PJs", waist: "#4aa3c7", stitch: "#ffffff", shorts: false },
           { id: "camo",        name: "迷彩裤", nameEn: "Camo Pants",   waist: "#4c5b36", stitch: "#d8e0b8", shorts: false },
           { id: "leather",     name: "皮裤", nameEn: "Leather Pants",     waist: "#1c1224", stitch: "#c9a6e0", shorts: false },
-          { id: "pink",        name: "粉色短裤", nameEn: "Pink Shorts", waist: "#e7548c", stitch: "#ffffff", shorts: true }
+          { id: "pink",        name: "粉色短裤", nameEn: "Pink Shorts", waist: "#e7548c", stitch: "#ffffff", shorts: true },
+          { id: "butt-iron",    name: "铆钉钢板裤", nameEn: "Riveted Steel-Plate Pants", waist: "#5a6068", stitch: "#ffd23f", shorts: false, butt: true },
+          { id: "butt-ninja",   name: "黑色忍者裤", nameEn: "Black Ninja Pants", waist: "#16161c", stitch: "#8b5cf6", shorts: false, butt: true },
+          { id: "butt-jelly",   name: "果冻质感裤", nameEn: "Jelly Pants", waist: "#f95d9b", stitch: "#ffffff", shorts: false, butt: true },
+          { id: "butt-capital", name: "西装裤·金腰带", nameEn: "Suit Pants · Gold Belt", waist: "#f5b90d", stitch: "#f5b90d", shorts: false, butt: true },
+          { id: "butt-magic",   name: "星空法师裤", nameEn: "Starry Wizard Pants", waist: "#1e1445", stitch: "#ffd94d", shorts: false, butt: true },
+          { id: "butt-frost",   name: "冰晶装甲裤", nameEn: "Ice-Crystal Armor Pants", waist: "#4aa3c7", stitch: "#ffffff", shorts: false, butt: true },
+          { id: "butt-king",    name: "皇冠·金色披风", nameEn: "Crown · Golden Cape", waist: "#f5b90d", stitch: "#ffd94d", shorts: false, butt: true }
         ];
+        /* ----- eight butts: regular + seven with powers ----- */
+        var BUTTS = [
+          { id: "normal",  emoji: "🍑", name: "普通屁股", nameEn: "Regular Butt", pantsId: "denim-blue",
+            desc: "无属性，纯纯挨打", descEn: "No powers. Just a butt.", shortEn: "No powers",
+            lines: ["普通屁股就没人权吗？！", "我没有技能，我只有尊严！", "别看我普通，我很耐打的！"],
+            linesEn: ["Do regular butts have no rights?!", "I have no powers, only dignity!", "I may be ordinary, but I'm durable!"] },
+          { id: "iron",    emoji: "🛡️", name: "铁腚将军", nameEn: "General Ironcheeks", pantsId: "butt-iron",
+            desc: "轻击弹反，蓄力破甲", descEn: "Light taps bounce off; charged hits crack the armor", shortEn: "Bounce light taps, crack armor",
+            lines: ["铛！本将军的钢板裤岂是轻拍能破的！", "蓄力？！你这是要攻城啊！", "装甲在响，我的心也在响！", "轻点拍，铆钉会疼的！"],
+            linesEn: ["CLANG! The General's steel plates laugh at light taps!", "Charging up?! Is this a siege?!", "My armor is ringing. So is my heart!", "Easy — the rivets have feelings too!"] },
+          { id: "ninja",   emoji: "🥷", name: "忍者之臀", nameEn: "Ninja Buns", pantsId: "butt-ninja",
+            desc: "左右闪避，制造残影分身", descEn: "Dodges sideways and leaves an afterimage", shortEn: "Afterimage dodge",
+            lines: ["你打中的，只是我的残影。", "忍者之臀，行踪成谜！", "左边？右边？猜猜看！", "烟雾弹我就不放了，省钱。"],
+            linesEn: ["You hit only my afterimage.", "Ninja Buns: location unknown!", "Left? Right? Take a guess!", "I'll skip the smoke bomb. Budget cuts."] },
+          { id: "jelly",   emoji: "🪼", name: "弹力牛丸", nameEn: "Bouncy Meatball", pantsId: "butt-jelly",
+            desc: "吸收攻击，积攒弹力后反弹", descEn: "Absorbs hits, stores bounce, then rebounds", shortEn: "Absorb & rebound",
+            lines: ["Duang~ 力道都被我存起来啦！", "我是牛丸，越打越弹！", "小心，我快弹回去了！", "果冻裤的弹性你不懂！"],
+            linesEn: ["Boing~ I'm saving up all that force!", "I'm a meatball — the more you hit, the bouncier I get!", "Careful, I'm about to bounce back!", "You don't understand jelly-pants elasticity!"] },
+          { id: "capital", emoji: "💰", name: "资本家之臀", nameEn: "Capitalist Buns", pantsId: "butt-capital",
+            desc: "偷取玩家分数，花钱恢复气势", descEn: "Steals your points and buys back guts", shortEn: "Steals points, buys guts",
+            lines: ["这一下的分数，我先替你保管。", "金腰带不是白戴的！", "挨打也要讲商业模式！", "你的分数，就是我的气势储备金！"],
+            linesEn: ["I'll hold onto those points for you.", "This gold belt isn't just for show!", "Even getting slapped needs a business model!", "Your points are my guts reserve fund!"] },
+          { id: "magic",   emoji: "🧙", name: "魔法屁股", nameEn: "Magic Butt", pantsId: "butt-magic",
+            desc: "随机交换左右手，召唤元素护盾", descEn: "Swaps your hands and summons elemental shields", shortEn: "Swaps hands, elemental shields",
+            lines: ["左右互换，法力无边！", "星空法师裤，护盾自来！", "你以为你在打左边？天真！", "魔法不是免费的，但护盾是！"],
+            linesEn: ["Left is right, magic is might!", "Starry wizard pants summon shields on their own!", "You think you're slapping the left? Naive!", "Magic isn't free, but the shield is!"] },
+          { id: "frost",   emoji: "🧊", name: "极寒冰臀", nameEn: "Frozen Buns", pantsId: "butt-frost",
+            desc: "冻结道具，需要连续轻击解冻", descEn: "Freezes your weapon; rapid taps thaw it", shortEn: "Freezes weapon, tap to thaw",
+            lines: ["冷静。你的道具先冷静。", "冰晶装甲，零下十八度！", "冻住！不许打！", "解冻费我就不收了。"],
+            linesEn: ["Calm down. Your weapon first.", "Ice-crystal armor: minus eighteen degrees!", "Freeze! No slapping!", "Thawing fee waived. You're welcome."] },
+          { id: "king",    emoji: "👑", name: "共享额度之王", nameEn: "King of Shared Quotas", pantsId: "butt-king",
+            desc: "左右两瓣共享护盾，定期重置气势", descEn: "Both cheeks share one shield; guts quota resets", shortEn: "Shared shield, quota resets",
+            lines: ["左右两瓣，额度共享，童叟无欺！", "朕的气势额度，定期重置！", "皇冠在上，护盾在身！", "您的不满额度已与朕合并。"],
+            linesEn: ["Both cheeks, one shared quota. Fair and square!", "My guts quota resets on schedule!", "Crown above, shield around!", "Your dissatisfaction quota has been merged with mine."] }
+        ];
+        function buttDef(id) {
+          for (var i = 0; i < BUTTS.length; i++) if (BUTTS[i].id === id) return BUTTS[i];
+          return BUTTS[0];
+        }
+        function buttName(b) { return isEn() ? b.nameEn : b.name; }
+        function buttDesc(b) { return isEn() ? b.descEn : b.desc; }
+        function weaponDef(id) {
+          for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i];
+          return WEAPONS[0];
+        }
+        function buttPantsOf(b) {
+          for (var i = 0; i < PANTS.length; i++) if (PANTS[i].id === b.pantsId) return PANTS[i];
+          return PANTS[0];
+        }
         var WEAPONS = [
           { id: "hand",    name: "手掌", nameEn: "Palm", word: "啪！", wordEn: "Whap!",   base: 10, squash: 1.0,  swing: 300, sound: "slap" },
           { id: "slipper", name: "拖鞋", nameEn: "Slipper", word: "啪叽！", wordEn: "Thwap!", base: 14, squash: 1.15, swing: 320, sound: "slipper" },
@@ -1465,6 +1792,7 @@
           momentum: MOMENTUM_MAX, lastHitAt: 0, surrenders: 0,
           pants: PANTS[0], weapon: WEAPONS[0], weaponL: WEAPONS[0], weaponR: WEAPONS[0],
           handMode: "single", activeSlot: "left", nextSide: "right", singleSide: "right",
+          butt: BUTTS[0], pantsOverride: false, loadout: [], weaponLoadout: [],
           muted: false, inGame: false, mode: "2d", coverMode: "2d", playMode: "free"
         };
         var BOSS_LINES = {
@@ -1666,7 +1994,7 @@
           { id: "magnet", icon: "🧲", name: "磁铁",   nameEn: "Magnet", uses: 2, dur: 10000,
             desc: "10秒攻击自动改道到安全侧", descEn: "Slaps auto-aim to the safe side, 10s",
             line: "你开自瞄了吧？！", lineEn: "You turned on aim assist, didn't you?!" },
-          { id: "coffee", icon: "☕", name: "浓缩咖啡", nameEn: "Coffee", uses: 1, dur: 0,
+          { id: "coffee", icon: "☕", name: "浓缩咖啡", nameEn: "Coffee", uses: 2, dur: 0,
             desc: "本阶段连击宽限延长至5秒", descEn: "Combo grace 5s for this phase",
             line: "你今晚不睡了是吧！", lineEn: "You're not sleeping tonight, are you!" },
           { id: "garlic", icon: "🧄", name: "大蒜",   nameEn: "Garlic", uses: 2, dur: 6000,
@@ -1716,6 +2044,366 @@
           return ms;
         }
         function isBoss() { return state.playMode === "boss"; }
+
+        /* ================= ATTRIBUTE BUTT SYSTEM =================
+           One butt at a time (state.butt). Powers run in free mode too;
+           garlic silence / ice buff pause them in boss mode, and strong
+           controls (freeze / clone / shields / counter) never overlap. */
+        var attr = {};
+        var attrToastTimer = 0, lastAttrTick = performance.now();
+        function clearAttrVisuals() {
+          $("cloneEl").classList.remove("on");
+          $("kingShield").classList.remove("on", "cracked");
+          $("kingShieldLabel").classList.remove("on");
+          $("frozenBadge").classList.remove("on");
+          $("attrToast").classList.remove("on");
+          ["weaponStageL", "weaponStageR"].forEach(function (id) { $(id).classList.remove("frozen"); });
+        }
+        function resetAttr() {
+          var now = performance.now();
+          attr = {
+            layers: 0, armorBrokenUntil: 0,
+            nextDodgeAt: now + 4000, cloneSide: null, cloneUntil: 0,
+            jelly: 0, jellyWeakUntil: 0,
+            stolen: 0, nextCapitalAt: now + 12000,
+            nextMagicAt: now + 8000, swapUntil: 0,
+            elemIdx: 0, nextElemAt: now + 6000,
+            frozenUntil: 0, thawHits: 0, nextFreezeAt: now + 6000, iceImmuneArmed: false,
+            kingShieldUntil: 0, nextKingShieldAt: now + 7000, nextQuotaAt: now + 18000
+          };
+          clearAttrVisuals();
+        }
+        resetAttr();
+        function showAttrToast(text) {
+          var el = $("attrToast");
+          el.textContent = text;
+          el.classList.add("on");
+          clearTimeout(attrToastTimer);
+          attrToastTimer = setTimeout(function () { el.classList.remove("on"); }, 1700);
+        }
+        function buttLine() {
+          var bt = state.butt;
+          return pickFresh(isEn() ? bt.linesEn : bt.lines);
+        }
+        function strongControlActive(now) {
+          return attr.cloneUntil > now || attr.frozenUntil > now ||
+            attr.kingShieldUntil > now || boss.counterUntil > now ||
+            boss.shields.some(function (sh) { return sh.alive && sh.element; });
+        }
+        function refreshComboGrace() {
+          if (state.combo > 0) comboExpiresAt = performance.now() + graceMs();
+        }
+        function attrBlocked(p, side, w, word, line) {
+          refreshComboGrace();
+          state.lastHitAt = performance.now();
+          playHitVisual(16, side, w, 0, word);
+          clangSound();
+          if (line) say(line, true);
+          renderStats(false);
+          return { blocked: true, mul: 0, word: word };
+        }
+        function healAttr(amount, kingQuota) {
+          if (isBoss()) {
+            if (boss.phase === 3) {
+              if (kingQuota) {
+                boss.waveMax = boss.waveMax <= 120 ? 200 : boss.waveMax <= 200 ? 300 : WAVE_MAX_START;
+              } else {
+                boss.waveMax = Math.min(WAVE_MAX_START, boss.waveMax + amount / 2);
+              }
+            } else {
+              boss.hp = Math.min(BOSS_LAYER_HP, boss.hp + amount);
+            }
+          } else {
+            state.momentum = Math.min(MOMENTUM_MAX, state.momentum + amount);
+          }
+          renderStats(false);
+        }
+        /* Gate every landed slap through the butt's power.
+           Returns {blocked} or {mul, word, crit} to apply to damage. */
+        function attrGate(p, side, w) {
+          var now = performance.now(), tier = tierOf(p), id = state.butt.id;
+          var gate = { blocked: false, mul: 1, word: null, crit: false };
+          if (attr.frozenUntil > now) {
+            if (tier === "light") {
+              attr.thawHits += 1;
+              if (attr.thawHits >= 3) {
+                attr.frozenUntil = 0; attr.thawHits = 0;
+                $("frozenBadge").classList.remove("on");
+                ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.remove("frozen"); });
+                showAttrToast(L("🔥 解冻了！", "🔥 Thawed out!"));
+                return attrBlocked(p, side, w, L("解冻！", "THAWED!"),
+                  L("三下轻击解冻成功，继续抽！", "Three quick taps — thawed! Keep slapping!"));
+              }
+              showAttrToast(L("❄️ 解冻中 " + attr.thawHits + "/3", "❄️ Thawing " + attr.thawHits + "/3"));
+            }
+            return attrBlocked(p, side, w, L("冻住了！", "FROZEN!"),
+              L("道具冻住了没伤害——连续轻击 3 下解冻！", "Frozen weapon, no damage — land 3 quick taps to thaw!"));
+          }
+          if (id === "ninja" && attr.cloneUntil > now && side === attr.cloneSide) {
+            attr.cloneUntil = 0;
+            $("cloneEl").classList.remove("on");
+            spawnFx(30, 0, "💨", side);
+            return attrBlocked(p, side, w, L("打中了残影！", "AFTERIMAGE!"), buttLine());
+          }
+          if (id === "king" && attr.kingShieldUntil > now) {
+            if (tier === "burst") {
+              attr.kingShieldUntil = 0;
+              $("kingShield").classList.remove("on", "cracked");
+              $("kingShieldLabel").classList.remove("on");
+              if (isBoss()) boss.shieldBreaks += 1;
+              gate.mul *= 2; gate.crit = true;
+              gate.word = L("破盾暴击！！", "SHIELD BREAK!!");
+              setTimeout(breakSound, 120);
+              showAttrToast(L("👑 共享护盾击碎！", "👑 Shared shield shattered!"));
+            } else {
+              if (tier === "mid") $("kingShield").classList.add("cracked");
+              return attrBlocked(p, side, w, L("格挡！", "BLOCKED!"),
+                L("共享护盾挡住了——蓄满力才能击碎！", "The shared shield blocks it — full charge to shatter!"));
+            }
+          }
+          if (!isBoss() && id === "magic") {
+            var covering = shieldCovering(side);
+            if (covering) {
+              if (tier === "light") {
+                if (covering.el) {
+                  covering.el.classList.remove("shake"); void covering.el.offsetWidth;
+                  covering.el.classList.add("shake");
+                }
+                return attrBlocked(p, side, w, L("格挡！", "BLOCKED!"),
+                  L("元素护罩格挡！绕开它，或蓄满破盾！", "Elemental shield blocked it — go around, or full-charge!"));
+              } else if (tier === "mid") {
+                gate.mul *= 0.25;
+                covering.cracked = true;
+                if (covering.el) covering.el.classList.add("cracked");
+                gate.word = L("裂纹！", "CRACKED!");
+              } else {
+                covering.alive = false;
+                if (covering.el) {
+                  covering.el.classList.add("broken");
+                  (function (el) { setTimeout(function () { el.remove(); }, 380); })(covering.el);
+                  covering.el = null;
+                }
+                gate.mul *= 2; gate.crit = true;
+                gate.word = L("破盾暴击！！", "SHIELD BREAK!!");
+                setTimeout(breakSound, 120);
+              }
+            }
+          }
+          if (id === "iron") {
+            if (attr.armorBrokenUntil > now) {
+              gate.mul *= 1.5;
+            } else if (tier === "light") {
+              var sg = sideSign(side);
+              var wsEl = $(side === "left" ? "weaponStageL" : "weaponStageR");
+              swingUntil[side] = now + 560;
+              setTimeout(syncWeaponSides, 580);
+              if (wsEl.animate && !reduced) {
+                wsEl.animate([
+                  { transform: "rotate(" + sg * -34 + "deg) translate(" + sg * -24 + "px,12px)", opacity: 1 },
+                  { transform: "rotate(" + sg * 120 + "deg) translate(" + sg * 90 + "px,-110px)", opacity: 0, offset: 0.55 },
+                  { transform: "rotate(0deg)", opacity: 1 }
+                ], { duration: 540, easing: "ease-out" });
+              }
+              return attrBlocked(p, side, w, L("铛！", "CLANG!"), buttLine());
+            } else {
+              attr.layers += 1;
+              if (attr.layers >= 3) {
+                attr.layers = 0;
+                attr.armorBrokenUntil = now + 8000;
+                gate.mul *= 1.5;
+                showAttrToast(L("💥 装甲碎裂！8 秒伤害 +50%", "💥 Armor shattered! +50% damage for 8s"));
+                say(buttLine(), true);
+                syncButtUI();
+              } else {
+                showAttrToast(L("🛡️ 破甲 " + attr.layers + "/3", "🛡️ Armor crack " + attr.layers + "/3"));
+              }
+            }
+          }
+          if (id === "jelly") {
+            gate.mul *= attr.jellyWeakUntil > now ? 1.5 : 0.5;
+          }
+          return gate;
+        }
+        function attrPostHit(gate, rawDmg, side) {
+          var now = performance.now();
+          if (state.butt.id !== "jelly" || attr.jellyWeakUntil > now) return;
+          attr.jelly += rawDmg * 0.5;
+          if (attr.jelly < 110) return;
+          attr.jelly = 0;
+          attr.jellyWeakUntil = now + 5000;
+          clearCombo();
+          if (isBoss()) addRage(-20);
+          if (butt.animate && !reduced) {
+            butt.animate([
+              { transform: "translateY(0) scale(1,1)" },
+              { transform: "translateY(-52px) scale(.92,1.12) rotate(-4deg)", offset: 0.35 },
+              { transform: "translateY(6px) scale(1.1,.88)", offset: 0.7 },
+              { transform: "translateY(0) scale(1,1)" }
+            ], { duration: 720, easing: "cubic-bezier(.2,1.4,.4,1)" });
+          }
+          if (state.mode === "3d" && s3()) s3().impact(100, 1.6, side);
+          spawnFx(100, 0, L("🪼 反弹！！", "🪼 REBOUND!!"), side);
+          showAttrToast(L("🪼 弹力反弹！连击清零，疲软 5 秒伤害 +50%",
+            "🪼 Rebound! Combo reset — wobbly 5s, +50% damage"));
+          say(buttLine(), true);
+          syncButtUI();
+        }
+        function attrSteal(side) {
+          if (state.butt.id !== "capital") return;
+          var total = isBoss() ? boss.score : state.score;
+          var steal = Math.min(total, 20);
+          if (steal <= 0) return;
+          if (isBoss()) boss.score -= steal; else state.score -= steal;
+          attr.stolen += steal;
+          spawnFx(26, 0, "💰 -" + steal, side);
+        }
+        function spawnElementShield(now) {
+          var kinds = ["fire", "ice", "bolt"];
+          var icons = { fire: "🔥", ice: "❄️", bolt: "⚡" };
+          var kind = kinds[attr.elemIdx % 3];
+          attr.elemIdx += 1;
+          var side = Math.random() < 0.5 ? "left" : "right";
+          var sh = { side: side, x: side === "left" ? 37 : 63, y: 47, inner: true,
+                     cracked: false, alive: true, el: null, element: kind, expiresAt: now + 6000 };
+          boss.shields.push(sh);
+          createShieldEl(sh);
+          if (sh.el) sh.el.classList.add("elem-" + kind);
+          showAttrToast(icons[kind] + L(" 元素护盾！打裸露的那边", " Elemental shield! Slap the exposed side"));
+          say(buttLine(), true);
+        }
+        setInterval(function () {
+          var now = performance.now();
+          var dt = Math.min(400, now - lastAttrTick);
+          lastAttrTick = now;
+          if (!state.inGame) return;
+          var paused = drawerOpen ||
+            (isBoss() && (boss.locked || boss.finished)) ||
+            (isBoss() && buffActive("garlic")) ||
+            (isBoss() && buffActive("ice") && state.butt.id !== "frost");
+          if (paused) {
+            ["nextDodgeAt", "cloneUntil", "jellyWeakUntil", "nextCapitalAt", "nextMagicAt",
+             "swapUntil", "nextElemAt", "frozenUntil", "nextFreezeAt", "kingShieldUntil",
+             "nextKingShieldAt", "nextQuotaAt", "armorBrokenUntil"].forEach(function (k) {
+              if (attr[k] > 0) attr[k] += dt;
+            });
+            boss.shields.forEach(function (sh) { if (sh.expiresAt) sh.expiresAt += dt; });
+            return;
+          }
+          /* expiries */
+          if (attr.cloneUntil && attr.cloneUntil <= now) {
+            attr.cloneUntil = 0; $("cloneEl").classList.remove("on");
+          }
+          if (attr.kingShieldUntil && attr.kingShieldUntil <= now) {
+            attr.kingShieldUntil = 0;
+            $("kingShield").classList.remove("on", "cracked");
+            $("kingShieldLabel").classList.remove("on");
+          }
+          if (attr.frozenUntil && attr.frozenUntil <= now) {
+            attr.frozenUntil = 0; attr.thawHits = 0;
+            $("frozenBadge").classList.remove("on");
+            ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.remove("frozen"); });
+            showAttrToast(L("🔥 解冻了！", "🔥 Thawed out!"));
+          }
+          if (attr.armorBrokenUntil && attr.armorBrokenUntil <= now) {
+            attr.armorBrokenUntil = 0; syncButtUI();
+            showAttrToast(L("🛡️ 装甲恢复了！", "🛡️ Armor restored!"));
+          }
+          if (attr.jellyWeakUntil && attr.jellyWeakUntil <= now) {
+            attr.jellyWeakUntil = 0; syncButtUI();
+          }
+          if (attr.swapUntil && attr.swapUntil <= now) {
+            attr.swapUntil = 0; syncButtUI();
+            showAttrToast(L("⇄ 左右恢复正常", "⇄ Left and right are normal again"));
+          }
+          boss.shields.slice().forEach(function (sh) {
+            if (sh.element && sh.alive && sh.expiresAt && now >= sh.expiresAt) {
+              sh.alive = false;
+              if (sh.el) { sh.el.remove(); sh.el = null; }
+            }
+          });
+          var id = state.butt.id, strong = strongControlActive(now);
+          if (id === "ninja" && now >= attr.nextDodgeAt) {
+            if (strong) { attr.nextDodgeAt = now + 1200; }
+            else {
+              attr.cloneSide = Math.random() < 0.5 ? "left" : "right";
+              attr.cloneUntil = now + 1500;
+              attr.nextDodgeAt = now + 6000;
+              var ce = $("cloneEl");
+              ce.style.left = attr.cloneSide === "left" ? "27%" : "73%";
+              ce.classList.add("on");
+              spawnFx(30, 0, "💨", attr.cloneSide === "left" ? "right" : "left");
+              showAttrToast(L("🥷 残影分身！打本体那侧", "🥷 Afterimage! Slap the real cheek"));
+              tone("sine", 700, 1400, 0.14, 0.12);
+            }
+          }
+          if (id === "magic" && now >= attr.nextMagicAt) {
+            attr.nextMagicAt = now + 12000;
+            if (state.handMode === "double") {
+              var tmp = state.weaponL; state.weaponL = state.weaponR; state.weaponR = tmp;
+              syncWeaponsUI(); checkCombos();
+              showAttrToast(L("🧙 左右手道具被交换了！", "🧙 Your hand weapons got swapped!"));
+            } else {
+              attr.swapUntil = now + 5000;
+              showAttrToast(L("🧙 左右映射互换 5 秒！点左打右", "🧙 Left/right flipped for 5s! Tap left, hit right"));
+              syncButtUI();
+            }
+            say(buttLine(), true);
+            tone("sine", 880, 440, 0.22, 0.16);
+          }
+          if (id === "magic" && now >= attr.nextElemAt) {
+            var phaseShield = isBoss() && boss.phase === 2 &&
+              boss.shields.some(function (sh) { return sh.alive && sh.inner && !sh.element; });
+            if (strong || phaseShield) { attr.nextElemAt = now + 2000; }
+            else { attr.nextElemAt = now + 14000; spawnElementShield(now); }
+          }
+          if (id === "frost" && now >= attr.nextFreezeAt) {
+            if (strong) { attr.nextFreezeAt = now + 1500; }
+            else if (attr.iceImmuneArmed) {
+              attr.iceImmuneArmed = false;
+              attr.nextFreezeAt = now + 10000;
+              showAttrToast(L("🧊 冰块免疫了这次冻结！", "🧊 Your ice item blocked the freeze!"));
+              say(L("什么？！我的冻结被你的冰块挡下了！", "What?! Your ice blocked my freeze!"), true);
+            } else {
+              attr.frozenUntil = now + 3000;
+              attr.thawHits = 0;
+              attr.nextFreezeAt = now + 10000;
+              $("frozenBadge").classList.add("on");
+              ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.add("frozen"); });
+              showAttrToast(L("🧊 道具被冻结了！连点轻击解冻", "🧊 Weapon frozen! Rapid taps to thaw"));
+              say(buttLine(), true);
+              tone("sine", 1568, 2093, 0.3, 0.14);
+            }
+          }
+          if (id === "king" && now >= attr.nextKingShieldAt) {
+            if (strong) { attr.nextKingShieldAt = now + 1500; }
+            else {
+              attr.kingShieldUntil = now + 5000;
+              attr.nextKingShieldAt = now + 16000;
+              $("kingShield").classList.add("on");
+              $("kingShield").classList.remove("cracked");
+              $("kingShieldLabel").classList.add("on");
+              showAttrToast(L("👑 共享护盾展开！", "👑 Shared shield deployed!"));
+              say(buttLine(), true);
+              tone("triangle", 523, 784, 0.25, 0.18);
+            }
+          }
+          if (id === "king" && now >= attr.nextQuotaAt) {
+            attr.nextQuotaAt = now + 20000;
+            healAttr(80, true);
+            showAttrToast(L("👑 气势额度重置 +80", "👑 Guts quota reset +80"));
+            say(L("您的气势额度已重置。", "Your guts quota has been reset."), false);
+          }
+          if (id === "capital" && now >= attr.nextCapitalAt) {
+            attr.nextCapitalAt = now + 15000;
+            if (attr.stolen >= 30) {
+              var heal = Math.min(80, attr.stolen);
+              attr.stolen -= heal;
+              healAttr(heal, false);
+              showAttrToast(L("💰 他花钱买回了气势！+" + heal, "💰 He bought back his guts! +" + heal));
+              say(L("他花钱买回了气势！", "He bought back his guts!"), true);
+            }
+          }
+        }, 200);
         function bossTimer(fn, ms) {
           var id = boss.runId;
           var t = setTimeout(function () { if (id === boss.runId) fn(); }, ms);
@@ -1741,14 +2429,35 @@
         function s3() { return window.Stage3D || null; }
 
         /* ---------- selectors (inside drawer) ---------- */
-        var pantsGrid = $("pantsGrid"), toolsGrid = $("toolsGrid");
-        PANTS.forEach(function (p) {
+        var pantsGrid = $("pantsGrid"), toolsGrid = $("toolsGrid"), buttsGrid = $("buttsGrid");
+        /* default = current butt's own pants; decorations override the pattern only */
+        var defaultPantsBtn = document.createElement("button");
+        defaultPantsBtn.type = "button"; defaultPantsBtn.className = "pants-btn";
+        defaultPantsBtn.dataset.pants = "__default";
+        defaultPantsBtn.innerHTML = '<span class="swatch sw-denim-blue"></span><span class="pname"></span>';
+        defaultPantsBtn.addEventListener("click", function () {
+          setPants(buttPantsOf(state.butt), true); blip(520); closeDrawer();
+        });
+        pantsGrid.appendChild(defaultPantsBtn);
+        PANTS.filter(function (p) { return !p.butt; }).forEach(function (p) {
           var b = document.createElement("button");
           b.type = "button"; b.className = "pants-btn"; b.dataset.pants = p.id;
-          b.setAttribute("aria-pressed", p === state.pants ? "true" : "false");
+          b.setAttribute("aria-pressed", "false");
           b.innerHTML = '<span class="swatch sw-' + p.id + '"></span><span class="pname">' + pName(p) + '</span>';
-          b.addEventListener("click", function () { setPants(p); blip(520); closeDrawer(); });
+          b.addEventListener("click", function () { setPants(p, false); blip(520); closeDrawer(); });
           pantsGrid.appendChild(b);
+        });
+        BUTTS.forEach(function (bt) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "butt-btn"; b.dataset.butt = bt.id;
+          b.setAttribute("aria-pressed", bt === state.butt ? "true" : "false");
+          b.innerHTML = '<span class="butt-emoji">' + bt.emoji + '</span><span class="butt-meta">' +
+            '<span class="butt-name"></span><span class="butt-desc"></span></span>';
+          b.addEventListener("click", function () {
+            if (isBoss()) { blip(300); return; }
+            setButt(bt, true); blip(700); closeDrawer();
+          });
+          buttsGrid.appendChild(b);
         });
         WEAPONS.forEach(function (w) {
           var b = document.createElement("button");
@@ -1763,18 +2472,63 @@
           toolsGrid.appendChild(b);
         });
 
-        function setPants(p) {
+        function setPants(p, isDefault) {
           state.pants = p;
+          state.pantsOverride = !isDefault;
           document.querySelectorAll(".pants-fill").forEach(function (el) { el.setAttribute("fill", "url(#pat-" + p.id + ")"); });
           document.querySelectorAll(".pants-stroke").forEach(function (el) { el.setAttribute("stroke", "url(#pat-" + p.id + ")"); });
           document.querySelectorAll(".stitch").forEach(function (el) { el.setAttribute("stroke", p.stitch); });
           $("waistband").setAttribute("fill", p.waist);
           document.querySelectorAll(".shorts-skin").forEach(function (el) { el.style.display = p.shorts ? "" : "none"; });
-          document.querySelectorAll(".pants-btn").forEach(function (b) {
-            b.setAttribute("aria-pressed", b.dataset.pants === p.id ? "true" : "false");
-          });
+          syncButtUI();
           if (s3()) s3().setPants(p.id);
           say(p.shorts ? L("哎哎哎，短裤漏风！", "Hey hey hey, these shorts are drafty!") : L("换裤子也改变不了我卡墙的命运！", "New pants won't change my wall-stuck fate!"), false);
+        }
+        function syncButtUI() {
+          var bt = state.butt, bp = buttPantsOf(bt);
+          $("buttBadge").textContent = bt.emoji;
+          $("stage").dataset.butt = bt.id;
+          var info = bt.emoji + " " + buttName(bt) + " · " + (isEn() ? (bt.shortEn || bt.descEn) : bt.desc);
+          if (attr.swapUntil > performance.now()) info += L(" · ⇄ 左右交换中！", " · ⇄ hands swapped!");
+          if (bt.id === "iron" && attr.armorBrokenUntil > performance.now()) info += L(" · 💥 装甲碎裂中！", " · 💥 armor shattered!");
+          if (bt.id === "jelly" && attr.jellyWeakUntil > performance.now()) info += L(" · 🫠 疲软期！", " · 🫠 wobbly phase!");
+          $("buttInfo").textContent = info;
+          $("buttInfo").title = info;
+          defaultPantsBtn.querySelector(".swatch").className = "swatch sw-" + bp.id;
+          defaultPantsBtn.querySelector(".pname").textContent = L("默认·", "Default · ") + pName(bp);
+          document.querySelectorAll(".pants-btn").forEach(function (b) {
+            var on = b.dataset.pants === "__default" ? !state.pantsOverride
+              : state.pantsOverride && b.dataset.pants === state.pants.id;
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          document.querySelectorAll(".butt-btn").forEach(function (b) {
+            var def = buttDef(b.dataset.butt);
+            b.querySelector(".butt-name").textContent = buttName(def);
+            b.querySelector(".butt-desc").textContent = buttDesc(def);
+            b.setAttribute("aria-pressed", def.id === bt.id ? "true" : "false");
+            b.disabled = isBoss();
+          });
+          $("buttsNote").textContent = isBoss()
+            ? L("Boss 战的屁股每局随机，自由模式才能任选", "Boss butts are random each run — pick freely in free mode")
+            : L("自由模式任选一款屁股，属性立刻生效", "Pick any butt in free mode — powers apply instantly");
+          $("cloneName").textContent = L("残影", "Afterimage");
+          $("kingShieldLabel").textContent = L("👑 共享护盾 · 蓄满击碎！", "👑 Shared shield · full-charge to shatter!");
+          $("frozenBadge").textContent = L("❄️ 道具冻住了！连点轻击解冻", "❄️ Weapon frozen! Tap fast to thaw");
+        }
+        function setButt(bt, announce) {
+          state.butt = bt;
+          state.pantsOverride = false;
+          state.pants = buttPantsOf(bt);
+          var p = state.pants;
+          document.querySelectorAll(".pants-fill").forEach(function (el) { el.setAttribute("fill", "url(#pat-" + p.id + ")"); });
+          document.querySelectorAll(".pants-stroke").forEach(function (el) { el.setAttribute("stroke", "url(#pat-" + p.id + ")"); });
+          document.querySelectorAll(".stitch").forEach(function (el) { el.setAttribute("stroke", p.stitch); });
+          $("waistband").setAttribute("fill", p.waist);
+          document.querySelectorAll(".shorts-skin").forEach(function (el) { el.style.display = p.shorts ? "" : "none"; });
+          if (s3()) s3().setPants(p.id);
+          resetAttr();
+          syncButtUI();
+          if (announce) say(bt.emoji + " " + buttName(bt) + L(" 登场！", " has entered! ") + buttDesc(bt), true);
         }
         function syncWeaponSides() {
           ["left", "right"].forEach(function (side) {
@@ -1804,11 +2558,14 @@
           $("slotNameR").textContent = wName(state.weaponR);
           $("slotLeftBtn").setAttribute("aria-pressed", state.activeSlot === "left" ? "true" : "false");
           $("slotRightBtn").setAttribute("aria-pressed", state.activeSlot === "right" ? "true" : "false");
-          $("toolsNote").textContent = dbl
-            ? L("先点左手/右手槽位，再挑道具（左右可以不一样）", "Pick a left/right slot, then a weapon (they can differ)")
+          $("toolsNote").textContent = isBoss()
+            ? (dbl ? L("本局只带了这 2 件武器，左右手从里面装（可以装同一件）", "Only these 2 weapons this run — equip either hand (same one twice is fine)")
+                   : L("本局只带了这 2 件武器，只能在这 2 件间切换", "Only these 2 weapons this run — switch between them"))
+            : dbl ? L("先点左手/右手槽位，再挑道具（左右可以不一样）", "Pick a left/right slot, then a weapon (they can differ)")
             : L("挑一件顺手的家伙，点选就开抽", "Pick a weapon and start slapping");
           var current = dbl ? weaponForSide(state.activeSlot) : state.weapon;
           document.querySelectorAll(".tool-btn").forEach(function (b) {
+            b.style.display = isBoss() && state.weaponLoadout.indexOf(b.dataset.weapon) < 0 ? "none" : "";
             b.setAttribute("aria-pressed", b.dataset.weapon === current.id ? "true" : "false");
             var tag = b.querySelector(".slot-tag"), label = "";
             if (dbl) {
@@ -1825,6 +2582,7 @@
           syncWeaponSides();
         }
         function setWeapon(w) {
+          if (isBoss() && state.weaponLoadout.indexOf(w.id) < 0) { blip(300); return; }
           var side;
           if (state.handMode === "double") {
             side = state.activeSlot;
@@ -1846,8 +2604,8 @@
           }
         }
         $("randomPantsBtn").addEventListener("click", function () {
-          var others = PANTS.filter(function (p) { return p !== state.pants; });
-          setPants(others[Math.floor(Math.random() * others.length)]);
+          var others = PANTS.filter(function (p) { return !p.butt && p !== state.pants; });
+          setPants(others[Math.floor(Math.random() * others.length)], false);
           blip(880); closeDrawer();
         });
 
@@ -1875,14 +2633,17 @@
         backdrop.addEventListener("click", closeDrawer);
         $("drawerClose").addEventListener("click", closeDrawer);
         function selectTab(which) {
-          var tools = which === "tools";
-          $("tabTools").setAttribute("aria-selected", tools ? "true" : "false");
-          $("tabPants").setAttribute("aria-selected", tools ? "false" : "true");
-          $("paneTools").hidden = !tools;
-          $("panePants").hidden = tools;
+          $("tabTools").setAttribute("aria-selected", which === "tools" ? "true" : "false");
+          $("tabPants").setAttribute("aria-selected", which === "pants" ? "true" : "false");
+          $("tabButts").setAttribute("aria-selected", which === "butts" ? "true" : "false");
+          $("paneTools").hidden = which !== "tools";
+          $("panePants").hidden = which !== "pants";
+          $("paneButts").hidden = which !== "butts";
+          if (which === "butts") syncButtUI();
         }
         $("tabTools").addEventListener("click", function () { selectTab("tools"); blip(600); });
         $("tabPants").addEventListener("click", function () { selectTab("pants"); blip(600); });
+        $("tabButts").addEventListener("click", function () { selectTab("butts"); blip(600); });
         function setHandMode(mode) {
           if (state.handMode === mode) return;
           cancelAllCharges();
@@ -1960,9 +2721,15 @@
           }
           $("gameScreen").classList.toggle("boss-mode", isBoss());
           if (isBoss()) {
+            state.weapon = weaponDef(state.weaponLoadout[0]);
+            state.weaponL = weaponDef(state.weaponLoadout[0]);
+            state.weaponR = weaponDef(state.weaponLoadout[1] || state.weaponLoadout[0]);
+            setButt(state.butt, false);
             resetBossRun(true);
           } else {
             cleanupBossUI();
+            resetAttr();
+            syncButtUI();
             clearCombo();
             $("stageHint").classList.toggle("gone", state.hits > 0);
           }
@@ -1970,7 +2737,121 @@
           renderStats(false);
         }
         $("startBtn").addEventListener("click", function () { enterGame("free"); });
-        $("bossBtn").addEventListener("click", function () { enterGame("boss"); });
+        /* ----- boss loadout: reveal random butt, pick exactly 2 buffs ----- */
+        function renderLoadout() {
+          var bt = state.butt;
+          $("lrEmoji").textContent = bt.emoji;
+          $("lrK").textContent = L("本局随机屁股", "This run's random butt");
+          $("lrName").textContent = buttName(bt);
+          $("lrDesc").textContent = buttDesc(bt);
+          $("lrPants").textContent = L("自带裤子：", "Signature pants: ") + pName(buttPantsOf(bt));
+          $("loadoutTitle").textContent = L("⚔️ 入场配装", "⚔️ Loadout");
+          $("loadoutWeaponNote").textContent = L(
+            "选 2 件武器携带入场，局内只能在这 2 件间切换（已选 " + state.weaponLoadout.length + "/2）",
+            "Pick 2 weapons to bring — in the fight you can only switch between these (" + state.weaponLoadout.length + "/2 picked)");
+          $("loadoutNote").textContent = L(
+            "针对这颗屁股挑 2 件增益携带入场，每件本局可用 2 次（已选 " + state.loadout.length + "/2）",
+            "Pick 2 buff items to bring against this butt — 2 uses each (" + state.loadout.length + "/2 picked)");
+          $("loadoutBackBtn").textContent = L("返回", "Back");
+          $("loadoutRandomBtn").textContent = L("🎲 随机配装", "🎲 Random loadout");
+          var ready = state.loadout.length === 2 && state.weaponLoadout.length === 2;
+          $("loadoutEnterBtn").textContent = ready
+            ? L("入场讨伐！", "Enter the fight!")
+            : L("武器和增益都选满 2 件", "Pick 2 weapons + 2 items");
+          $("loadoutEnterBtn").disabled = !ready;
+          var wgrid = $("loadoutWeapons");
+          wgrid.innerHTML = "";
+          WEAPONS.forEach(function (w) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "loadout-weapon-btn"; b.dataset.weapon = w.id;
+            b.setAttribute("aria-pressed", state.weaponLoadout.indexOf(w.id) >= 0 ? "true" : "false");
+            b.innerHTML = '<span class="lo-check">✓</span>' +
+              '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#w-' + w.id + '"/></svg>' +
+              '<span class="lw-name"></span>';
+            b.querySelector(".lw-name").textContent = wName(w);
+            b.addEventListener("click", function () {
+              ensureAudio();
+              var i = state.weaponLoadout.indexOf(w.id);
+              if (i >= 0) { state.weaponLoadout.splice(i, 1); blip(480); }
+              else if (state.weaponLoadout.length < 2) { state.weaponLoadout.push(w.id); blip(820); }
+              else {
+                blip(300);
+                $("loadoutWeaponNote").textContent = L(
+                  "武器也只能携带 2 件！先取消一件再换。", "Only 2 weapons allowed! Unpick one first.");
+                return;
+              }
+              renderLoadout();
+            });
+            wgrid.appendChild(b);
+          });
+          var grid = $("loadoutGrid");
+          grid.innerHTML = "";
+          BUFFS.forEach(function (d) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "loadout-btn"; b.dataset.buff = d.id;
+            b.setAttribute("aria-pressed", state.loadout.indexOf(d.id) >= 0 ? "true" : "false");
+            b.innerHTML = '<span class="lo-check">✓</span><span class="lo-icon">' + d.icon + '</span>' +
+              '<span class="lo-meta"><span class="lo-name"></span><span class="lo-desc"></span></span>';
+            b.querySelector(".lo-name").textContent =
+              (isEn() ? d.nameEn : d.name) + " ×2";
+            b.querySelector(".lo-desc").textContent = isEn() ? d.descEn : d.desc;
+            b.addEventListener("click", function () {
+              ensureAudio();
+              var i = state.loadout.indexOf(d.id);
+              if (i >= 0) { state.loadout.splice(i, 1); blip(480); }
+              else if (state.loadout.length < 2) { state.loadout.push(d.id); blip(820); }
+              else {
+                blip(300);
+                $("loadoutNote").textContent = L(
+                  "只能携带 2 件！先取消一件再换。", "Only 2 items allowed! Unpick one first.");
+                return;
+              }
+              renderLoadout();
+            });
+            grid.appendChild(b);
+          });
+        }
+        function openLoadout() {
+          ensureAudio(); blip(700);
+          state.butt = BUTTS[Math.floor(Math.random() * BUTTS.length)];
+          state.loadout = state.loadout.filter(function (id) { return !!buffDef(id); }).slice(0, 2);
+          state.weaponLoadout = state.weaponLoadout.filter(function (id) {
+            return WEAPONS.some(function (w) { return w.id === id; });
+          }).slice(0, 2);
+          renderLoadout();
+          $("loadoutModal").classList.add("on");
+        }
+        function closeLoadout() { $("loadoutModal").classList.remove("on"); }
+        $("bossBtn").addEventListener("click", openLoadout);
+        $("loadoutRandomBtn").addEventListener("click", function () {
+          ensureAudio(); blip(880);
+          var ids = BUFFS.map(function (d) { return d.id; })
+            .sort(function () { return Math.random() - 0.5; });
+          state.loadout = ids.slice(0, 2);
+          state.weaponLoadout = WEAPONS.map(function (w) { return w.id; })
+            .sort(function () { return Math.random() - 0.5; }).slice(0, 2);
+          renderLoadout();
+        });
+        $("loadoutEnterBtn").addEventListener("click", function () {
+          if (state.loadout.length !== 2 || state.weaponLoadout.length !== 2) { blip(300); return; }
+          closeLoadout();
+          $("bossModal").classList.remove("on");
+          enterGame("boss");
+        });
+        $("loadoutBackBtn").addEventListener("click", function () {
+          ensureAudio(); blip(440);
+          closeLoadout();
+          if (state.inGame && boss.finished) {
+            boss.runId += 1; clearBossTimers(); cleanupBossUI();
+            cancelAllCharges(); closeDrawer();
+            state.inGame = false; state.playMode = "free";
+            $("gameScreen").classList.remove("boss-mode");
+            if (s3()) s3().setActive(false);
+            $("gameScreen").hidden = true;
+            $("coverScreen").hidden = false;
+            renderStats(false);
+          }
+        });
         $("gameModeBtn").addEventListener("click", function () {
           ensureAudio();
           cancelAllCharges();
@@ -1994,7 +2875,7 @@
         $("backBtn").addEventListener("click", function () {
           cancelAllCharges();
           closeDrawer(); blip(440);
-          boss.runId += 1; clearBossTimers(); cleanupBossUI();
+          boss.runId += 1; clearBossTimers(); cleanupBossUI(); clearAttrVisuals();
           state.inGame = false;
           $("gameScreen").classList.remove("boss-mode");
           if (s3()) s3().setActive(false);
@@ -2039,7 +2920,10 @@
         }
         function chooseLine(ctx) {
           var roll = Math.random();
-          if (roll < 0.5) return pickFresh(bossLines()[currentStage()]);
+          if (roll < 0.5) {
+            if (state.butt.id !== "normal" && Math.random() < 0.35) return buttLine();
+            return pickFresh(bossLines()[currentStage()]);
+          }
           if (roll < 0.8 && ctx.weapon && weaponLines(ctx.weapon.id)) {
             return pickFresh(weaponLines(ctx.weapon.id));
           }
@@ -2362,7 +3246,11 @@
           var ch = channels[name];
           if (!ch.active) return;
           if (pointerId !== undefined && ch.pointerId !== pointerId) return;
-          var p = Math.max(10, ch.power), side = ch.side, w = weaponForSide(side);
+          var p = Math.max(10, ch.power), side = ch.side;
+          if (name === "single" && attr.swapUntil > performance.now()) {
+            side = side === "left" ? "right" : "left";
+          }
+          var w = weaponForSide(side);
           endChannel(ch);
           if (!isBoss()) $("stageHint").classList.add("gone");
           if (name === "single") {
@@ -2575,16 +3463,22 @@
         function hit(p, side, w, channel) {
           side = side || "right"; w = w || weaponForSide(side);
           if (isBoss()) { bossHit(p, side, w, channel); return; }
+          var gate = attrGate(p, side, w);
+          if (gate.blocked) return;
           var now = performance.now();
           touchCombo(now);
           state.bestCombo = Math.max(state.bestCombo, state.combo);
           state.hits += 1;
           var points = Math.round(w.base * (0.5 + p / 42) * (1 + (state.combo - 1) * 0.06));
           if (p >= 98) points = Math.round(points * 1.5);
+          points = Math.round(points * gate.mul);
           state.score += points;
+          attrSteal(side);
           state.best = Math.max(state.best, state.score);
-          state.momentum -= (3 + p / 7 + w.base / 6) * comboDamageMul();
-          playHitVisual(p, side, w, points, null);
+          var rawDmg = (3 + p / 7 + w.base / 6) * comboDamageMul();
+          state.momentum -= rawDmg * gate.mul;
+          playHitVisual(p, side, w, points, gate.word);
+          attrPostHit(gate, rawDmg * 6, side);
           var surrendered = false;
           if (state.momentum <= 0) {
             surrendered = true;
@@ -2647,6 +3541,7 @@
           $("giantWeapon").classList.remove("drop");
           $("cdHalfL").style.height = "0%";
           $("cdHalfR").style.height = "0%";
+          clearAttrVisuals();
           $("soulWrap").classList.remove("rising");
           $("gameScreen").classList.remove("soul-mode");
           frame.classList.remove("sweat-on", "sweat-max");
@@ -2669,10 +3564,12 @@
           boss.wasKillable = false; boss.startedAt = performance.now();
           $("gameScreen").classList.add("boss-mode");
           resetBuffState();
+          resetAttr();
+          syncButtUI();
           clearCombo(); state.lastHitAt = 0;
           $("stageHint").classList.remove("gone");
           $("stageHint").textContent = bossHintText();
-          say(L("Boss讨伐开始！我嘴硬得很，尽管来抽！", "Boss fight started! I talk big — come and slap!"), false);
+          say(state.butt.emoji + " " + buttName(state.butt) + L(" 登场！", " has entered! ") + buttDesc(state.butt), false);
           if (withBanner) {
             boss.locked = true;
             showBanner(L("第一阶段——你能奈我何？", "Phase 1 — That All You Got?"),
@@ -2781,6 +3678,7 @@
           if (boss.attacks <= 3) return;
           if (performance.now() < boss.counterCooldownUntil) return;
           if (boss.counterUntil || boss.vulnUntil) return;
+          if (strongControlActive(performance.now())) return;
           if (Math.random() >= 0.18) return;
           bossTimer(function () {
             if (!state.inGame || !isBoss() || boss.phase !== 1 || boss.locked || boss.finished) return;
@@ -2951,11 +3849,23 @@
             return isEn() ? COMBOS[id].nameEn : COMBOS[id].name;
           });
           $("bsCombos").textContent = comboNames.length ? comboNames.join(L("、", ", ")) : L("无", "None");
+          fillSettlementMeta();
           boss.settleSecs = Math.max(1, Math.round((performance.now() - boss.startedAt) / 1000));
           $("bsTime").textContent = boss.settleSecs + L("秒", "s");
           $("bossRating").textContent = bossRating();
           $("bossModal").classList.add("on");
           bannerSound();
+        }
+        function fillSettlementMeta() {
+          $("bsButt").textContent = state.butt.emoji + " " + buttName(state.butt) +
+            " · " + pName(buttPantsOf(state.butt));
+          var names = state.loadout.map(function (id) {
+            var d = buffDef(id);
+            return d ? d.icon + " " + (isEn() ? d.nameEn : d.name) : id;
+          });
+          $("bsLoadout").textContent = names.length ? names.join(L("、", ", ")) : L("无", "None");
+          var wnames = state.weaponLoadout.map(function (id) { return wName(weaponDef(id)); });
+          $("bsWeapons").textContent = wnames.length ? wnames.join(L("、", ", ")) : L("无", "None");
         }
         function finalKill(side) {
           boss.finished = true;
@@ -3000,8 +3910,8 @@
         });
         $("againBtn").addEventListener("click", function () {
           ensureAudio(); blip(660);
-          resetBossRun(true);
-          syncWeaponsUI();
+          $("bossModal").classList.remove("on");
+          openLoadout();
         });
 
         /* ----- boss hit resolution ----- */
@@ -3044,8 +3954,11 @@
           /* magnet: reroute to the side with no shield and no obstacle */
           if (buffActive("magnet")) {
             var otherSide = side === "left" ? "right" : "left";
-            var sideBad = obstacleOnSide(side) || (boss.phase === 2 && shieldCovering(side));
-            var otherBad = obstacleOnSide(otherSide) || (boss.phase === 2 && shieldCovering(otherSide));
+            var cloneBad = function (sd) {
+              return attr.cloneUntil > now && attr.cloneSide === sd;
+            };
+            var sideBad = obstacleOnSide(side) || shieldCovering(side) || cloneBad(side);
+            var otherBad = obstacleOnSide(otherSide) || shieldCovering(otherSide) || cloneBad(otherSide);
             if (sideBad && !otherBad) {
               side = otherSide;
               if (state.handMode === "single") state.singleSide = side;
@@ -3089,7 +4002,7 @@
           }
 
           var tier = tierOf(p);
-          var covering = boss.phase === 2 ? shieldCovering(side) : null;
+          var covering = shieldCovering(side);
 
           /* shield: light tap fully blocked */
           if (covering && tier === "light") {
@@ -3105,6 +4018,8 @@
             return;
           }
 
+          var gate = attrGate(p, side, w);
+          if (gate.blocked) return;
           touchCombo(now);
           boss.maxCombo = Math.max(boss.maxCombo, state.combo);
           state.bestCombo = Math.max(state.bestCombo, state.combo);
@@ -3136,7 +4051,14 @@
             critHit = true;
             boss.crits += 1;
             boss.shieldBreaks += 1;
-            scheduleShieldRespawn(covering);
+            if (covering.element) {
+              covering.alive = false;
+              if (covering.el) {
+                covering.el.classList.add("broken");
+                (function (el) { setTimeout(function () { el.remove(); }, 380); })(covering.el);
+                covering.el = null;
+              }
+            } else scheduleShieldRespawn(covering);
             word = L("破盾暴击！！", "SHIELD BREAK!!");
             special = L("护罩击碎！200% 暴击伤害，漂亮！", "Shield shattered! 200% crit damage, beautiful!");
             setTimeout(breakSound, 120);
@@ -3173,10 +4095,16 @@
             }
           }
 
+          var rawDmg = dmg;
+          dmg *= gate.mul;
+          if (gate.crit && !critHit) { critHit = true; boss.crits += 1; }
+          if (gate.word && !word) word = gate.word;
           var points = Math.round(dmg * 9);
           boss.score += points;
+          attrSteal(side);
           state.best = Math.max(state.best, boss.score);
           playHitVisual(p, side, w, points, word);
+          attrPostHit(gate, rawDmg, side);
 
           if (boss.phase === 3) {
             if (dmg * 10 >= boss.waveValue) {
@@ -3219,7 +4147,9 @@
         var comboBannerTimer = 0, lastWhiffAt = 0, rageWasFull = false, pendingComboBanner = null;
         function resetBuffState() {
           boss.buffs = {};
-          BUFFS.forEach(function (d) { boss.buffs[d.id] = { left: d.uses, until: 0 }; });
+          BUFFS.forEach(function (d) {
+            boss.buffs[d.id] = { left: state.loadout.indexOf(d.id) >= 0 ? 2 : 0, until: 0 };
+          });
           boss.rage = 0; boss.rageBursts = 0; boss.friendlyFire = 0; boss.combos = {};
           boss.cooldownUntil = { single: 0, left: 0, right: 0 };
           boss.dotAccum = 0; rageWasFull = false;
@@ -3294,7 +4224,8 @@
           var bar = $("buffBar"); if (!bar) return;
           var now = performance.now();
           Array.prototype.forEach.call(bar.children, function (b) {
-            var d = buffDef(b.dataset.buff), st = boss.buffs[d.id] || { left: d.uses, until: 0 };
+            var d = buffDef(b.dataset.buff), st = boss.buffs[d.id] || { left: 0, until: 0 };
+            b.style.display = state.loadout.indexOf(d.id) >= 0 ? "" : "none";
             var active = now < st.until;
             b.querySelector(".buff-name").textContent = isEn() ? d.nameEn : d.name;
             b.querySelector(".buff-count").textContent = "×" + st.left;
@@ -3325,7 +4256,7 @@
           if (!state.inGame || !isBoss() || boss.finished) return;
           ensureAudio();
           var d = buffDef(id), st = boss.buffs[id];
-          if (!d || !st) return;
+          if (!d || !st || state.loadout.indexOf(id) < 0) return;
           if (st.left <= 0) {
             say(L("「" + d.name + "」用完了！省着点啊！", "No " + d.nameEn + " left! Should've rationed it!"), true);
             blip(300); return;
@@ -3337,6 +4268,7 @@
           tone("triangle", 659, 659, 0.12, 0.22);
           tone("triangle", 880, 880, 0.16, 0.22, 0.1);
           if (id === "bee") { spawnBee(); tone("sawtooth", 180, 240, 0.4, 0.05); }
+          if (id === "ice") attr.iceImmuneArmed = true;
           if (id === "candy") {
             var now = performance.now();
             ["single", "left", "right"].forEach(function (ch) {
@@ -3685,6 +4617,7 @@
           } else {
             state.score = 0; clearCombo(); state.bestCombo = 0;
             state.hits = 0; state.momentum = MOMENTUM_MAX; state.surrenders = 0;
+            resetAttr(); syncButtUI();
             renderStats(false);
             say(L("重置了？那我又是一条好汉！", "Reset? I'm a new man!"), false);
           }
@@ -3703,22 +4636,22 @@
           document.documentElement.lang = isEn() ? "en" : "zh-CN";
           document.title = L("扇屁股模拟器", "Butt Slap Simulator");
           window.__buttLang = LANG;
-          ["coverLangZh", "gameLangZh"].forEach(function (id) { $(id).classList.toggle("lang-on", !isEn()); });
-          ["coverLangEn", "gameLangEn"].forEach(function (id) { $(id).classList.toggle("lang-on", isEn()); });
+          ["coverLangZh", "gameLangZh", "loadoutLangZh"].forEach(function (id) { $(id).classList.toggle("lang-on", !isEn()); });
+          ["coverLangEn", "gameLangEn", "loadoutLangEn"].forEach(function (id) { $(id).classList.toggle("lang-on", isEn()); });
           /* cover */
           setText("coverKicker", "卡 墙 解 气 小 游 戏", "WALL-STUCK STRESS RELIEF");
           setText("coverTitleText", "扇屁股模拟器", "Butt Slap Simulator");
           setText("coverSub", "讨厌的人卡墙里了！快来扇他的屁股解恨！", "That person you hate is stuck in a wall! Come slap that butt!");
           setText("startBtn", "开始抽！", "Start Slapping!");
           setText("bossBtnText", "Boss讨伐", "Boss Fight");
-          setText("bossBtnSmall", "三阶段 · 抽到他认怂", "3 phases · slap him into surrender");
+          setText("bossBtnSmall", "随机屁股 · 2武器+2增益", "Random butt · 2 weapons + 2 items");
           setText("noteUpload", "上传一张照片！", "Upload a photo!");
           setText("noteName", "取一个名字！", "Give him a name!");
           setText("note3d", "还有一个不太好看的3D版本。", "There's also a not-very-pretty 3D version.");
           setText("coverBigline", "可以装饰屁股和选择道具！", "Dress up the butt & pick your weapon!");
           $("coverInfo").innerHTML = isEn()
-            ? "How to play: tap the ball at bottom-right to pick weapons and pants — one hand or two. Hold to charge, release to slap. \u201cStart Slapping\u201d is free-form stress relief; \u201cBoss Fight\u201d has 3 phases, attack cooldowns, hazards to dodge, rage bursts, buff items and hidden combos.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
-            : "玩法：点右下角小球选道具、换裤子，单手双手都能打；按住蓄力、松手就扇。「开始抽」是自由解气，「Boss讨伐」有三阶段、攻击冷却、障碍物、怒气爆发、增益道具和隐藏组合技。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
+            ? "How to play: tap the ball at bottom-right to pick weapons, pants and butts — one hand or two. Hold to charge, release to slap. \u201cStart Slapping\u201d is free-form (pick any of 8 butts, powers included); \u201cBoss Fight\u201d reveals a random butt, you bring exactly 2 weapons and 2 buff items (2 uses each), then fight through 3 phases.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
+            : "玩法：点右下角小球选道具、换裤子、换屁股，单手双手都能打；按住蓄力、松手就扇。「开始抽」是自由解气（8 款屁股任选，属性生效），「Boss讨伐」先揭晓随机屁股、只能携带 2 件武器和 2 件增益（每件用 2 次），再过三阶段。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
           document.querySelectorAll(".brand-label").forEach(function (el) {
             el.textContent = L("坏蛋牌", "BAD GUY");
             el.setAttribute("font-size", isEn() ? "9" : "15");
@@ -3739,9 +4672,10 @@
           setText("handDoubleBtn", "双手打", "Two hands");
           setText("tabTools", "道具", "Weapons");
           setText("tabPants", "裤子", "Pants");
+          setText("tabButts", "屁股", "Butts");
           setText("slotKL", "左手道具", "Left weapon");
           setText("slotKR", "右手道具", "Right weapon");
-          setText("pantsNote", "给屁股换条裤子", "Change his pants");
+          setText("pantsNote", "装饰裤子覆盖自带花纹，徽章和属性保留", "Decoration pants cover the pattern; badge & powers stay");
           setText("randomPantsBtn", "随机换一条", "Random pair");
           setText("bossCardTitle", "彻底认怂！", "Total Surrender!");
           setText("bsKScore", "总分", "Total score");
@@ -3753,6 +4687,13 @@
           setText("bsKRage", "怒气爆发", "Rage bursts");
           setText("bsKFriendly", "误伤友军", "Friendly fire");
           setText("bsKCombos", "触发组合技", "Combos triggered");
+          setText("bsKButt", "本局屁股", "Butt fought");
+          setText("bsKLoadout", "携带增益", "Buff items brought");
+          setText("bsKWeapons", "携带武器", "Weapons brought");
+          setAria("loadoutModal", "Boss讨伐配装", "Boss fight loadout");
+          renderLoadout();
+          syncButtUI();
+          fillSettlementMeta();
           setText("rageLabel", "🔥 怒气", "🔥 Rage");
           setText("rageBurstBtn", "怒气爆发！", "RAGE BURST!");
           setAria("rageRow", "怒气值", "Rage meter");
@@ -3852,6 +4793,7 @@
           applyLang();
         }
         $("coverLangBtn").addEventListener("click", function () { ensureAudio(); blip(760); setLang(isEn() ? "zh" : "en"); });
+        $("loadoutLangBtn").addEventListener("click", function () { ensureAudio(); blip(760); setLang(isEn() ? "zh" : "en"); });
         $("gameLangBtn").addEventListener("click", function (e) { e.stopPropagation(); ensureAudio(); blip(760); setLang(isEn() ? "zh" : "en"); });
         $("gameLangBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
 
@@ -3900,7 +4842,14 @@
           "pajama":      { waist: "#4aa3c7", stitch: "#ffffff", shorts: false, rough: 0.95 },
           "camo":        { waist: "#4c5b36", stitch: "#d8e0b8", shorts: false, rough: 0.9 },
           "leather":     { waist: "#1c1224", stitch: "#c9a6e0", shorts: false, rough: 0.22 },
-          "pink":        { waist: "#e7548c", stitch: "#ffffff", shorts: true,  rough: 0.9 }
+          "pink":        { waist: "#e7548c", stitch: "#ffffff", shorts: true,  rough: 0.9 },
+          "butt-iron":    { waist: "#5a6068", stitch: "#ffd23f", shorts: false, rough: 0.38 },
+          "butt-ninja":   { waist: "#16161c", stitch: "#8b5cf6", shorts: false, rough: 0.9 },
+          "butt-jelly":   { waist: "#f95d9b", stitch: "#ffffff", shorts: false, rough: 0.22 },
+          "butt-capital": { waist: "#f5b90d", stitch: "#f5b90d", shorts: false, rough: 0.7 },
+          "butt-magic":   { waist: "#1e1445", stitch: "#ffd94d", shorts: false, rough: 0.85 },
+          "butt-frost":   { waist: "#4aa3c7", stitch: "#ffffff", shorts: false, rough: 0.3 },
+          "butt-king":    { waist: "#f5b90d", stitch: "#ffd94d", shorts: false, rough: 0.55 }
         };
 
         function canvasTex(size, draw, rx, ry) {
@@ -3979,6 +4928,77 @@
               grad.addColorStop(0.5, "#7a5f8f"); grad.addColorStop(0.62, "#3a2a47");
               grad.addColorStop(1, "#1e1426");
               g.fillStyle = grad; g.fillRect(0, 0, s, s);
+            } else if (id === "butt-iron") {
+              g.fillStyle = "#8a919c"; g.fillRect(0, 0, s, s);
+              for (i = 0; i < 4; i++) {
+                g.fillStyle = i % 2 ? "#98a0ab" : "#7d848e";
+                g.fillRect(i * 64, 0, 62, s);
+                g.fillStyle = "#5a6068"; g.fillRect(i * 64 + 62, 0, 2, s);
+              }
+              g.fillStyle = "#5a6068"; g.fillRect(0, s / 2 - 2, s, 4);
+              for (y = 0; y < 4; y++) for (x = 0; x < 4; x++) {
+                g.fillStyle = "#d8dde3"; g.strokeStyle = "#4a4e59"; g.lineWidth = 2;
+                g.beginPath(); g.arc(32 + x * 64, 32 + y * 64, 7, 0, 7); g.fill(); g.stroke();
+              }
+            } else if (id === "butt-ninja") {
+              g.fillStyle = "#16161c"; g.fillRect(0, 0, s, s);
+              g.save(); g.translate(s / 2, s / 2); g.rotate(Math.PI / 4);
+              for (i = -6; i < 6; i++) {
+                g.fillStyle = "#3b2a63"; g.fillRect(i * 52, -s, 20, s * 2);
+                g.fillStyle = "#5b2ea6"; g.fillRect(i * 52 + 26, -s, 5, s * 2);
+              }
+              g.restore();
+              g.fillStyle = "#e33f2e";
+              for (i = 0; i < 22; i++) { g.beginPath(); g.arc(Math.random() * s, Math.random() * s, 4, 0, 7); g.fill(); }
+            } else if (id === "butt-jelly") {
+              var jg = g.createLinearGradient(0, 0, s, s);
+              jg.addColorStop(0, "#ffb3d1"); jg.addColorStop(0.6, "#ff7eb0"); jg.addColorStop(1, "#f95d9b");
+              g.fillStyle = jg; g.fillRect(0, 0, s, s);
+              for (i = 0; i < 30; i++) {
+                g.fillStyle = "rgba(255,255,255," + (0.25 + Math.random() * 0.5) + ")";
+                g.beginPath();
+                g.ellipse(Math.random() * s, Math.random() * s, 6 + Math.random() * 16, 4 + Math.random() * 8, -0.5, 0, 7);
+                g.fill();
+              }
+            } else if (id === "butt-capital") {
+              g.fillStyle = "#1f2a44"; g.fillRect(0, 0, s, s);
+              for (i = 0; i < 8; i++) { g.fillStyle = "#31456e"; g.fillRect(i * 32 + 8, 0, 5, s); }
+              g.fillStyle = "#f5b90d"; g.font = "900 34px sans-serif"; g.textAlign = "center";
+              for (y = 0; y < 4; y++) for (x = 0; x < 4; x++) {
+                g.fillText("\u00a5", 32 + x * 64 + (y % 2) * 26, 44 + y * 64);
+              }
+            } else if (id === "butt-magic") {
+              g.fillStyle = "#2b1e5e"; g.fillRect(0, 0, s, s);
+              for (i = 0; i < 60; i++) {
+                g.fillStyle = Math.random() < 0.5 ? "#ffd94d" : "#ffffff";
+                g.beginPath(); g.arc(Math.random() * s, Math.random() * s, 1.6 + Math.random() * 2.6, 0, 7); g.fill();
+              }
+              g.fillStyle = "#ffd94d";
+              g.beginPath(); g.arc(196, 58, 26, 0, 7); g.fill();
+              g.fillStyle = "#2b1e5e";
+              g.beginPath(); g.arc(184, 50, 22, 0, 7); g.fill();
+            } else if (id === "butt-frost") {
+              var fg = g.createLinearGradient(0, 0, 0, s);
+              fg.addColorStop(0, "#dff4ff"); fg.addColorStop(0.55, "#8fd8f2"); fg.addColorStop(1, "#4aa3c7");
+              g.fillStyle = fg; g.fillRect(0, 0, s, s);
+              for (i = 0; i < 18; i++) {
+                x = Math.random() * s; y = 60 + Math.random() * (s - 60);
+                g.fillStyle = "rgba(255,255,255,0.55)"; g.strokeStyle = "#3a8ab5"; g.lineWidth = 2.5;
+                g.beginPath();
+                g.moveTo(x - 18, y); g.lineTo(x, y - 52 - Math.random() * 40); g.lineTo(x + 18, y);
+                g.closePath(); g.fill(); g.stroke();
+              }
+            } else if (id === "butt-king") {
+              g.fillStyle = "#8a1f2e"; g.fillRect(0, 0, s, s);
+              for (y = 0; y < 3; y++) for (x = 0; x < 3; x++) {
+                var cx = 44 + x * 86 + (y % 2) * 36, cy = 48 + y * 86;
+                g.fillStyle = "#ffd94d"; g.strokeStyle = "#b8860b"; g.lineWidth = 3;
+                g.beginPath();
+                g.moveTo(cx - 26, cy + 16); g.lineTo(cx - 26, cy - 12); g.lineTo(cx - 10, cy + 2);
+                g.lineTo(cx, cy - 22); g.lineTo(cx + 10, cy + 2); g.lineTo(cx + 26, cy - 12);
+                g.lineTo(cx + 26, cy + 16); g.closePath(); g.fill(); g.stroke();
+                g.fillStyle = "#f5b90d"; g.fillRect(cx - 26, cy + 20, 52, 8);
+              }
             } else if (id === "pink") {
               g.fillStyle = "#ff9ec4"; g.fillRect(0, 0, s, s);
               for (y = 0; y < 4; y++) for (x = 0; x < 4; x++) {
@@ -3994,7 +5014,7 @@
             var def = PANTS_DEF[id];
             pantsMats[id] = new THREE.MeshStandardMaterial({
               map: pantsTexture(id), roughness: def.rough,
-              metalness: id === "leather" ? 0.15 : 0.0
+              metalness: id === "butt-iron" ? 0.55 : id === "butt-king" ? 0.25 : id === "leather" ? 0.15 : 0.0
             });
           }
           return pantsMats[id];
