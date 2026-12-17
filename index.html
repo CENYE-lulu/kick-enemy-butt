@@ -184,7 +184,7 @@
         15% { transform: translateX(-5px) rotate(-3deg); } 35% { transform: translateX(5px) rotate(3deg); }
         55% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(1.5deg); }
       }
-      .enemy-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+      .enemy-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
       .enemy-top { display: flex; gap: 8px; align-items: stretch; }
       .name-input {
         flex: 0 0 auto; width: 84px; text-align: center; font-weight: 900; font-size: .95rem; color: #3a2418;
@@ -194,7 +194,7 @@
         position: relative; flex: 1; min-width: 0; background: #fff; border: 3px solid #3a2418; border-radius: 14px;
         padding: 5px 10px; font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.08rem; line-height: 1.25;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-        height: 52px; flex: 0 0 52px;
+        height: 48px; flex: 0 0 48px;
       }
       .bubble::before {
         content: ""; position: absolute; left: -11px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
@@ -203,6 +203,13 @@
       }
       .bubble.yell { color: #e33f2e; }
       .momentum-row { display: flex; align-items: center; gap: 7px; }
+
+      .combo-grace { display:flex; align-items:center; gap:6px; height:10px; }
+      .combo-grace .cg-lbl { font-size:.62rem; font-weight:900; color:#9a6a3f; white-space:nowrap; line-height:1; }
+      .combo-grace-track { flex:1; height:7px; border:2px solid #3a2418; border-radius:999px; background:#f3e2c7; overflow:hidden; }
+      .combo-grace-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#e33f2e,#ff8a00 45%,#58c472); }
+      .combo-grace-fill.paused { background:repeating-linear-gradient(45deg,#58c472 0 7px,#8fe3a8 7px 14px); }
+
       .momentum-row .lbl { font-weight: 900; font-size: .78rem; white-space: nowrap; }
       .momentum-track { flex: 1; height: 15px; border: 3px solid #3a2418; border-radius: 999px; background: #f3e2c7; overflow: hidden; }
       .momentum-fill {
@@ -438,6 +445,178 @@
       .sw-leather { background: linear-gradient(115deg, #241a2e 30%, #6b5578 48%, #241a2e 66%); }
       .sw-pink { background: radial-gradient(circle at 30% 40%, #fff 3px, transparent 4px), radial-gradient(circle at 68% 68%, #e7548c 4px, transparent 5px), #ff9ec4; }
 
+
+      /* ================= BOSS MODE ================= */
+      .cover-start-row { display:flex; gap:10px; margin-top:12px; align-items:stretch; }
+      .cover-start-row .start-btn { margin-top:0; flex:1.22; width:auto; }
+      .boss-btn {
+        flex:1; border:4px solid #3a2418; border-radius:22px; color:#fff;
+        background:linear-gradient(180deg,#8b5cf6,#5b2ea6);
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:clamp(1.35rem,6vw,1.9rem);
+        padding:8px 6px 10px; box-shadow:0 7px 0 rgba(58,36,24,.9);
+        text-shadow:0 2px 0 rgba(58,36,24,.4); line-height:1.05;
+      }
+      .boss-btn small { display:block; font-family:"Noto Sans SC",sans-serif; font-size:.66rem; font-weight:900; letter-spacing:.08em; margin-top:3px; opacity:.95; }
+      .boss-btn:active { transform:translateY(4px); box-shadow:0 3px 0 rgba(58,36,24,.9); }
+      .cover-toast {
+        position:absolute; left:50%; bottom:16px; transform:translate(-50%,16px); z-index:20;
+        max-width:88%; background:#fffdf4; border:3px solid #3a2418; border-radius:16px;
+        box-shadow:0 5px 0 rgba(58,36,24,.85); padding:9px 14px; font-weight:900; font-size:.92rem;
+        opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; text-align:center;
+      }
+      .cover-toast.show { opacity:1; transform:translate(-50%,0); }
+      .layer-badge {
+        display:none; white-space:nowrap; font-weight:900; font-size:.72rem; color:#fff;
+        border:2.5px solid #3a2418; border-radius:999px; padding:1px 8px; background:#e33f2e;
+      }
+      .layer-badge.on { display:inline-block; }
+      .layer-badge.ph2 { background:#f2760a; } .layer-badge.ph3 { background:#e8a90c; color:#5b3a00; }
+      .momentum-fill.ph1 { background:repeating-linear-gradient(45deg,#ff5a47 0 12px,#e33f2e 12px 24px); }
+      .momentum-fill.ph2 { background:repeating-linear-gradient(45deg,#ffa53f 0 12px,#f2760a 12px 24px); }
+      .momentum-fill.ph3 { background:repeating-linear-gradient(45deg,#ffd94d 0 12px,#f5b90d 12px 24px); }
+      .momentum-track.next2 { background:#f7b26a; } .momentum-track.next3 { background:#f7dc7a; }
+      .momentum-track.next0 { background:#efe6d4; }
+      .momentum-track.killable { animation:killFlash .32s ease-in-out infinite alternate; }
+      @keyframes killFlash { from { box-shadow:0 0 0 0 rgba(227,63,46,0);} to { box-shadow:0 0 0 5px rgba(227,63,46,.75);} }
+      .momentum-row { position:relative; }
+      .bar-shard { position:absolute; width:9px; height:9px; pointer-events:none; z-index:5; border:1.5px solid rgba(58,36,24,.6); }
+      .avatar-frame .sweat { position:absolute; inset:0; pointer-events:none; display:none; z-index:3; }
+      .avatar-frame.sweat-on .sweat, .avatar-frame.sweat-max .sweat { display:block; }
+      .avatar-frame .sweat i {
+        position:absolute; width:9px; height:12px; background:#7ec8e3; border:2px solid #3a6ea5;
+        border-radius:60% 40% 60% 60% / 80% 80% 55% 55%; transform:rotate(18deg);
+        animation:sweatDrop .7s ease-in infinite;
+      }
+      .avatar-frame .sweat i:nth-child(1){ right:5px; top:7px; }
+      .avatar-frame .sweat i:nth-child(2){ right:15px; top:2px; animation-delay:.22s; display:none; }
+      .avatar-frame .sweat i:nth-child(3){ left:5px; top:9px; animation-delay:.4s; display:none; }
+      .avatar-frame.sweat-max .sweat i:nth-child(2), .avatar-frame.sweat-max .sweat i:nth-child(3){ display:block; }
+      @keyframes sweatDrop { 0%{transform:translateY(-3px) rotate(18deg);opacity:0} 35%{opacity:1} 100%{transform:translateY(9px) rotate(18deg);opacity:0} }
+      .boss-overlay { position:absolute; inset:0; pointer-events:none; z-index:12; }
+      .shield-layer { position:absolute; inset:0; pointer-events:none; z-index:8; }
+      .shield {
+        position:absolute; width:23%; max-width:150px; aspect-ratio:.92;
+        transform:translate(-50%,-50%);
+        clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+        background:
+          linear-gradient(115deg, rgba(255,255,255,.0) 30%, rgba(190,240,255,.85) 48%, rgba(255,255,255,0) 62%),
+          radial-gradient(circle at 50% 42%, rgba(160,225,255,.34), rgba(64,160,255,.38) 62%, rgba(30,110,230,.5));
+        background-size:240% 100%,100% 100%;
+        animation:shieldShine 1.9s linear infinite, shieldBob 2.2s ease-in-out infinite alternate;
+        filter:drop-shadow(0 0 7px rgba(80,180,255,.85));
+        transition:left .65s cubic-bezier(.2,1.2,.4,1), top .65s cubic-bezier(.2,1.2,.4,1), opacity .3s;
+      }
+      @keyframes shieldShine { from{background-position:130% 0,0 0} to{background-position:-130% 0,0 0} }
+      @keyframes shieldBob { from{margin-top:-4px} to{margin-top:4px} }
+      .shield::after {
+        content:""; position:absolute; inset:7%;
+        clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+        border:0; background:rgba(190,235,255,.16);
+        box-shadow:inset 0 0 0 3px rgba(220,248,255,.9);
+      }
+      .shield.cracked {
+        background:
+          linear-gradient(38deg, transparent 46%, rgba(255,255,255,.95) 47%, transparent 49%),
+          linear-gradient(-52deg, transparent 44%, rgba(255,255,255,.9) 45%, transparent 47%),
+          linear-gradient(82deg, transparent 58%, rgba(230,250,255,.9) 59%, transparent 61%),
+          radial-gradient(circle at 50% 42%, rgba(160,225,255,.3), rgba(64,160,255,.42) 62%, rgba(30,110,230,.55));
+      }
+      .shield.shake { animation:shieldShake .35s ease, shieldShine 1.9s linear infinite; }
+      @keyframes shieldShake { 20%{transform:translate(-56%,-50%) rotate(-4deg)} 45%{transform:translate(-44%,-52%) rotate(4deg)} 70%{transform:translate(-53%,-48%) rotate(-2deg)} }
+      .shield.broken { opacity:0; transform:translate(-50%,-50%) scale(1.55) rotate(14deg); transition:all .32s ease-out; }
+      .counter-mark {
+        position:absolute; left:50%; top:21%; transform:translate(-50%,-50%); display:none;
+        width:58px; height:58px; border-radius:50%; background:#e33f2e; color:#fff;
+        border:4px solid #fff; box-shadow:0 0 0 4px #3a2418, 0 8px 18px rgba(0,0,0,.35);
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:2.2rem; line-height:52px; text-align:center;
+        animation:counterPulse .16s ease-in-out infinite alternate; z-index:14;
+      }
+      .counter-mark.on { display:block; }
+      @keyframes counterPulse { from{transform:translate(-50%,-50%) scale(1) rotate(-5deg)} to{transform:translate(-50%,-56%) scale(1.16) rotate(5deg)} }
+      .counter-label, .vuln-label {
+        position:absolute; left:50%; transform:translateX(-50%); display:none; white-space:nowrap;
+        border:3px solid #3a2418; border-radius:999px; padding:3px 14px; font-weight:900; z-index:14;
+        box-shadow:0 4px 0 rgba(58,36,24,.85);
+      }
+      .counter-label { top:31%; background:#fff; color:#e33f2e; }
+      .counter-label.on { display:block; }
+      .vuln-label { top:24%; background:#ffd23f; color:#7a2b00; font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.15rem; animation:counterPulse .3s ease-in-out infinite alternate; }
+      .vuln-label.on { display:block; }
+      .vuln-ring {
+        position:absolute; left:50%; top:48%; width:56%; aspect-ratio:1; display:none;
+        transform:translate(-50%,-50%); border:5px dashed rgba(255,210,63,.95); border-radius:50%;
+        box-shadow:0 0 24px rgba(255,190,0,.75), inset 0 0 24px rgba(255,190,0,.35);
+        animation:vulnSpin 2.4s linear infinite; z-index:7;
+      }
+      .vuln-ring.on { display:block; }
+      @keyframes vulnSpin { to{transform:translate(-50%,-50%) rotate(360deg)} }
+      #buttGroup.tense { animation:buttTense .09s linear infinite; }
+      @keyframes buttTense { 25%{transform:scale(1.045,.94) translateX(-2px)} 75%{transform:scale(1.045,.94) translateX(2px)} }
+      .kill-now {
+        position:absolute; left:50%; top:36%; transform:translate(-50%,-50%) rotate(-4deg); display:none;
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:clamp(2rem,10vw,3.4rem); color:#e33f2e; white-space:nowrap;
+        text-shadow:3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,0 7px 0 rgba(58,36,24,.3);
+        animation:killNowPulse .3s ease-in-out infinite alternate; z-index:15;
+      }
+      .kill-now.on { display:block; }
+      @keyframes killNowPulse { from{transform:translate(-50%,-50%) rotate(-4deg) scale(1)} to{transform:translate(-50%,-54%) rotate(-2deg) scale(1.09)} }
+      .phase-banner {
+        position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) scale(.7) rotate(-2deg);
+        width:min(88%,430px); text-align:center; background:rgba(255,253,244,.96);
+        border:4px solid #3a2418; border-radius:22px; box-shadow:0 8px 0 rgba(58,36,24,.85);
+        padding:14px 16px 12px; opacity:0; pointer-events:none; z-index:22;
+        transition:opacity .22s, transform .3s cubic-bezier(.2,1.5,.4,1);
+      }
+      .phase-banner.on { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-1.2deg); }
+      .phase-banner .pb-title { font-family:"ZCOOL KuaiLe",sans-serif; font-size:clamp(1.45rem,6.5vw,2.1rem); color:#e33f2e; line-height:1.15; }
+      .phase-banner .pb-sub { font-weight:900; color:#7a4a21; font-size:.9rem; margin-top:5px; line-height:1.45; }
+      #gameScreen.soul-mode .stage, #gameScreen.soul-mode .enemy-bar,
+      #gameScreen.soul-mode .charge-zone, #gameScreen.soul-mode .game-toolbar {
+        filter:grayscale(1) contrast(1.06); transition:filter .7s ease;
+      }
+      .soul-wrap {
+        position:absolute; left:50%; top:52%; width:34%; max-width:190px; z-index:18;
+        transform:translate(-50%,-50%); opacity:0; pointer-events:none;
+      }
+      .soul-wrap.rising { animation:soulRise 2.1s ease-out forwards; }
+      @keyframes soulRise {
+        0%{opacity:0; transform:translate(-50%,-38%) scale(.75)}
+        22%{opacity:.92}
+        100%{opacity:.95; transform:translate(-50%,-118%) scale(1.02)}
+      }
+      .soul-wrap svg { width:100%; display:block; overflow:visible; filter:drop-shadow(0 0 14px rgba(255,240,180,.95)); }
+      .boss-modal {
+        position:absolute; inset:0; z-index:60; display:none; place-items:center; padding:16px;
+        background:rgba(40,24,16,.55);
+      }
+      .boss-modal.on { display:grid; }
+      .boss-card {
+        width:min(100%,440px); max-height:92%; overflow-y:auto; background:#fffdf4;
+        border:4px solid #3a2418; border-radius:26px; box-shadow:0 10px 0 rgba(58,36,24,.9);
+        padding:18px 18px 16px; text-align:center;
+        animation:cardPop .38s cubic-bezier(.2,1.5,.4,1);
+      }
+      @keyframes cardPop { from{transform:scale(.82) rotate(-2deg);opacity:0} }
+      .boss-card h2 { font-family:"ZCOOL KuaiLe",sans-serif; margin:0; color:#e33f2e; font-size:clamp(1.7rem,7vw,2.3rem); line-height:1.15; }
+      .boss-quote { margin:10px 2px 4px; font-weight:700; color:#5b3a1e; line-height:1.65; font-size:.98rem; }
+      .boss-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0 4px; }
+      .boss-stats div { background:#fff3d6; border:3px solid #3a2418; border-radius:16px; padding:7px 4px 8px; }
+      .boss-stats .k { display:block; font-size:.72rem; font-weight:900; color:#9a6a3f; }
+      .boss-stats .v { display:block; font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.45rem; line-height:1.15; }
+      .boss-rating { margin:11px 0 2px; font-weight:900; color:#7a2b00; line-height:1.55; }
+      .boss-btns { display:flex; gap:10px; margin-top:14px; }
+      .boss-btns button {
+        flex:1; border:3.5px solid #3a2418; border-radius:18px; padding:11px 6px;
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.18rem; box-shadow:0 5px 0 rgba(58,36,24,.9);
+      }
+      .boss-btns button:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(58,36,24,.9); }
+      #forgiveBtn { background:linear-gradient(180deg,#8fe3a8,#58c472); color:#173d22; }
+      #againBtn { background:linear-gradient(180deg,#ff6b4a,#e33f2e); color:#fff; text-shadow:0 2px 0 rgba(58,36,24,.35); }
+      @media (prefers-reduced-motion: reduce) {
+        .shield,.counter-mark,.vuln-label,.kill-now,.avatar-frame .sweat i { animation:none !important; }
+        .soul-wrap.rising { animation-duration:.01s; }
+      }
+
       @media (max-width: 420px) {
         .avatar-frame { width: 58px; height: 58px; }
         .enemy-bar { height: 118px; }
@@ -625,7 +804,10 @@
         <div class="cover-best" id="coverBest">最高分 0 · 最高连击 ×0 · 挨打 0 次</div>
       </div>
 
-      <button type="button" class="start-btn" id="startBtn">开始抽！</button>
+      <div class="cover-start-row">
+        <button type="button" class="start-btn" id="startBtn">开始抽！</button>
+        <button type="button" class="boss-btn" id="bossBtn">Boss讨伐<small>三阶段 · 抽到他认怂</small></button>
+      </div>
 
       <div class="cover-setup-box">
         <div class="setup-card">
@@ -659,9 +841,10 @@
 
       <p class="cover-bigline">可以装饰屁股和选择道具！</p>
       <p class="cover-info">
-        玩法：进游戏点右下角小球选道具、换裤子，还能单手打或双手打；按住蓄力、松手就扇，连着扇有连击加成，气势条打空他就认怂送奖励分。<br/>
+        玩法：点右下角小球选道具、换裤子，单手双手都能打；按住蓄力、松手就扇。「开始抽」是自由解气，「Boss讨伐」要过三阶段：躲反击、破护罩、抓波动低谷。<br/>
         免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。
       </p>
+      <div class="cover-toast" id="coverToast" role="status"></div>
     </main>
 
     <!-- ================= GAME SCREEN ================= -->
@@ -694,20 +877,25 @@
             <circle cx="30" cy="80" r="6" fill="#ff9e9e" opacity=".7"/><circle cx="90" cy="80" r="6" fill="#ff9e9e" opacity=".7"/>
           </svg>
           <img id="avatarImg" alt="你上传的头像" />
-          <span class="dizzy" aria-hidden="true">✦ ✦</span>
+          <span class="dizzy" aria-hidden="true">✦ ✦</span><span class="sweat" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
           <input class="name-input" id="enemyName" value="坏蛋" maxlength="8" aria-label="他的名字" />
         </div>
         <div class="enemy-main">
           <div class="bubble" id="speech" aria-live="polite">就这？我卡在墙里我骄傲！</div>
-          <div class="momentum-row">
-            <span class="lbl">气势条</span>
-            <div class="momentum-track"><div class="momentum-fill" id="momentumFill"></div></div>
+          <div class="momentum-row" id="momentumRow">
+            <span class="lbl" id="momentumLabel">气势条</span>
+            <span class="layer-badge" id="layerBadge">×3 嘴硬期</span>
+            <div class="momentum-track" id="momentumTrack"><div class="momentum-fill" id="momentumFill"></div></div>
             <span class="lbl" id="momentumNum">100</span>
           </div>
           <div class="stat-line">
             <span id="chipScore">分数 <b id="statScore">0</b></span>
             <span id="chipCombo">连击 <b id="statCombo">×0</b></span>
+          </div>
+          <div class="combo-grace" aria-hidden="true">
+            <span class="cg-lbl">连击宽限</span>
+            <div class="combo-grace-track"><div class="combo-grace-fill" id="comboGraceFill"></div></div>
           </div>
         </div>
       </section>
@@ -851,6 +1039,30 @@
           </div>
           <div class="fx-layer" id="fxLayer"></div>
         </div>
+        <div class="shield-layer" id="shieldLayer" aria-hidden="true"></div>
+        <div class="boss-overlay" aria-hidden="true">
+          <div class="vuln-ring" id="vulnRing"></div>
+          <div class="counter-mark" id="counterMark">!</div>
+          <div class="counter-label" id="counterLabel">屁股绷紧了——停手！！</div>
+          <div class="vuln-label" id="vulnLabel">破绽！下一击伤害 ×2</div>
+          <div class="kill-now" id="killNow">就是现在！！！</div>
+          <div class="phase-banner" id="phaseBanner"><div class="pb-title" id="pbTitle"></div><div class="pb-sub" id="pbSub"></div></div>
+          <div class="soul-wrap" id="soulWrap">
+            <svg viewBox="0 0 200 190">
+              <ellipse cx="100" cy="26" rx="34" ry="10" fill="none" stroke="#ffd94d" stroke-width="7" opacity=".95"/>
+              <g fill="#ffffff" opacity=".88" stroke="#cfe6ff" stroke-width="3">
+                <path d="M58 78 C28 58 10 66 4 84 C20 86 24 94 14 104 C34 108 52 100 62 92 Z"/>
+                <path d="M142 78 C172 58 190 66 196 84 C180 86 176 94 186 104 C166 108 148 100 138 92 Z"/>
+              </g>
+              <path d="M52 62 C52 48 74 42 100 42 C126 42 148 48 148 62 C156 102 144 140 122 150 C108 156 102 146 100 130 C98 146 92 156 78 150 C56 140 44 102 52 62 Z"
+                    fill="#eaf6ff" opacity=".72" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M54 64 C76 54 124 54 146 64 L144 82 C120 72 80 72 56 82 Z" fill="#ffffff" opacity=".75"/>
+              <path d="M100 84 C97 102 97 118 100 130" fill="none" stroke="#bcd9f5" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
+              <circle cx="80" cy="104" r="4" fill="#7aa7cc" opacity=".8"/><circle cx="120" cy="104" r="4" fill="#7aa7cc" opacity=".8"/>
+              <path d="M88 120 C94 115 106 115 112 120" fill="none" stroke="#7aa7cc" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
       </section>
 
       <section class="charge-zone" id="chargeZone">
@@ -913,6 +1125,25 @@
           <div class="pants-grid" id="pantsGrid"></div>
         </div>
       </section>
+      <div class="boss-modal" id="bossModal" role="dialog" aria-modal="true" aria-label="Boss讨伐结算">
+        <div class="boss-card">
+          <h2>彻底认怂！</h2>
+          <p class="boss-quote" id="bossQuote"></p>
+          <div class="boss-stats">
+            <div><span class="k">总分</span><span class="v" id="bsScore">0</span></div>
+            <div><span class="k">攻击次数</span><span class="v" id="bsAttacks">0</span></div>
+            <div><span class="k">最高连击</span><span class="v" id="bsCombo">×0</span></div>
+            <div><span class="k">暴击次数</span><span class="v" id="bsCrits">0</span></div>
+            <div><span class="k">破盾次数</span><span class="v" id="bsShields">0</span></div>
+            <div><span class="k">讨伐用时</span><span class="v" id="bsTime">0秒</span></div>
+          </div>
+          <p class="boss-rating" id="bossRating"></p>
+          <div class="boss-btns">
+            <button type="button" id="forgiveBtn">原谅他</button>
+            <button type="button" id="againBtn">越想越气，再来一次</button>
+          </div>
+        </div>
+      </div>
     </main>
 
     <input type="file" id="fileInput" accept="image/*" hidden />
@@ -960,8 +1191,108 @@
           momentum: 100, lastHitAt: 0, surrenders: 0,
           pants: PANTS[0], weapon: WEAPONS[0], weaponL: WEAPONS[0], weaponR: WEAPONS[0],
           handMode: "single", activeSlot: "left", nextSide: "right",
-          muted: false, inGame: false, mode: "2d", coverMode: "2d"
+          muted: false, inGame: false, mode: "2d", coverMode: "2d", playMode: "free"
         };
+        var BOSS_LINES = {
+          1: ["就这？还没我坐板凳疼！", "你是不是没吃饭？", "继续啊，我正好有点痒。",
+              "检测到您的攻击需求，我们预计绝大多数用户对此力度感到满意。",
+              "就这？再使点劲！", "我甚至有点想睡觉。", "你今天没吃饭？",
+              "有本事把墙也打穿！", "呵，物理攻击对我无效。", "我宣布刚才那一下无效。",
+              "你的攻击已被收录，我们将在七个工作日内处理。", "你打你的，我说我的。",
+              "用户的意见我们一直都有认真倾听。", "你是不是对力量有什么误解？"],
+          2: ["等等！我们之间是不是有什么误会？", "大家都是成年人了，能不能讲点道理？",
+              "给个面子，我也是有尊严的屁股。", "您的反馈对我们非常重要！",
+              "我们已经将您的意见转交相关团队！",
+              "等等，我突然觉得你说得有道理。", "我们之间一定存在某种误会。",
+              "我给你磕一个行不行？", "你先冷静，我再反思。",
+              "这样吧，咱俩各退一步，你先退。", "我愿意提供一个月免费试用！",
+              "你相信人是可以改变的吗？", "刚才人多，给我个面子。",
+              "我撤回两分钟前的全部发言。", "我已经深刻意识到了问题的严重性！"],
+          3: ["我……我还能坚持……", "你听我解释，我刚才说话声音确实有点大。",
+              "做人留一线，日后好相见！", "要不我给你发张重置卡？",
+              "我已经开始回顾自己的一生了。", "奶奶……是你来接我了吗？",
+              "我好像看见隧道尽头的光了。", "早知道今天就不穿这条裤子了。",
+              "为什么我的人生会走到这一步？", "如果时间能够倒流……",
+              "这堵墙是我最后的尊严。", "我现在说对不起还来得及吗？",
+              "我申请立即恢复您的全部额度！", "人生走马灯怎么还有广告啊？！"]
+        };
+        var WEAPON_LINES = {
+          hand: ["你手不疼吗？反正我疼！", "五个手指头，没一个讲道理的！",
+                 "有什么事不能握手解决吗？", "你刚才是不是偷偷往手心吐唾沫了？",
+                 "掌纹我都替你记住了！"],
+          slipper: ["你妈知道你拿拖鞋干这个吗？！", "你出门的时候换鞋了吗！",
+                    "好熟悉的感觉……童年回来了。", "这拖鞋底下是不是印着42码？！",
+                    "我甚至能认出你家的地砖纹路了！"],
+          whip: ["你从哪儿弄来的这玩意儿？！", "我申请检查你的购物记录！",
+                 "听见破空声的时候我就知道完了。", "这已经超出普通家庭纠纷的范畴了！",
+                 "你是不是提前排练过？！"],
+          pole: ["阳台上的衣服不用收了吗？！", "一寸长一寸强是这么用的吗！",
+                 "你家晾衣杆还有副业？！", "楼上那条裤衩是不是也归你管？",
+                 "你把它放回阳台，我们重新谈！"],
+          ruler: ["我都毕业这么多年了！", "老师！我下次一定写作业！",
+                  "你这叫体罚！我要叫家长！", "三角函数我现在就背！",
+                  "知识以一种奇怪的方式进入了我的身体。"],
+          foot: ["君子动口不动脚！", "你倒是把袜子穿上啊！",
+                 "刚才那一下有点私人恩怨了吧？", "足下留情！足下留情！",
+                 "这一脚，踢出了本赛季最佳成绩！"],
+          swatter: ["我这么大一只你也下得去手？！", "你看清楚！我没有翅膀！",
+                    "全是格子！全是格子！", "你拍准一点，蚊子在旁边！",
+                    "我屁股上现在有一张Excel表格。"],
+          hammer: ["这不是儿童玩具吗？！", "谁往里面充的高压气体！",
+                   "声音很可爱，伤害很实在。", "你是不是偷偷往里面灌水泥了？",
+                   "我刚才好像听见了自己的回音。"]
+        };
+        var SPECIAL_LINES = {
+          combo: ["连击停不下来了！你是不是练过？", "这节奏，我的屁股已经跟不上你的手速了！",
+                  "连击！连击！我申请中场休息！", "你打出了职业选手的手感！",
+                  "停停停，你的手不会累吗？！"],
+          crit: ["暴击？！这一下算工伤！", "疼疼疼——这下是真疼！",
+                 "我听见自己尊严碎掉的声音了。", "这一击，墙都替我疼！"],
+          heavy: ["啊——！救命啊！", "别打了别打了，屁股要开花啦！",
+                  "腿都蹬麻了！", "满蓄力？！不讲武德！", "天灵盖都震麻了！"]
+        };
+        var EGG_LINES = [
+          { text: "检测到您正在通过连续点击表达不满。为了提供更优质的挨打体验，我们已将左右两瓣屁股的承受额度合并。", weight: 1 },
+          { text: "您的不满我们已收到，正在加急处理中。", weight: 3 },
+          { text: "系统检测到异常点击，已为您开启尊享挨打通道。", weight: 3 },
+          { text: "您已进入优先挨打队列，预计等待时间：零秒。", weight: 3 },
+          { text: "本次服务已结束，满意请给五星，不满意也请给五星。", weight: 3 }
+        ];
+        var SHORT_WORDS = ["嗷！", "啪！", "哎呦！", "疼疼疼！", "哎哟！", "嗷呜！"];
+        var BOSS_INSIGHTS = [
+          "我这一生做过很多错误的决定，其中最错误的，就是刚才那句‘就这’。",
+          "原来人与人之间的悲欢并不相通，但疼痛可以。",
+          "曾经有一份真诚的用户反馈摆在我面前，我没有珍惜。",
+          "直到今天我才明白，尊重别人，也是在保护自己的屁股。",
+          "我终于理解了什么叫切肤之痛。",
+          "有些东西失去了才知道珍惜，比如我的体面。"
+        ];
+        var PHASE_NAMES = { 1: "嘴硬期", 2: "动摇期", 3: "强撑期" };
+        var boss = {
+          phase: 1, hp: 100, score: 0, attacks: 0, maxCombo: 0, crits: 0, shieldBreaks: 0,
+          phaseHits: 0, lastLine: "", saidRequired: false, locked: false, finished: false,
+          counterUntil: 0, counterCooldownUntil: 0, vulnUntil: 0,
+          shields: [], waveMax: 40, waveStart: 0, waveValue: 40, startedAt: 0, runId: 0,
+          timers: []
+        };
+        function isBoss() { return state.playMode === "boss"; }
+        function bossTimer(fn, ms) {
+          var id = boss.runId;
+          var t = setTimeout(function () { if (id === boss.runId) fn(); }, ms);
+          boss.timers.push(t); return t;
+        }
+        function clearBossTimers() {
+          boss.timers.forEach(function (t) { clearTimeout(t); });
+          boss.timers = [];
+        }
+        var COMBO_GRACE_MS = 2000;
+        var comboExpiresAt = 0, speechHoldUntil = 0, recentLines = [];
+        function touchCombo(now) {
+          state.combo = (state.combo > 0 && now < comboExpiresAt) ? state.combo + 1 : 1;
+          comboExpiresAt = now + COMBO_GRACE_MS;
+          state.lastHitAt = now;
+        }
+        function clearCombo() { state.combo = 0; comboExpiresAt = 0; }
         function sideSign(side) { return side === "left" ? -1 : 1; }
         function weaponForSide(side) {
           if (state.handMode === "double") return side === "left" ? state.weaponL : state.weaponR;
@@ -1048,7 +1379,8 @@
             tag.classList.toggle("on", !!label);
           });
           $("chargeZone").classList.toggle("double", dbl);
-          $("stageHint").textContent = dbl ? "左半屏左手 · 右半屏右手，各蓄各的！" : "按住舞台蓄力 · 松手抽！";
+          $("stageHint").textContent = isBoss() ? bossHintText()
+            : dbl ? "左半屏左手 · 右半屏右手，各蓄各的！" : "按住舞台蓄力 · 松手抽！";
           if (s3()) s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, state.nextSide);
           syncWeaponSides();
         }
@@ -1163,7 +1495,8 @@
           syncWeaponLayer(); syncCoverMode();
           return true;
         }
-        function enterGame() {
+        function enterGame(playMode) {
+          state.playMode = playMode === "boss" ? "boss" : "free";
           var mode = state.coverMode;
           ensureAudio(); blip(mode === "3d" ? 990 : 880);
           state.inGame = true;
@@ -1173,14 +1506,23 @@
           if (mode === "3d" && !ok) {
             state.coverMode = "2d"; syncCoverMode();
             say("3D 舞台没加载出来，先用 2D 抽，一样解气！", true);
-          } else if (mode === "3d") {
+          } else if (mode === "3d" && !isBoss()) {
             say(state.hits > 0 ? "3D 版屁股在此，照样卡墙！" : "哇，立体的！卡墙卡得更瓷实了！", false);
-          } else {
+          } else if (!isBoss()) {
             say(state.hits > 0 ? "又来？！屁股还没消肿呢！" : "就这？我卡在墙里我骄傲！", false);
           }
+          if (isBoss()) {
+            resetBossRun(true);
+          } else {
+            cleanupBossUI();
+            clearCombo();
+            $("stageHint").classList.toggle("gone", state.hits > 0);
+          }
           syncWeaponsUI();
+          renderStats(false);
         }
-        $("startBtn").addEventListener("click", enterGame);
+        $("startBtn").addEventListener("click", function () { enterGame("free"); });
+        $("bossBtn").addEventListener("click", function () { enterGame("boss"); });
         $("gameModeBtn").addEventListener("click", function () {
           ensureAudio();
           cancelAllCharges();
@@ -1204,6 +1546,7 @@
         $("backBtn").addEventListener("click", function () {
           cancelAllCharges();
           closeDrawer(); blip(440);
+          boss.runId += 1; clearBossTimers(); cleanupBossUI();
           state.inGame = false;
           if (s3()) s3().setActive(false);
           $("gameScreen").hidden = true;
@@ -1216,18 +1559,105 @@
         function say(text, yell) {
           speechEl.textContent = text;
           speechEl.classList.toggle("yell", !!yell);
+          speechHoldUntil = performance.now() + 1500;
+        }
+        function recordLine(line) {
+          recentLines.push(line);
+          while (recentLines.length > 10) recentLines.shift();
+        }
+        function pickFresh(pool) {
+          var fresh = pool.filter(function (line) { return recentLines.indexOf(line) < 0; });
+          var line = pick(fresh.length ? fresh : pool);
+          recordLine(line);
+          return line;
+        }
+        function pickEgg() {
+          var fresh = EGG_LINES.filter(function (e) { return recentLines.indexOf(e.text) < 0; });
+          var pool = fresh.length ? fresh : EGG_LINES;
+          var total = pool.reduce(function (a, e) { return a + e.weight; }, 0);
+          var roll = Math.random() * total, chosen = pool[pool.length - 1];
+          for (var i = 0; i < pool.length; i++) {
+            roll -= pool[i].weight;
+            if (roll <= 0) { chosen = pool[i]; break; }
+          }
+          recordLine(chosen.text);
+          return chosen.text;
+        }
+        function currentStage() {
+          if (isBoss()) return boss.phase;
+          return state.momentum > 66 ? 1 : state.momentum > 33 ? 2 : 3;
+        }
+        function chooseLine(ctx) {
+          var roll = Math.random();
+          if (roll < 0.5) return pickFresh(BOSS_LINES[currentStage()]);
+          if (roll < 0.8 && ctx.weapon && WEAPON_LINES[ctx.weapon.id]) {
+            return pickFresh(WEAPON_LINES[ctx.weapon.id]);
+          }
+          if (roll < 0.95) {
+            var pool = ctx.crit ? SPECIAL_LINES.crit
+              : state.combo >= 5 ? SPECIAL_LINES.combo : SPECIAL_LINES.heavy;
+            return pickFresh(pool);
+          }
+          return pickEgg();
+        }
+        function spawnShortWord() {
+          var el = document.createElement("div");
+          el.className = "fx-word";
+          el.textContent = pick(SHORT_WORDS);
+          el.style.left = (38 + Math.random() * 24) + "%";
+          el.style.top = (30 + Math.random() * 16) + "%";
+          el.style.fontSize = "1.25rem";
+          fx.appendChild(el);
+          if (el.animate && !reduced) {
+            el.animate([
+              { transform: "translate(-50%,-50%) rotate(-6deg) scale(.6)", opacity: 0 },
+              { transform: "translate(-50%,-80%) rotate(-3deg) scale(1.1)", opacity: 1, offset: 0.35 },
+              { transform: "translate(-50%,-140%) rotate(0deg) scale(1)", opacity: 0 }
+            ], { duration: 650, easing: "ease-out" });
+          }
+          setTimeout(function () { el.remove(); }, 700);
+        }
+        function sayOrdinary(ctx) {
+          if (performance.now() < speechHoldUntil) {
+            setTimeout(spawnShortWord, 130);
+            return false;
+          }
+          say(chooseLine(ctx), !!(ctx.crit || ctx.heavy));
+          return true;
         }
         function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
         function renderStats(popCombo) {
-          $("statScore").textContent = state.score;
+          $("statScore").textContent = isBoss() ? boss.score : state.score;
           $("statCombo").textContent = "×" + state.combo;
           $("chipCombo").classList.toggle("combo-hot", state.combo >= 5);
           $("coverBest").textContent =
             "最高分 " + state.best + " · 最高连击 ×" + state.bestCombo + " · 挨打 " + state.hits + " 次";
-          var fill = $("momentumFill");
-          fill.style.width = Math.max(0, state.momentum) + "%";
-          fill.classList.toggle("low", state.momentum <= 30);
-          $("momentumNum").textContent = Math.round(Math.max(0, state.momentum));
+          var fill = $("momentumFill"), track = $("momentumTrack"), badge = $("layerBadge");
+          if (isBoss()) {
+            var val = boss.phase === 3 && !boss.finished ? boss.waveValue : Math.max(0, boss.hp);
+            fill.style.width = Math.max(0, Math.min(100, val)) + "%";
+            fill.className = "momentum-fill ph" + boss.phase;
+            track.className = "momentum-track " + (boss.phase === 1 ? "next2" : boss.phase === 2 ? "next3" : "next0") +
+              (boss.phase === 3 && boss.waveValue <= 15 && !boss.finished ? " killable" : "");
+            $("momentumLabel").textContent = "Boss气势";
+            badge.className = "layer-badge on" + (boss.phase > 1 ? " ph" + boss.phase : "");
+            badge.textContent = "×" + (4 - boss.phase) + " " + PHASE_NAMES[boss.phase];
+            $("momentumNum").textContent = Math.round(val);
+            $("killNow").classList.toggle("on",
+              boss.phase === 3 && boss.waveValue <= 15 && !boss.finished && !boss.locked && state.inGame);
+            $("avatarFrame").classList.toggle("sweat-on", boss.phase >= 2 && !boss.finished);
+            $("avatarFrame").classList.toggle("sweat-max",
+              boss.phase === 3 && boss.waveValue <= 15 && !boss.finished);
+          } else {
+            fill.style.width = Math.max(0, state.momentum) + "%";
+            fill.className = "momentum-fill" + (state.momentum <= 30 ? " low" : "");
+            track.className = "momentum-track";
+            $("momentumLabel").textContent = "气势条";
+            badge.className = "layer-badge";
+            $("momentumNum").textContent = Math.round(Math.max(0, state.momentum));
+            $("killNow").classList.remove("on");
+            $("avatarFrame").classList.remove("sweat-on", "sweat-max");
+          }
           if (popCombo) {
             ["chipScore", "chipCombo"].forEach(function (id) {
               var c = $(id); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
@@ -1423,8 +1853,12 @@
         }
         function startCharge(name, pointerId, e) {
           if (drawerOpen || !state.inGame) return;
+          if (isBoss() && (boss.locked || boss.finished)) return;
           if (state.handMode === "double" && name === "single") return;
           if (state.handMode === "single" && name !== "single") return;
+          if (state.combo > 0 && performance.now() >= comboExpiresAt) {
+            clearCombo(); renderStats(false);
+          }
           var ch = channels[name];
           if (ch.active) return;
           if (e && e.cancelable) e.preventDefault();
@@ -1451,7 +1885,7 @@
           if (pointerId !== undefined && ch.pointerId !== pointerId) return;
           var p = Math.max(10, ch.power), side = ch.side, w = weaponForSide(side);
           endChannel(ch);
-          $("stageHint").classList.add("gone");
+          if (!isBoss()) $("stageHint").classList.add("gone");
           if (name === "single") state.nextSide = side === "left" ? "right" : "left";
           hit(p, side, w);
           syncWeaponSides();
@@ -1592,20 +2026,8 @@
         }
 
         var dizzyTimer = 0;
-        function hit(p, side, w) {
-          side = side || "right"; w = w || weaponForSide(side);
+        function playHitVisual(p, side, w, points, word) {
           var sg = sideSign(side);
-          var now = performance.now();
-          state.combo = (now - state.lastHitAt < 2600) ? state.combo + 1 : 1;
-          state.lastHitAt = now;
-          state.bestCombo = Math.max(state.bestCombo, state.combo);
-          state.hits += 1;
-          var points = Math.round(w.base * (0.5 + p / 42) * (1 + (state.combo - 1) * 0.06));
-          if (p >= 98) points = Math.round(points * 1.5);
-          state.score += points;
-          state.best = Math.max(state.best, state.score);
-          state.momentum -= 3 + p / 7 + w.base / 6;
-
           var pull = 14 + p * 0.5;
           var wsEl = $(side === "left" ? "weaponStageL" : "weaponStageR");
           swingUntil[side] = performance.now() + w.swing + 220;
@@ -1657,9 +2079,23 @@
               $("eyesNormal").setAttribute("opacity", 1);
               $("mouthPath").setAttribute("d", "M44 92 C52 86 68 86 76 92");
             }, 750);
-            spawnFx(p, points, p >= 98 ? "爆表！！" : w.word, side);
+            spawnFx(p, points, word || (p >= 98 ? "爆表！！" : w.word), side);
           }, impactDelay);
 
+        }
+        function hit(p, side, w) {
+          side = side || "right"; w = w || weaponForSide(side);
+          if (isBoss()) { bossHit(p, side, w); return; }
+          var now = performance.now();
+          touchCombo(now);
+          state.bestCombo = Math.max(state.bestCombo, state.combo);
+          state.hits += 1;
+          var points = Math.round(w.base * (0.5 + p / 42) * (1 + (state.combo - 1) * 0.06));
+          if (p >= 98) points = Math.round(points * 1.5);
+          state.score += points;
+          state.best = Math.max(state.best, state.score);
+          state.momentum -= 3 + p / 7 + w.base / 6;
+          playHitVisual(p, side, w, points, null);
           var surrendered = false;
           if (state.momentum <= 0) {
             surrendered = true;
@@ -1672,22 +2108,544 @@
             setTimeout(function () {
               if (performance.now() - state.lastHitAt > 1600) say("……我又支棱起来了，再来啊！", false);
             }, 2600);
-          } else if (LINES.weapon[w.id] && Math.random() < 0.3) {
-            say(LINES.weapon[w.id], p > 45);
-          } else if (p >= 98) say(pick(LINES.full), true);
-          else if (p > 66) say(pick(LINES.heavy), true);
-          else if (p > 33) say(pick(LINES.mid), false);
-          else say(pick(LINES.light), false);
-          if (!surrendered && state.momentum <= 25 && Math.random() < 0.5) {
+          } else {
+            sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66 });
+          }
+          if (!surrendered && state.momentum <= 25 && Math.random() < 0.35 &&
+              performance.now() >= speechHoldUntil) {
             say("气势要没了……手下留情啊！", true);
           }
           renderStats(true);
         }
 
+        /* ================= BOSS MODE LOGIC ================= */
+        function bossHintText() {
+          if (boss.phase === 1) return "第一阶段·嘴硬期：红叹号出现就停手！";
+          if (boss.phase === 2) return "第二阶段·动摇期：绕开护罩打裸露边，蓄满可破盾！";
+          return "第三阶段·强撑期：盯住气势低谷，就是现在！";
+        }
+        function sayBossLine(yell) {
+          var line = pickFresh(BOSS_LINES[boss.phase]);
+          boss.lastLine = line;
+          say(line, !!yell);
+          return line;
+        }
+        function tierOf(p) { return p >= 83 ? "burst" : p >= 34 ? "mid" : "light"; }
+        function bossDamage(p, w) {
+          return w.base * (0.35 + p / 70) * (1 + Math.min(state.combo, 12) * 0.015);
+        }
+        function warnSound() { tone("square", 980, 980, 0.09, 0.16); tone("square", 980, 980, 0.09, 0.16, 0.13); }
+        function clangSound() { tone("triangle", 720, 380, 0.16, 0.35); noise(0.08, "bandpass", 2600, 1800, 0.3, 4); }
+        function breakSound() {
+          noise(0.28, "bandpass", 3400, 700, 0.65, 1.2);
+          tone("sine", 520, 180, 0.3, 0.4); tone("sine", 1040, 1560, 0.22, 0.2, 0.05);
+        }
+        function bannerSound() { tone("triangle", 392, 392, 0.14, 0.25); tone("triangle", 523, 523, 0.14, 0.25, 0.13); tone("triangle", 659, 659, 0.22, 0.28, 0.26); }
+        function soulSound() {
+          [523, 659, 784, 1046].forEach(function (f, i) { tone("sine", f, f, 0.5, 0.16, i * 0.22); });
+        }
+        function cleanupBossUI() {
+          $("counterMark").classList.remove("on");
+          $("counterLabel").classList.remove("on");
+          $("vulnLabel").classList.remove("on");
+          $("vulnRing").classList.remove("on");
+          $("killNow").classList.remove("on");
+          $("phaseBanner").classList.remove("on");
+          $("shieldLayer").innerHTML = "";
+          boss.shields = [];
+          boss.counterUntil = 0; boss.vulnUntil = 0;
+          butt.classList.remove("tense");
+          $("bossModal").classList.remove("on");
+          $("soulWrap").classList.remove("rising");
+          $("gameScreen").classList.remove("soul-mode");
+          frame.classList.remove("sweat-on", "sweat-max");
+        }
+        function showBanner(title, sub, ms) {
+          $("pbTitle").textContent = title;
+          $("pbSub").textContent = sub;
+          $("phaseBanner").classList.add("on");
+          bossTimer(function () { $("phaseBanner").classList.remove("on"); }, ms || 1500);
+        }
+        function resetBossRun(withBanner) {
+          boss.runId += 1;
+          clearBossTimers();
+          cleanupBossUI();
+          boss.phase = 1; boss.hp = 100; boss.score = 0; boss.attacks = 0;
+          boss.maxCombo = 0; boss.crits = 0; boss.shieldBreaks = 0;
+          boss.phaseHits = 0; boss.lastLine = ""; boss.saidRequired = false;
+          boss.locked = false; boss.finished = false; boss.finishedAt = 0;
+          boss.counterCooldownUntil = 0; boss.waveMax = 40; boss.waveValue = 40;
+          boss.wasKillable = false; boss.startedAt = performance.now();
+          clearCombo(); state.lastHitAt = 0;
+          $("stageHint").classList.remove("gone");
+          $("stageHint").textContent = bossHintText();
+          say("Boss讨伐开始！我嘴硬得很，尽管来抽！", false);
+          if (withBanner) {
+            boss.locked = true;
+            showBanner("第一阶段——你能奈我何？",
+              "嘴硬期 · 小心屁股反击：冒出红色叹号立刻停手，熬过去就有破绽！", 1500);
+            bannerSound();
+            bossTimer(function () { boss.locked = false; renderStats(false); }, 1500);
+          }
+          renderStats(false);
+        }
+        function barShatter(color) {
+          if (reduced) return;
+          var row = $("momentumRow");
+          for (var i = 0; i < 16; i++) {
+            var sh = document.createElement("div");
+            sh.className = "bar-shard";
+            sh.style.background = color;
+            sh.style.left = (18 + Math.random() * 64) + "%";
+            sh.style.top = "8px";
+            row.appendChild(sh);
+            if (sh.animate) {
+              sh.animate([
+                { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+                { transform: "translate(" + (Math.random() * 90 - 45) + "px," + (26 + Math.random() * 34) + "px) rotate(" + (Math.random() * 320 - 160) + "deg)", opacity: 0 }
+              ], { duration: 620 + Math.random() * 300, easing: "ease-out" });
+            }
+            (function (el) { setTimeout(function () { el.remove(); }, 1000); })(sh);
+          }
+        }
+        function avatarReact() {
+          frame.classList.remove("shake"); void frame.offsetWidth; frame.classList.add("shake");
+          frame.classList.add("dizzy-on");
+          $("eyesDizzy").setAttribute("opacity", 1);
+          $("eyesNormal").setAttribute("opacity", 0);
+          clearTimeout(dizzyTimer);
+          dizzyTimer = setTimeout(function () {
+            frame.classList.remove("dizzy-on");
+            $("eyesDizzy").setAttribute("opacity", 0);
+            $("eyesNormal").setAttribute("opacity", 1);
+            $("mouthPath").setAttribute("d", "M44 92 C52 86 68 86 76 92");
+          }, 1000);
+        }
+        function buttShiver(side) {
+          if (!reduced) {
+            butt.classList.add("tremble");
+            stage.classList.add("kick-fast");
+            setTimeout(function () {
+              butt.classList.remove("tremble");
+              stage.classList.remove("kick-fast");
+            }, 950);
+          }
+          if (state.mode === "3d" && s3()) s3().impact(92, 1.25, side || "right");
+        }
+        function breakLayer(side) {
+          var oldPhase = boss.phase;
+          var next = oldPhase + 1;
+          boss.locked = true;
+          cancelAllCharges();
+          clearCounterUI();
+          barShatter(oldPhase === 1 ? "#e33f2e" : "#f2760a");
+          avatarReact();
+          buttShiver(side);
+          breakSound();
+          boss.phase = next;
+          boss.hp = 100;
+          boss.phaseHits = 0;
+          boss.lastLine = "";
+          if (next === 2) {
+            spawnShields();
+            showBanner("第二阶段——咱们可以谈谈！",
+              "动摇期 · 护罩护住一侧：绕开打裸露边，或蓄满力击碎护罩打暴击！", 1600);
+          } else {
+            $("shieldLayer").innerHTML = ""; boss.shields = [];
+            boss.waveMax = 40; boss.waveValue = 40; boss.wasKillable = false;
+            showBanner("第三阶段——最后的倔强",
+              "强撑期 · 气势像心电图一样波动，抓住低谷一击击破！打不破也会压低波动上限。", 1600);
+          }
+          bannerSound();
+          sayBossLine(true);
+          $("stageHint").textContent = bossHintText();
+          renderStats(true);
+          bossTimer(function () {
+            boss.locked = false;
+            if (boss.phase === 3) boss.waveStart = performance.now();
+            renderStats(false);
+          }, 1600);
+        }
+
+        /* ----- phase 1: counter ----- */
+        var counterSeq = 0, vulnSeq = 0;
+        function clearCounterUI() {
+          counterSeq += 1; vulnSeq += 1;
+          boss.counterUntil = 0; boss.vulnUntil = 0;
+          $("counterMark").classList.remove("on");
+          $("counterLabel").classList.remove("on");
+          $("vulnLabel").classList.remove("on");
+          $("vulnRing").classList.remove("on");
+          butt.classList.remove("tense");
+        }
+        function maybeTriggerCounter() {
+          if (boss.phase !== 1 || boss.locked || boss.finished) return;
+          if (boss.attacks <= 3) return;
+          if (performance.now() < boss.counterCooldownUntil) return;
+          if (boss.counterUntil || boss.vulnUntil) return;
+          if (Math.random() >= 0.18) return;
+          bossTimer(function () {
+            if (!state.inGame || !isBoss() || boss.phase !== 1 || boss.locked || boss.finished) return;
+            if (boss.counterUntil || boss.vulnUntil) return;
+            triggerCounter();
+          }, 300);
+        }
+        function triggerCounter() {
+          var id = ++counterSeq;
+          boss.counterUntil = performance.now() + 650;
+          $("counterMark").classList.add("on");
+          $("counterLabel").classList.add("on");
+          butt.classList.add("tense");
+          warnSound();
+          say("屁股绷紧了！停手——！！", true);
+          bossTimer(function () {
+            if (id !== counterSeq) return;
+            boss.counterUntil = 0;
+            $("counterMark").classList.remove("on");
+            $("counterLabel").classList.remove("on");
+            butt.classList.remove("tense");
+            boss.counterCooldownUntil = performance.now() + 3800;
+            var vid = ++vulnSeq;
+            boss.vulnUntil = performance.now() + 1200;
+            $("vulnLabel").classList.add("on");
+            $("vulnRing").classList.add("on");
+            tone("sine", 880, 1320, 0.2, 0.22);
+            say("它绷累了——破绽！下一击伤害翻倍！", true);
+            bossTimer(function () {
+              if (vid !== vulnSeq) return;
+              boss.vulnUntil = 0;
+              $("vulnLabel").classList.remove("on");
+              $("vulnRing").classList.remove("on");
+            }, 1200);
+          }, 650);
+        }
+
+        /* ----- phase 2: shields ----- */
+        var SHIELD_SLOTS = [
+          { side: "left", x: 37, y: 47, inner: true },
+          { side: "left", x: 26, y: 31, inner: false },
+          { side: "left", x: 28, y: 64, inner: false },
+          { side: "right", x: 63, y: 47, inner: true },
+          { side: "right", x: 74, y: 31, inner: false },
+          { side: "right", x: 72, y: 64, inner: false }
+        ];
+        function createShieldEl(sh) {
+          var el = document.createElement("div");
+          el.className = "shield" + (sh.cracked ? " cracked" : "");
+          el.style.left = sh.x + "%";
+          el.style.top = sh.y + "%";
+          $("shieldLayer").appendChild(el);
+          sh.el = el;
+          if (el.animate && !reduced) {
+            el.animate([
+              { opacity: 0, scale: 0.4 },
+              { opacity: 1, scale: 1.12, offset: 0.6 },
+              { opacity: 1, scale: 1 }
+            ], { duration: 340, easing: "ease-out" });
+          }
+        }
+        function spawnShields() {
+          $("shieldLayer").innerHTML = "";
+          boss.shields = [];
+          var covered = Math.random() < 0.5 ? "left" : "right";
+          var total = 2 + Math.floor(Math.random() * 3);
+          var inner = SHIELD_SLOTS.filter(function (sl) { return sl.inner && sl.side === covered; })[0];
+          var outers = SHIELD_SLOTS.filter(function (sl) { return !sl.inner; })
+            .sort(function () { return Math.random() - 0.5; });
+          [inner].concat(outers.slice(0, total - 1)).forEach(function (sl) {
+            var sh = { side: sl.side, x: sl.x, y: sl.y, inner: sl.inner, cracked: false, alive: true, el: null };
+            boss.shields.push(sh);
+            createShieldEl(sh);
+          });
+        }
+        function shieldCovering(side) {
+          var found = null;
+          boss.shields.forEach(function (sh) {
+            if (sh.alive && sh.inner && sh.side === side) found = sh;
+          });
+          return found;
+        }
+        function scheduleShieldRespawn(sh) {
+          sh.alive = false;
+          if (sh.el) {
+            sh.el.classList.add("broken");
+            (function (el) { setTimeout(function () { el.remove(); }, 380); })(sh.el);
+            sh.el = null;
+          }
+          bossTimer(function () {
+            if (!state.inGame || !isBoss() || boss.phase !== 2 || boss.finished) return;
+            var occupied = boss.shields.filter(function (o) { return o.alive; })
+              .map(function (o) { return o.x + "," + o.y; });
+            var otherInner = boss.shields.some(function (o) { return o.alive && o.inner; });
+            var cands = SHIELD_SLOTS.filter(function (sl) {
+              if (occupied.indexOf(sl.x + "," + sl.y) >= 0) return false;
+              if (sl.inner && otherInner) return false;
+              return true;
+            });
+            if (!cands.length) return;
+            var sl = cands[Math.floor(Math.random() * cands.length)];
+            sh.side = sl.side; sh.x = sl.x; sh.y = sl.y; sh.inner = sl.inner;
+            sh.cracked = false; sh.alive = true;
+            createShieldEl(sh);
+            say("护罩又补上了！打裸露的那边！", false);
+          }, 3400 + Math.random() * 1800);
+        }
+        setInterval(function () {
+          if (!state.inGame || !isBoss() || boss.phase !== 2 || boss.locked || boss.finished) return;
+          var alive = boss.shields.filter(function (sh) { return sh.alive; });
+          if (!alive.length) return;
+          var innerSh = alive.filter(function (sh) { return sh.inner; })[0];
+          if (innerSh && Math.random() < 0.45) {
+            var target = SHIELD_SLOTS.filter(function (sl) {
+              return sl.inner && sl.side !== innerSh.side;
+            })[0];
+            innerSh.side = target.side; innerSh.x = target.x; innerSh.y = target.y;
+            if (innerSh.el) { innerSh.el.style.left = target.x + "%"; innerSh.el.style.top = target.y + "%"; }
+            say("护罩换位了！打裸露的那边！", false);
+          } else {
+            var outers = alive.filter(function (sh) { return !sh.inner; });
+            if (!outers.length) return;
+            var sh = outers[Math.floor(Math.random() * outers.length)];
+            var occupied = alive.map(function (o) { return o.x + "," + o.y; });
+            var free = SHIELD_SLOTS.filter(function (sl) {
+              return !sl.inner && occupied.indexOf(sl.x + "," + sl.y) < 0;
+            });
+            if (!free.length) return;
+            var sl2 = free[Math.floor(Math.random() * free.length)];
+            sh.side = sl2.side; sh.x = sl2.x; sh.y = sl2.y;
+            if (sh.el) { sh.el.style.left = sl2.x + "%"; sh.el.style.top = sl2.y + "%"; }
+          }
+        }, 7000);
+
+        /* ----- phase 3: wave ----- */
+        setInterval(function () {
+          if (!state.inGame || !isBoss() || boss.phase !== 3 || boss.finished || boss.locked) return;
+          var t = (performance.now() - boss.waveStart) / 2800 * Math.PI * 2;
+          boss.waveValue = 5 + (boss.waveMax - 5) * (0.5 + 0.5 * Math.cos(t));
+          var killable = boss.waveValue <= 15;
+          if (killable && !boss.wasKillable) tone("sine", 1175, 1568, 0.14, 0.14);
+          boss.wasKillable = killable;
+          renderStats(false);
+        }, 50);
+
+        /* ----- final kill + settlement ----- */
+        function bossRating() {
+          if (boss.attacks <= 22) return "最终评价：屁股克星 · 宗师级——出手如电，他连重置卡都没掏出来。";
+          if (boss.attacks <= 30) return "最终评价：讨伐高手——节奏稳、破盾狠，屁股心服口服。";
+          if (boss.attacks <= 42) return "最终评价：解气达人——虽然多抽了几下，但每一巴掌都算数。";
+          return "最终评价：持久战冠军——他不是被打服的，是被你的毅力感化的。";
+        }
+        function showSettlement() {
+          if ($("bossModal").classList.contains("on")) return;
+          $("bossQuote").textContent = "「" + pick(BOSS_INSIGHTS) + "」";
+          $("bsScore").textContent = boss.score;
+          $("bsAttacks").textContent = boss.attacks;
+          $("bsCombo").textContent = "×" + boss.maxCombo;
+          $("bsCrits").textContent = boss.crits;
+          $("bsShields").textContent = boss.shieldBreaks;
+          $("bsTime").textContent = Math.max(1, Math.round((performance.now() - boss.startedAt) / 1000)) + "秒";
+          $("bossRating").textContent = bossRating();
+          $("bossModal").classList.add("on");
+          bannerSound();
+        }
+        function finalKill(side) {
+          boss.finished = true;
+          boss.finishedAt = performance.now();
+          boss.locked = true;
+          boss.hp = 0;
+          boss.score += 500;
+          state.best = Math.max(state.best, boss.score);
+          cancelAllCharges();
+          clearCounterUI();
+          avatarReact();
+          buttShiver(side);
+          say("我认怂了……让我静静地升天。", true);
+          renderStats(true);
+          bossTimer(function () {
+            $("gameScreen").classList.add("soul-mode");
+            var soul = $("soulWrap");
+            soul.classList.remove("rising"); void soul.offsetWidth;
+            soul.classList.add("rising");
+            soulSound();
+          }, reduced ? 60 : 420);
+          bossTimer(showSettlement, reduced ? 500 : 2350);
+        }
+        $("forgiveBtn").addEventListener("click", function () {
+          ensureAudio(); blip(880);
+          boss.runId += 1; clearBossTimers(); cleanupBossUI();
+          cancelAllCharges(); closeDrawer();
+          state.inGame = false;
+          state.playMode = "free";
+          if (s3()) s3().setActive(false);
+          $("gameScreen").hidden = true;
+          $("coverScreen").hidden = false;
+          say("谢谢你手下留情……屁股记下这份恩情了。", false);
+          var toast = $("coverToast");
+          toast.textContent = "原谅他了。屁股说：谢谢你手下留情，咱俩和解了。";
+          toast.classList.add("show");
+          setTimeout(function () { toast.classList.remove("show"); }, 3800);
+          renderStats(false);
+        });
+        $("againBtn").addEventListener("click", function () {
+          ensureAudio(); blip(660);
+          resetBossRun(true);
+          syncWeaponsUI();
+        });
+
+        /* ----- boss hit resolution ----- */
+        function bossHit(p, side, w) {
+          if (boss.locked || boss.finished) return;
+          var now = performance.now();
+          boss.attacks += 1;
+          state.hits += 1;
+
+          /* counter warning: hitting now gets the weapon bounced away */
+          if (boss.phase === 1 && boss.counterUntil && now < boss.counterUntil) {
+            counterSeq += 1;
+            boss.counterUntil = 0;
+            boss.counterCooldownUntil = now + 4000;
+            $("counterMark").classList.remove("on");
+            $("counterLabel").classList.remove("on");
+            butt.classList.remove("tense");
+            clearCombo();
+            state.lastHitAt = now;
+            var sg = sideSign(side);
+            var wsEl = $(side === "left" ? "weaponStageL" : "weaponStageR");
+            swingUntil[side] = now + 700;
+            setTimeout(syncWeaponSides, 720);
+            if (wsEl.animate && !reduced) {
+              wsEl.animate([
+                { transform: "rotate(0deg) translate(0,0)", opacity: 1 },
+                { transform: "rotate(" + sg * -38 + "deg) translate(" + sg * -30 + "px,14px)", opacity: 1, offset: 0.3 },
+                { transform: "rotate(" + sg * 160 + "deg) translate(" + sg * 130 + "px,-150px)", opacity: 0 }
+              ], { duration: 640, easing: "ease-out" });
+            }
+            playHit(w.sound, 30);
+            clangSound();
+            say("被弹飞了！红色叹号时要停手——连击清零！", true);
+            renderStats(true);
+            return;
+          }
+
+          var tier = tierOf(p);
+          var covering = boss.phase === 2 ? shieldCovering(side) : null;
+
+          /* shield: light tap fully blocked */
+          if (covering && tier === "light") {
+            state.lastHitAt = now;
+            playHitVisual(16, side, w, 0, "格挡！");
+            if (covering.el) {
+              covering.el.classList.remove("shake"); void covering.el.offsetWidth;
+              covering.el.classList.add("shake");
+            }
+            clangSound();
+            say("护罩格挡！轻拍打不穿——绕开它，或蓄满破盾！", true);
+            renderStats(false);
+            return;
+          }
+
+          touchCombo(now);
+          boss.maxCombo = Math.max(boss.maxCombo, state.combo);
+          state.bestCombo = Math.max(state.bestCombo, state.combo);
+          boss.phaseHits += 1;
+
+          var dmg = bossDamage(p, w);
+          var word = null, special = "";
+
+          if (boss.phase === 1 && boss.vulnUntil && now < boss.vulnUntil) {
+            dmg *= 2;
+            boss.crits += 1;
+            vulnSeq += 1; boss.vulnUntil = 0;
+            $("vulnLabel").classList.remove("on");
+            $("vulnRing").classList.remove("on");
+            word = "破绽暴击！！";
+            special = "破绽命中！伤害翻倍，疼得他直哆嗦！";
+          }
+          if (covering && tier === "mid") {
+            dmg *= 0.25;
+            covering.cracked = true;
+            if (covering.el) covering.el.classList.add("cracked");
+            word = "裂纹！";
+            special = "护罩裂了！只吃到 25% 伤害——蓄满能直接击碎！";
+          } else if (covering && tier === "burst") {
+            dmg *= 2;
+            boss.crits += 1;
+            boss.shieldBreaks += 1;
+            scheduleShieldRespawn(covering);
+            word = "破盾暴击！！";
+            special = "护罩击碎！200% 暴击伤害，漂亮！";
+            setTimeout(breakSound, 120);
+          }
+
+          var points = Math.round(dmg * 9);
+          boss.score += points;
+          state.best = Math.max(state.best, boss.score);
+          playHitVisual(p, side, w, points, word);
+
+          if (boss.phase === 3) {
+            if (dmg >= boss.waveValue) {
+              renderStats(true);
+              finalKill(side);
+              return;
+            }
+            boss.waveMax = boss.waveMax > 20 ? boss.waveMax - 10 : 12;
+            if (special) say(special, true);
+            else if (boss.phaseHits % 2 === 0) {
+              say("没击破，但波动上限压到 " + boss.waveMax + " 了！低谷越来越好抓！", true);
+            } else sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66 });
+            renderStats(true);
+            return;
+          }
+
+          boss.hp -= dmg;
+          if (boss.hp <= 0) {
+            renderStats(true);
+            breakLayer(side);
+            return;
+          }
+
+          var saidRequiredNow = false;
+          if (special) say(special, true);
+          else if (boss.phase === 1 && !boss.saidRequired && boss.phaseHits >= 4) {
+            boss.saidRequired = true;
+            saidRequiredNow = true;
+            boss.lastLine = BOSS_LINES[1][3];
+            recordLine(BOSS_LINES[1][3]);
+            say(BOSS_LINES[1][3], false);
+          } else sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66 });
+          renderStats(true);
+          if (!saidRequiredNow) maybeTriggerCounter();
+        }
+
+        var lastGraceTick = performance.now();
+        setInterval(function () {
+          var now = performance.now(), dt = now - lastGraceTick;
+          lastGraceTick = now;
+          if (state.inGame && isBoss() && boss.finished && boss.finishedAt &&
+              now - boss.finishedAt > (reduced ? 500 : 2350)) showSettlement();
+          var fill = $("comboGraceFill");
+          if (state.combo <= 0 || !comboExpiresAt) {
+            fill.style.width = "0%";
+            fill.classList.remove("paused");
+            return;
+          }
+          var paused = anyCharging() || drawerOpen ||
+            (isBoss() && (boss.locked || boss.finished));
+          if (paused) comboExpiresAt += dt;
+          var remain = comboExpiresAt - now;
+          if (remain <= 0 && !paused) {
+            clearCombo();
+            fill.style.width = "0%";
+            fill.classList.remove("paused");
+            renderStats(false);
+            return;
+          }
+          fill.style.width = Math.max(0, Math.min(100, remain / COMBO_GRACE_MS * 100)) + "%";
+          fill.classList.toggle("paused", paused);
+        }, 50);
         setInterval(function () {
           var changed = false;
-          if (state.combo > 0 && performance.now() - state.lastHitAt > 2600) { state.combo = 0; changed = true; }
-          if (state.momentum < 100 && performance.now() - state.lastHitAt > 3500) {
+          if (!isBoss() && state.momentum < 100 && performance.now() - state.lastHitAt > 3500) {
             state.momentum = Math.min(100, state.momentum + 1.1); changed = true;
           }
           if (changed) renderStats(false);
@@ -1695,10 +2653,16 @@
 
         $("resetBtn").addEventListener("click", function (e) {
           e.stopPropagation();
-          state.score = 0; state.combo = 0; state.bestCombo = 0;
-          state.hits = 0; state.momentum = 100; state.surrenders = 0;
-          renderStats(false);
-          say("重置了？那我又是一条好汉！", false);
+          cancelAllCharges();
+          if (isBoss()) {
+            resetBossRun(false);
+            say("重置 Boss 战？那我又是一条好汉！", false);
+          } else {
+            state.score = 0; clearCombo(); state.bestCombo = 0;
+            state.hits = 0; state.momentum = 100; state.surrenders = 0;
+            renderStats(false);
+            say("重置了？那我又是一条好汉！", false);
+          }
           blip(440);
         });
 
@@ -1707,7 +2671,8 @@
         var taunts = ["就这？", "有本事你进来啊！", "我卡住了我骄傲！", "屁股在此，尽管来抽！"];
         setInterval(function () {
           if (state.inGame && !anyCharging() && performance.now() - state.lastHitAt > 9000 && Math.random() < 0.6) {
-            say(pick(taunts), false);
+            if (isBoss() && !boss.locked && !boss.finished) sayBossLine(false);
+            else if (!isBoss()) say(pick(taunts), false);
           }
         }, 7000);
       })();
