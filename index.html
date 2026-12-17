@@ -405,6 +405,7 @@
         padding: 10px 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         transform: translateY(105%); transition: transform .32s cubic-bezier(.2,1.2,.35,1);
         max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain;
+        touch-action: pan-y; -webkit-overflow-scrolling: touch;
       }
       .drawer.open { transform: translateY(0); }
       .drawer-grip { width: 52px; height: 6px; border-radius: 999px; background: #d9c3a5; margin: 0 auto 10px; }
@@ -593,10 +594,15 @@
       }
       .boss-modal.on { display:grid; }
       .boss-card {
-        width:min(100%,440px); max-height:92%; overflow-y:auto; background:#fffdf4;
+        width:min(100%,440px); max-height:92dvh; overflow:hidden; background:#fffdf4;
         border:4px solid #3a2418; border-radius:26px; box-shadow:0 10px 0 rgba(58,36,24,.9);
-        padding:18px 18px 16px; text-align:center;
+        padding:0; text-align:center; display:flex; flex-direction:column;
         animation:cardPop .38s cubic-bezier(.2,1.5,.4,1);
+      }
+      .boss-scroll {
+        flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+        touch-action:pan-y; -webkit-overflow-scrolling:touch;
+        padding:18px 18px 10px;
       }
       @keyframes cardPop { from{transform:scale(.82) rotate(-2deg);opacity:0} }
       .boss-card h2 { font-family:"ZCOOL KuaiLe",sans-serif; margin:0; color:#e33f2e; font-size:clamp(1.7rem,7vw,2.3rem); line-height:1.15; }
@@ -606,7 +612,12 @@
       .boss-stats .k { display:block; font-size:.72rem; font-weight:900; color:#9a6a3f; }
       .boss-stats .v { display:block; font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.45rem; line-height:1.15; }
       .boss-rating { margin:11px 0 2px; font-weight:900; color:#7a2b00; line-height:1.55; }
-      .boss-btns { display:flex; gap:10px; margin-top:14px; }
+      .boss-btns {
+        flex:0 0 auto; display:flex; gap:10px; margin-top:0;
+        padding:10px 16px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background:#fffdf4; border-top:3px dashed #e5cf9f;
+        box-shadow:0 -8px 14px rgba(255,253,244,.92);
+      }
       .boss-btns button {
         flex:1; border:3.5px solid #3a2418; border-radius:18px; padding:11px 6px;
         font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.18rem; box-shadow:0 5px 0 rgba(58,36,24,.9);
@@ -950,10 +961,19 @@
       }
       .loadout-modal.on { display: grid; }
       .loadout-card {
-        width: min(100%,520px); max-height: 96dvh; overflow-y: auto; background: #fffdf4;
+        width: min(100%,520px); max-height: 92dvh; overflow: hidden; background: #fffdf4;
         border: 4px solid #3a2418; border-radius: 26px; box-shadow: 0 10px 0 rgba(58,36,24,.9);
-        padding: 14px 16px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding: 0; display: flex; flex-direction: column;
         animation: cardPop .38s cubic-bezier(.2,1.5,.4,1);
+      }
+      .loadout-scroll {
+        flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+        touch-action: pan-y; -webkit-overflow-scrolling: touch;
+        padding: 14px 16px 12px;
+      }
+      .loadout-scroll::-webkit-scrollbar, .boss-scroll::-webkit-scrollbar, .drawer::-webkit-scrollbar { width: 6px; }
+      .loadout-scroll::-webkit-scrollbar-thumb, .boss-scroll::-webkit-scrollbar-thumb, .drawer::-webkit-scrollbar-thumb {
+        background: #d9b47c; border-radius: 999px;
       }
       .loadout-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       .loadout-head h2 { font-family: "ZCOOL KuaiLe", sans-serif; margin: 0; color: #5b2ea6; font-size: clamp(1.45rem,6vw,2rem); line-height: 1.1; }
@@ -1000,7 +1020,12 @@
       }
       .loadout-btn[aria-pressed="true"] { background: #ffd23f; transform: translateY(2px) rotate(-.6deg); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
       .loadout-btn[aria-pressed="true"] .lo-check { display: grid; }
-      .loadout-btns { display: flex; gap: 9px; margin-top: 12px; position: sticky; bottom: 0; background: #fffdf4; padding: 8px 0 2px; }
+      .loadout-btns {
+        flex: 0 0 auto; display: flex; gap: 9px; margin-top: 0;
+        background: #fffdf4; border-top: 3px dashed #e5cf9f;
+        box-shadow: 0 -8px 14px rgba(255,253,244,.92);
+        padding: 10px 16px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
       .loadout-btns button {
         border: 3.5px solid #3a2418; border-radius: 18px; padding: 11px 8px;
         font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.12rem; box-shadow: 0 5px 0 rgba(58,36,24,.9);
@@ -1609,6 +1634,7 @@
       </section>
       <div class="boss-modal" id="bossModal" role="dialog" aria-modal="true" aria-label="Boss讨伐结算">
         <div class="boss-card">
+          <div class="boss-scroll" id="bossScroll">
           <h2 id="bossCardTitle">彻底认怂！</h2>
           <p class="boss-quote" id="bossQuote"></p>
           <div class="boss-stats">
@@ -1626,6 +1652,7 @@
             <div class="wide"><span class="k" id="bsKCombos">触发组合技</span><span class="v combo-list" id="bsCombos">无</span></div>
           </div>
           <p class="boss-rating" id="bossRating"></p>
+          </div>
           <div class="boss-btns">
             <button type="button" id="forgiveBtn">原谅他</button>
             <button type="button" id="againBtn">越想越气，再来一次</button>
@@ -1636,6 +1663,7 @@
 
     <div class="loadout-modal" id="loadoutModal" role="dialog" aria-modal="true" aria-label="Boss讨伐配装">
       <div class="loadout-card">
+        <div class="loadout-scroll" id="loadoutScroll">
         <div class="loadout-head">
           <h2 id="loadoutTitle">⚔️ 入场配装</h2>
           <button type="button" class="lang-btn" id="loadoutLangBtn" aria-label="切换语言 / Switch language"><span id="loadoutLangZh">中文</span> / <span id="loadoutLangEn">EN</span></button>
@@ -1653,6 +1681,7 @@
         <div class="loadout-weapons" id="loadoutWeapons"></div>
         <p class="loadout-note" id="loadoutNote">针对这颗屁股挑 2 件增益携带入场，每件本局可用 2 次（已选 0/2）</p>
         <div class="loadout-grid" id="loadoutGrid"></div>
+        </div>
         <div class="loadout-btns">
           <button type="button" id="loadoutBackBtn">返回</button>
           <button type="button" id="loadoutRandomBtn">🎲 随机配装</button>
@@ -2820,6 +2849,7 @@
           }).slice(0, 2);
           renderLoadout();
           $("loadoutModal").classList.add("on");
+          $("loadoutScroll").scrollTop = 0;
         }
         function closeLoadout() { $("loadoutModal").classList.remove("on"); }
         $("bossBtn").addEventListener("click", openLoadout);
@@ -3330,7 +3360,13 @@
           releaseCharge(name, "key:" + e.code);
         });
         window.addEventListener("blur", cancelAllCharges);
-        document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+        /* Block page scroll / pull-to-refresh during play, but let the
+           loadout, settlement and drawer panels scroll vertically. */
+        document.addEventListener("touchmove", function (e) {
+          var t = e.target;
+          if (t && t.closest && t.closest(".loadout-scroll, .boss-scroll, .drawer")) return;
+          e.preventDefault();
+        }, { passive: false });
 
         function spawnFx(p, points, word, side) {
           var sg = sideSign(side || "right");
@@ -3854,6 +3890,7 @@
           $("bsTime").textContent = boss.settleSecs + L("秒", "s");
           $("bossRating").textContent = bossRating();
           $("bossModal").classList.add("on");
+          $("bossScroll").scrollTop = 0;
           bannerSound();
         }
         function fillSettlementMeta() {
