@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>踹仇人的屁股</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        color: #3a2418;
+        background:
+          radial-gradient(900px 480px at 50% -120px, #fff3b0 0%, rgba(255,243,176,0) 60%),
+          linear-gradient(180deg, #8fd8f2 0%, #bfeaf7 34%, #ffe9b8 78%, #ffd98a 100%);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      button { font-family: inherit; cursor: pointer; min-height: 2.25rem; }
+      .wrap { max-width: 680px; margin: 0 auto; padding: 10px 12px 26px; }
+
+      /* ---------- marquee ---------- */
+      .marquee { text-align: center; padding: 6px 0 2px; position: relative; }
+      .marquee h1 {
+        font-family: "ZCOOL KuaiLe", "Noto Sans SC", sans-serif;
+        font-size: clamp(2.4rem, 11vw, 4rem);
+        margin: 0; line-height: 1.08; letter-spacing: .02em;
+        color: #e33f2e;
+        text-shadow: 0 3px 0 #fff, 0 6px 0 rgba(58,36,24,.18), 3px 0 0 #fff, -3px 0 0 #fff;
+        transform: rotate(-1.2deg);
+      }
+      .marquee .sub { margin: 4px 0 0; font-weight: 900; color: #7a4a21; font-size: .95rem; }
+      .marquee .star { color: #f5a623; font-size: 1.1rem; vertical-align: middle; }
+
+      /* ---------- score chips ---------- */
+      .stats {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 10px;
+      }
+      .chip {
+        background: #fffdf4; border: 3px solid #3a2418; border-radius: 14px;
+        padding: 5px 2px 6px; text-align: center; box-shadow: 0 3px 0 rgba(58,36,24,.85);
+      }
+      .chip .k { display: block; font-size: .68rem; font-weight: 900; color: #9a6a3f; letter-spacing: .08em; }
+      .chip .v { display: block; font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.28rem; line-height: 1.15; color: #3a2418; }
+      .chip.combo-hot .v { color: #e33f2e; }
+      .chip.pop { animation: chipPop .28s ease; }
+      @keyframes chipPop { 40% { transform: scale(1.12) rotate(-1.5deg); } }
+
+      /* ---------- enemy panel ---------- */
+      .panel {
+        background: #fffdf4; border: 3px solid #3a2418; border-radius: 20px;
+        box-shadow: 0 5px 0 rgba(58,36,24,.85); padding: 12px;
+      }
+      .enemy { display: flex; gap: 12px; align-items: stretch; }
+      .avatar-box { flex: 0 0 auto; text-align: center; }
+      .avatar-frame {
+        width: 104px; height: 104px; border-radius: 18px; overflow: hidden; position: relative;
+        border: 4px solid #3a2418; background: #ffe3c2; padding: 0; display: block;
+        box-shadow: inset 0 0 0 3px #fff;
+      }
+      .avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: none; }
+      .avatar-frame.has-photo img { display: block; }
+      .avatar-frame.has-photo .default-face { display: none; }
+      .avatar-frame .default-face { width: 100%; height: 100%; display: block; }
+      .avatar-frame .dizzy {
+        position: absolute; inset: 0; display: none; place-items: center;
+        font-size: 1.7rem; color: #f5a623; text-shadow: 0 2px 0 #fff; pointer-events: none;
+      }
+      .avatar-frame.dizzy-on .dizzy { display: grid; animation: dizzySpin .6s linear infinite; }
+      @keyframes dizzySpin { to { transform: rotate(360deg); } }
+      .avatar-frame.shake { animation: avatarShake .45s ease; }
+      @keyframes avatarShake {
+        15% { transform: translateX(-5px) rotate(-3deg); }
+        35% { transform: translateX(5px) rotate(3deg); }
+        55% { transform: translateX(-4px) rotate(-2deg); }
+        75% { transform: translateX(3px) rotate(1.5deg); }
+      }
+      .name-input {
+        width: 104px; margin-top: 7px; text-align: center; font-weight: 900; font-size: .95rem;
+        border: 3px solid #3a2418; border-radius: 10px; padding: 4px 2px; background: #fff3d6; color: #3a2418;
+        min-height: 2.25rem;
+      }
+      .enemy-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+      .bubble {
+        position: relative; background: #fff; border: 3px solid #3a2418; border-radius: 16px;
+        padding: 9px 12px; font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.22rem; line-height: 1.3;
+        min-height: 3.4rem; display: flex; align-items: center;
+      }
+      .bubble::before {
+        content: ""; position: absolute; left: -13px; top: 26px; width: 18px; height: 18px;
+        background: #fff; border-left: 3px solid #3a2418; border-bottom: 3px solid #3a2418;
+        transform: rotate(45deg); border-bottom-left-radius: 4px;
+      }
+      .bubble.yell { color: #e33f2e; }
+      .momentum-row { display: flex; align-items: center; gap: 8px; }
+      .momentum-row .lbl { font-weight: 900; font-size: .82rem; white-space: nowrap; }
+      .momentum-track {
+        flex: 1; height: 18px; border: 3px solid #3a2418; border-radius: 999px; background: #f3e2c7; overflow: hidden;
+      }
+      .momentum-fill {
+        height: 100%; width: 100%; border-radius: 999px;
+        background: repeating-linear-gradient(45deg, #ffcf3f 0 12px, #ffb52e 12px 24px);
+        transition: width .25s ease;
+      }
+      .momentum-fill.low { background: repeating-linear-gradient(45deg, #ff7a5c 0 12px, #e33f2e 12px 24px); }
+      .enemy-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+      .mini-btn {
+        border: 3px solid #3a2418; border-radius: 999px; background: #fff; font-weight: 900;
+        font-size: .85rem; padding: 5px 13px; box-shadow: 0 3px 0 rgba(58,36,24,.85);
+      }
+      .mini-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
+      .mini-btn.primary { background: #ffd23f; }
+      .mini-btn[disabled] { opacity: .45; cursor: default; }
+      .privacy { margin: 9px 2px 0; font-size: .78rem; font-weight: 700; color: #9a6a3f; }
+
+      /* ---------- stage ---------- */
+      .stage-shell { margin-top: 12px; }
+      .stage {
+        position: relative; border: 4px solid #3a2418; border-radius: 22px; overflow: hidden;
+        box-shadow: 0 6px 0 rgba(58,36,24,.85); background: #d96f4e;
+        touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+      }
+      .stage svg.scene { display: block; width: 100%; height: auto; }
+      .stage-hint {
+        position: absolute; left: 10px; top: 10px; background: rgba(255,253,244,.92);
+        border: 3px solid #3a2418; border-radius: 999px; padding: 3px 11px;
+        font-weight: 900; font-size: .8rem; pointer-events: none;
+      }
+      .weapon-stage {
+        position: absolute; right: 1%; top: 6%; width: 34%; max-width: 210px; aspect-ratio: 1;
+        transform-origin: 50% 92%; pointer-events: none; filter: drop-shadow(0 6px 4px rgba(58,36,24,.35));
+      }
+      .weapon-stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
+      .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .fx-word {
+        position: absolute; font-family: "ZCOOL KuaiLe", sans-serif; color: #e33f2e;
+        text-shadow: 2px 2px 0 #fff, -2px 2px 0 #fff, 2px -2px 0 #fff, -2px -2px 0 #fff, 0 4px 0 rgba(58,36,24,.25);
+        transform: translate(-50%, -50%) rotate(-8deg); white-space: nowrap;
+      }
+      .fx-score {
+        position: absolute; font-family: "ZCOOL KuaiLe", sans-serif; color: #ff8a00;
+        text-shadow: 2px 2px 0 #fff, -2px 2px 0 #fff, 2px -2px 0 #fff, -2px -2px 0 #fff;
+        transform: translate(-50%, -50%); white-space: nowrap;
+      }
+      .fx-star { position: absolute; color: #ffd23f; text-shadow: 0 2px 0 rgba(58,36,24,.4); transform: translate(-50%,-50%); }
+      .fx-dust {
+        position: absolute; border-radius: 50%; transform: translate(-50%,-50%);
+        background: radial-gradient(circle, rgba(240,220,190,.95) 0%, rgba(240,220,190,0) 70%);
+      }
+      .fx-ring {
+        position: absolute; border: 5px solid rgba(255,210,63,.95); border-radius: 50%;
+        transform: translate(-50%,-50%); box-shadow: 0 0 0 3px rgba(227,63,46,.55);
+      }
+
+      /* butt + legs animation (SVG groups) */
+      #buttGroup { transform-box: fill-box; transform-origin: 50% 88%; }
+      #buttGroup.jiggle { animation: buttJiggle .6s cubic-bezier(.2,1.6,.4,1); }
+      @keyframes buttJiggle {
+        0% { transform: scale(1, 1); }
+        18% { transform: scale(var(--sqx, 1.14), var(--sqy, .82)) rotate(var(--tilt, -2deg)); }
+        42% { transform: scale(.94, 1.1) rotate(1.6deg); }
+        64% { transform: scale(1.06, .95) rotate(-1deg); }
+        84% { transform: scale(.99, 1.03); }
+        100% { transform: scale(1, 1); }
+      }
+      #buttGroup.tremble { animation: buttTremble .09s linear infinite; }
+      @keyframes buttTremble {
+        25% { transform: translateX(-2.5px) rotate(-.7deg); }
+        75% { transform: translateX(2.5px) rotate(.7deg); }
+      }
+      .leg { transform-box: fill-box; }
+      #legL { transform-origin: 78% 4%; animation: kickL 1.15s ease-in-out infinite alternate; }
+      #legR { transform-origin: 22% 4%; animation: kickR 1.0s ease-in-out infinite alternate; }
+      @keyframes kickL { from { transform: rotate(7deg); } to { transform: rotate(-9deg); } }
+      @keyframes kickR { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+      .stage.kick-fast #legL { animation-duration: .22s; }
+      .stage.kick-fast #legR { animation-duration: .19s; }
+
+      /* ---------- charge button + power ---------- */
+      .charge-zone { margin-top: 12px; }
+      .power-track {
+        height: 26px; border: 3px solid #3a2418; border-radius: 999px; background: #fffdf4;
+        overflow: hidden; position: relative; box-shadow: 0 3px 0 rgba(58,36,24,.85);
+      }
+      .power-fill {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, #58c472 0%, #ffd23f 55%, #ff8a00 80%, #e33f2e 100%);
+      }
+      .power-labels {
+        display: flex; justify-content: space-between; font-size: .74rem; font-weight: 900;
+        color: #7a4a21; padding: 3px 4px 0;
+      }
+      .charge-btn {
+        width: 100%; margin-top: 8px; border: 4px solid #3a2418; border-radius: 20px;
+        background: linear-gradient(180deg, #ff6b4a, #e33f2e); color: #fff;
+        font-family: "ZCOOL KuaiLe", sans-serif; font-size: clamp(1.5rem, 6.4vw, 2rem);
+        padding: 13px 10px 15px; box-shadow: 0 6px 0 rgba(58,36,24,.9);
+        text-shadow: 0 2px 0 rgba(58,36,24,.35); touch-action: none; user-select: none; -webkit-user-select: none;
+      }
+      .charge-btn:active, .charge-btn.charging { transform: translateY(4px); box-shadow: 0 2px 0 rgba(58,36,24,.9); }
+      .charge-btn.full {
+        background: linear-gradient(180deg, #ffd23f, #ff8a00); color: #7a2b00;
+        animation: fullPulse .22s ease-in-out infinite alternate;
+      }
+      @keyframes fullPulse { from { transform: translateY(4px) scale(1); } to { transform: translateY(4px) scale(1.025) rotate(-.5deg); } }
+
+      /* ---------- selectors ---------- */
+      .section { margin-top: 14px; }
+      .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+      .section-head h2 {
+        font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.35rem; margin: 0; color: #3a2418;
+      }
+      .pants-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+      .pants-btn {
+        border: 3px solid #3a2418; border-radius: 14px; background: #fffdf4; padding: 6px 2px 7px;
+        font-weight: 900; font-size: .82rem; box-shadow: 0 3px 0 rgba(58,36,24,.85); color: #3a2418;
+      }
+      .pants-btn .swatch {
+        display: block; height: 30px; border-radius: 9px; border: 2px solid rgba(58,36,24,.55); margin: 0 5px 5px;
+      }
+      .pants-btn[aria-pressed="true"] { background: #ffd23f; transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
+      .sw-denim-blue { background: repeating-linear-gradient(45deg, #3a6ea5 0 5px, #35648f 5px 10px); }
+      .sw-denim-black { background: repeating-linear-gradient(45deg, #33363e 0 5px, #26282f 5px 10px); }
+      .sw-sweat-grey { background: radial-gradient(circle at 30% 40%, #c3c9d1 2px, transparent 3px), radial-gradient(circle at 70% 70%, #c3c9d1 2px, transparent 3px), #9aa0a8; }
+      .sw-floral { background: radial-gradient(circle at 25% 35%, #fff 4px, #ffd23f 5px, transparent 7px), radial-gradient(circle at 70% 65%, #fff 4px, #ffd23f 5px, transparent 7px), radial-gradient(circle at 55% 20%, #ffb3c8 4px, transparent 6px), #e94f64; }
+      .sw-pajama { background: repeating-linear-gradient(90deg, #7ec8e3 0 9px, #ffffff 9px 18px); }
+      .sw-camo { background: radial-gradient(ellipse 16px 9px at 30% 35%, #4c5b36 60%, transparent 62%), radial-gradient(ellipse 14px 8px at 72% 62%, #8a9a5b 60%, transparent 62%), radial-gradient(ellipse 12px 7px at 55% 25%, #3e4a2e 60%, transparent 62%), #6b7c4f; }
+      .sw-leather { background: linear-gradient(115deg, #241a2e 30%, #6b5578 48%, #241a2e 66%); }
+      .sw-pink { background: radial-gradient(circle at 30% 40%, #fff 3px, transparent 4px), radial-gradient(circle at 68% 68%, #e7548c 4px, transparent 5px), #ff9ec4; }
+
+      .tools-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+      .tool-btn {
+        border: 3px solid #3a2418; border-radius: 16px; background: #fffdf4; padding: 7px 2px 6px;
+        box-shadow: 0 3px 0 rgba(58,36,24,.85); color: #3a2418; text-align: center;
+      }
+      .tool-btn svg { width: 52px; height: 52px; display: block; margin: 0 auto; overflow: visible; }
+      .tool-btn .tname { display: block; font-weight: 900; font-size: .92rem; line-height: 1.2; }
+      .tool-btn .tword { display: block; font-size: .7rem; font-weight: 700; color: #9a6a3f; }
+      .tool-btn[aria-pressed="true"] { background: #ffd23f; transform: translateY(2px) rotate(-1deg); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
+
+      .foot-note { text-align: center; margin: 16px 4px 0; font-size: .82rem; font-weight: 700; color: #7a4a21; line-height: 1.7; }
+
+      @media (max-width: 420px) {
+        .avatar-frame { width: 88px; height: 88px; }
+        .name-input { width: 88px; }
+        .bubble { font-size: 1.08rem; }
+        .chip .v { font-size: 1.08rem; }
+        .tool-btn svg { width: 44px; height: 44px; }
+        .pants-btn { font-size: .76rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #legL, #legR, .charge-btn.full, .avatar-frame.dizzy-on .dizzy { animation: none !important; }
+        #buttGroup.jiggle { animation-duration: .01s; }
+        .avatar-frame.shake, .chip.pop { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ======== weapon symbol library (all original cartoon drawings) ======== -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="w-hand" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M48 112 L50 84 L76 84 L78 112 Z" fill="#f2b183"/>
+            <path d="M38 88 C30 70 32 48 44 40 L46 22 C47 14 57 14 58 22 L59 38 L61 16 C62 8 72 8 73 16 L74 38 L77 20 C78 12 88 13 88 21 L87 42 L92 30 C95 23 103 27 100 35 L88 62 C96 58 104 62 101 71 C97 84 84 90 70 90 L52 90 C45 90 40 92 38 88 Z" fill="#ffc79b"/>
+            <path d="M52 66 C60 60 74 60 82 66" fill="none" stroke="#d98d5f" stroke-width="3"/>
+          </g>
+        </symbol>
+        <symbol id="w-slipper" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(18 60 60)">
+            <path d="M60 8 C82 8 92 34 90 62 C88 92 78 112 60 112 C42 112 32 92 30 62 C28 34 38 8 60 8 Z" fill="#ff5c7a"/>
+            <path d="M60 16 C76 16 84 36 83 60 C82 86 74 104 60 104 C46 104 38 86 37 60 C36 36 44 16 60 16 Z" fill="#ff8fa5" stroke="none"/>
+            <path d="M34 52 C46 34 74 34 86 52 L80 66 C70 54 50 54 40 66 Z" fill="#ffd23f"/>
+            <circle cx="60" cy="44" r="7" fill="#fff"/>
+          </g>
+        </symbol>
+        <symbol id="w-whip" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M52 114 L58 78 L70 80 L66 114 Z" fill="#7a4a21" stroke-width="4"/>
+            <path d="M55 104 L67 106 M56 94 L68 96" stroke="#ffd23f" stroke-width="4" fill="none"/>
+            <path d="M63 80 C40 66 26 48 34 30 C40 16 60 12 72 22 C86 33 84 52 96 58 C106 63 114 56 112 46" fill="none" stroke="#5b3a8c" stroke-width="7"/>
+            <path d="M63 80 C40 66 26 48 34 30 C40 16 60 12 72 22 C86 33 84 52 96 58 C106 63 114 56 112 46" fill="none" stroke="#9b7ed9" stroke-width="2.5"/>
+            <path d="M112 34 L115 44 L124 40 L117 48 L122 56 L112 52 L106 60 L106 50 L96 52 L104 45 L98 37 L108 41 Z" fill="#ffd23f" stroke-width="3" transform="translate(-8 0)"/>
+          </g>
+        </symbol>
+        <symbol id="w-pole" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M46 114 L78 34" stroke="#2ea8a0" stroke-width="11" fill="none"/>
+            <path d="M46 114 L78 34" stroke="#7fd8d2" stroke-width="4" fill="none"/>
+            <path d="M78 34 L62 12 M78 34 L94 14" stroke="#2ea8a0" stroke-width="10" fill="none"/>
+            <circle cx="62" cy="12" r="6" fill="#ffd23f" stroke-width="3.5"/>
+            <circle cx="94" cy="14" r="6" fill="#ffd23f" stroke-width="3.5"/>
+            <path d="M40 106 L54 110 L50 118 L38 114 Z" fill="#e33f2e" stroke-width="3.5"/>
+          </g>
+        </symbol>
+        <symbol id="w-ruler" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-linecap="round" stroke-linejoin="round" transform="rotate(14 60 60)">
+            <rect x="46" y="6" width="28" height="108" rx="5" fill="#a9713f" stroke-width="4"/>
+            <rect x="46" y="6" width="28" height="20" rx="5" fill="#5b3a1e" stroke-width="3.5"/>
+            <path d="M46 40 L58 40 M46 54 L54 54 M46 68 L58 68 M46 82 L54 82 M46 96 L58 96" stroke="#3a2418" stroke-width="3" fill="none"/>
+            <circle cx="60" cy="16" r="4" fill="#ffd23f" stroke-width="2.5"/>
+          </g>
+        </symbol>
+        <symbol id="w-foot" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M44 114 C40 96 38 78 42 60 C34 52 36 34 48 30 C50 18 66 14 74 24 C88 22 96 36 90 48 C98 58 94 76 84 82 C82 94 82 104 84 114 Z" fill="#ffc79b"/>
+            <circle cx="48" cy="30" r="8" fill="#ffc79b"/>
+            <circle cx="63" cy="22" r="9" fill="#ffc79b"/>
+            <circle cx="78" cy="26" r="8" fill="#ffc79b"/>
+            <circle cx="89" cy="38" r="7" fill="#ffc79b"/>
+            <path d="M52 58 C60 50 74 50 82 58 C76 72 58 72 52 58 Z" fill="#f2a97e" stroke="none"/>
+            <path d="M50 96 C58 90 72 90 80 96" fill="none" stroke="#d98d5f" stroke-width="3"/>
+          </g>
+        </symbol>
+        <symbol id="w-swatter" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M54 114 L58 62 L68 62 L66 114 Z" fill="#e33f2e" stroke-width="4"/>
+            <rect x="28" y="8" width="64" height="56" rx="14" fill="#58c472" stroke-width="4"/>
+            <path d="M44 10 L44 62 M60 10 L60 62 M76 10 L76 62 M30 24 L90 24 M30 38 L90 38 M30 52 L90 52" stroke="#2e7d46" stroke-width="3.5" fill="none"/>
+            <circle cx="60" cy="36" r="6" fill="#ffd23f" stroke-width="3"/>
+          </g>
+        </symbol>
+        <symbol id="w-hammer" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M54 114 L56 66 L68 66 L66 114 Z" fill="#7ec8e3" stroke-width="4"/>
+            <path d="M18 22 C18 10 30 4 44 6 L82 10 C98 12 106 24 104 38 C102 54 90 64 74 64 L42 62 C26 61 18 50 18 36 Z" fill="#ff5c5c" stroke-width="4"/>
+            <path d="M40 6 L44 62 M66 8 L68 63" stroke="#ffd23f" stroke-width="9" fill="none"/>
+            <path d="M40 6 L44 62 M66 8 L68 63" stroke="#3a2418" stroke-width="2" fill="none" opacity=".35"/>
+            <ellipse cx="34" cy="24" rx="10" ry="6" fill="#fff" opacity=".55" stroke="none" transform="rotate(-18 34 24)"/>
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <main class="wrap">
+      <header class="marquee">
+        <h1><span class="star">★</span> 踹仇人的屁股 <span class="star">★</span></h1>
+        <p class="sub">仇人卡墙里了！选好家伙，按住蓄力，松手直接抽！</p>
+      </header>
+
+      <section class="stats" aria-label="战况">
+        <div class="chip" id="chipScore"><span class="k">分数</span><span class="v" id="statScore">0</span></div>
+        <div class="chip" id="chipCombo"><span class="k">连击</span><span class="v" id="statCombo">×0</span></div>
+        <div class="chip"><span class="k">最高连击</span><span class="v" id="statBestCombo">×0</span></div>
+        <div class="chip"><span class="k">挨打次数</span><span class="v" id="statHits">0</span></div>
+        <div class="chip"><span class="k">最高分</span><span class="v" id="statBest">0</span></div>
+      </section>
+
+      <!-- ======== enemy avatar ======== -->
+      <section class="panel" aria-label="仇人头像">
+        <div class="enemy">
+          <div class="avatar-box">
+            <button type="button" class="avatar-frame" id="avatarFrame" aria-label="点击上传仇人头像">
+              <svg class="default-face" viewBox="0 0 120 120" aria-hidden="true">
+                <rect width="120" height="120" fill="#ffe3c2"/>
+                <circle cx="60" cy="62" r="42" fill="#ffc79b" stroke="#3a2418" stroke-width="4"/>
+                <path d="M22 52 C26 26 46 16 60 16 C78 16 96 28 98 52 C86 38 74 34 60 34 C46 34 32 40 22 52 Z" fill="#3a2418"/>
+                <g id="eyesNormal" stroke="#3a2418" stroke-width="4.5" stroke-linecap="round" fill="none">
+                  <path d="M34 52 L52 60"/><path d="M86 52 L68 60"/>
+                </g>
+                <circle cx="44" cy="66" r="4" fill="#3a2418"/>
+                <circle cx="76" cy="66" r="4" fill="#3a2418"/>
+                <g id="eyesDizzy" stroke="#3a2418" stroke-width="4" stroke-linecap="round" fill="none" opacity="0">
+                  <path d="M38 60 L50 72 M50 60 L38 72"/><path d="M70 60 L82 72 M82 60 L70 72"/>
+                </g>
+                <path id="mouthPath" d="M44 92 C52 86 68 86 76 92" fill="none" stroke="#3a2418" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M40 84 C48 78 56 82 60 86 C64 82 72 78 80 84 C74 90 66 90 60 88 C54 90 46 90 40 84 Z" fill="#3a2418"/>
+                <path d="M98 30 C104 40 104 48 98 50 C92 48 92 40 98 30 Z" fill="#7ec8e3" stroke="#3a2418" stroke-width="3"/>
+                <circle cx="30" cy="80" r="6" fill="#ff9e9e" opacity=".7"/>
+                <circle cx="90" cy="80" r="6" fill="#ff9e9e" opacity=".7"/>
+              </svg>
+              <img id="avatarImg" alt="你上传的仇人头像" />
+              <span class="dizzy" aria-hidden="true">✦ ✦</span>
+            </button>
+            <input class="name-input" id="enemyName" value="仇人" maxlength="8" aria-label="仇人名字" />
+          </div>
+          <div class="enemy-main">
+            <div class="bubble" id="speech" aria-live="polite">就这？我卡在墙里我骄傲！</div>
+            <div class="momentum-row">
+              <span class="lbl">气势条</span>
+              <div class="momentum-track"><div class="momentum-fill" id="momentumFill"></div></div>
+              <span class="lbl" id="momentumNum">100</span>
+            </div>
+            <div class="enemy-btns">
+              <button type="button" class="mini-btn primary" id="uploadBtn">上传头像</button>
+              <button type="button" class="mini-btn" id="removeAvatarBtn" disabled>恢复默认脸</button>
+              <button type="button" class="mini-btn" id="muteBtn" aria-pressed="false">音效：开</button>
+              <button type="button" class="mini-btn" id="resetBtn">重置分数</button>
+            </div>
+          </div>
+        </div>
+        <p class="privacy">头像只在你的浏览器里显示，不会上传到任何地方。想放谁的照片都行，仇人自己看着办。</p>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+      </section>
+
+      <!-- ======== stage ======== -->
+      <section class="stage-shell">
+        <div class="stage" id="stage" role="button" tabindex="0" aria-label="主舞台：按住蓄力，松手抽打屁股">
+          <svg class="scene" viewBox="0 0 640 520" aria-hidden="true">
+            <defs>
+              <pattern id="bricks" width="112" height="56" patternUnits="userSpaceOnUse">
+                <rect width="112" height="56" fill="#e8c39a"/>
+                <rect x="3" y="3" width="50" height="22" rx="4" fill="#d96f4e"/>
+                <rect x="59" y="3" width="50" height="22" rx="4" fill="#cf6242"/>
+                <rect x="-25" y="31" width="50" height="22" rx="4" fill="#cf6242"/>
+                <rect x="31" y="31" width="50" height="22" rx="4" fill="#dd7757"/>
+                <rect x="87" y="31" width="50" height="22" rx="4" fill="#d96f4e"/>
+              </pattern>
+              <pattern id="pat-denim-blue" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="26" height="26" fill="#3a6ea5"/>
+                <rect width="9" height="26" fill="#35648f"/>
+                <rect x="16" width="2.5" height="26" fill="#5b8fbd"/>
+              </pattern>
+              <pattern id="pat-denim-black" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="26" height="26" fill="#33363e"/>
+                <rect width="9" height="26" fill="#26282f"/>
+                <rect x="16" width="2.5" height="26" fill="#4a4e59"/>
+              </pattern>
+              <pattern id="pat-sweat-grey" width="30" height="30" patternUnits="userSpaceOnUse">
+                <rect width="30" height="30" fill="#9aa0a8"/>
+                <circle cx="8" cy="9" r="2.4" fill="#c3c9d1"/><circle cx="22" cy="20" r="2.4" fill="#c3c9d1"/>
+                <circle cx="16" cy="27" r="1.8" fill="#848b94"/><circle cx="27" cy="6" r="1.8" fill="#848b94"/>
+              </pattern>
+              <pattern id="pat-floral" width="64" height="64" patternUnits="userSpaceOnUse">
+                <rect width="64" height="64" fill="#e94f64"/>
+                <g fill="#fff"><circle cx="16" cy="12" r="6"/><circle cx="8" cy="20" r="6"/><circle cx="24" cy="20" r="6"/><circle cx="12" cy="28" r="6"/><circle cx="20" cy="28" r="6"/></g>
+                <circle cx="16" cy="20" r="4.5" fill="#ffd23f"/>
+                <g fill="#ffb3c8"><circle cx="48" cy="42" r="5"/><circle cx="41" cy="49" r="5"/><circle cx="55" cy="49" r="5"/><circle cx="45" cy="56" r="5"/><circle cx="52" cy="56" r="5"/></g>
+                <circle cx="48" cy="49" r="3.8" fill="#fff"/>
+                <circle cx="52" cy="14" r="3" fill="#ffd23f"/><circle cx="10" cy="52" r="3" fill="#7ec8e3"/>
+              </pattern>
+              <pattern id="pat-pajama" width="44" height="20" patternUnits="userSpaceOnUse">
+                <rect width="44" height="20" fill="#ffffff"/>
+                <rect width="20" height="20" fill="#7ec8e3"/>
+                <rect x="20" width="3" height="20" fill="#4aa3c7"/>
+              </pattern>
+              <pattern id="pat-camo" width="90" height="90" patternUnits="userSpaceOnUse">
+                <rect width="90" height="90" fill="#6b7c4f"/>
+                <ellipse cx="22" cy="24" rx="20" ry="12" fill="#4c5b36" transform="rotate(-18 22 24)"/>
+                <ellipse cx="66" cy="52" rx="22" ry="13" fill="#8a9a5b" transform="rotate(14 66 52)"/>
+                <ellipse cx="38" cy="72" rx="16" ry="10" fill="#3e4a2e" transform="rotate(-8 38 72)"/>
+                <ellipse cx="78" cy="14" rx="14" ry="9" fill="#3e4a2e"/>
+                <ellipse cx="8" cy="58" rx="13" ry="8" fill="#8a9a5b"/>
+              </pattern>
+              <pattern id="pat-leather" width="70" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+                <rect width="70" height="70" fill="#2b1e33"/>
+                <rect x="14" width="13" height="70" fill="#4a3757"/>
+                <rect x="30" width="4" height="70" fill="#8a6f9e"/>
+              </pattern>
+              <pattern id="pat-pink" width="52" height="52" patternUnits="userSpaceOnUse">
+                <rect width="52" height="52" fill="#ff9ec4"/>
+                <path d="M14 22 C8 14 18 6 14 14 C10 6 20 14 14 22 Z" fill="#e7548c" transform="translate(2 2) scale(1.15)"/>
+                <circle cx="40" cy="38" r="3.4" fill="#fff"/>
+                <circle cx="42" cy="12" r="2.6" fill="#fff"/>
+                <circle cx="10" cy="44" r="2.6" fill="#ffd23f"/>
+              </pattern>
+              <radialGradient id="holeShade" cx="50%" cy="42%" r="65%">
+                <stop offset="0%" stop-color="#5d3a2c"/>
+                <stop offset="70%" stop-color="#472a20"/>
+                <stop offset="100%" stop-color="#33201a"/>
+              </radialGradient>
+            </defs>
+
+            <!-- wall -->
+            <rect width="640" height="520" fill="url(#bricks)"/>
+            <rect width="640" height="520" fill="#7a3b22" opacity=".08"/>
+            <!-- cracks -->
+            <g stroke="#8a4a2e" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8">
+              <path d="M118 96 L150 130 L138 162 L168 196"/>
+              <path d="M528 84 L500 122 L518 150 L492 186"/>
+              <path d="M96 392 L132 372 L150 398"/>
+              <path d="M548 398 L516 376 L500 402"/>
+              <path d="M320 44 L312 76 L330 98"/>
+            </g>
+            <!-- broken hole -->
+            <path d="M320 78 L392 92 L452 128 L488 196 L492 286 L462 372 L398 428 L316 446 L232 430 L172 376 L146 290 L152 196 L192 124 L254 90 Z"
+                  fill="url(#holeShade)" stroke="#8a4a2e" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M320 96 L384 108 L438 140 L470 200 L474 284 L446 360 L390 410 L316 426 L242 412 L190 364 L166 288 L172 202 L206 138 L260 106 Z"
+                  fill="none" stroke="#2c1a14" stroke-width="5" opacity=".55" stroke-linejoin="round"/>
+
+            <!-- legs (behind butt) -->
+            <g id="legL" class="leg">
+              <path d="M238 356 C222 404 206 436 188 462" fill="none" stroke="#3a2418" stroke-width="66" stroke-linecap="round"/>
+              <path class="pants-stroke" d="M238 356 C222 404 206 436 188 462" fill="none" stroke="url(#pat-denim-blue)" stroke-width="54" stroke-linecap="round"/>
+              <path class="shorts-skin" d="M214 410 C204 432 196 448 188 462" fill="none" stroke="#ffc79b" stroke-width="42" stroke-linecap="round" style="display:none"/>
+              <g transform="translate(186 468) rotate(-14)">
+                <path d="M-34 6 C-36 -12 -18 -22 2 -20 L34 -12 C46 -8 46 8 34 12 L-20 16 C-30 16 -34 12 -34 6 Z" fill="#e33f2e" stroke="#3a2418" stroke-width="4.5"/>
+                <path d="M-34 8 L44 2 L44 12 L-30 16 Z" fill="#fff"/>
+                <path d="M-6 -18 L0 -4 M8 -17 L13 -4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </g>
+            <g id="legR" class="leg">
+              <path d="M404 356 C422 402 440 434 456 460" fill="none" stroke="#3a2418" stroke-width="66" stroke-linecap="round"/>
+              <path class="pants-stroke" d="M404 356 C422 402 440 434 456 460" fill="none" stroke="url(#pat-denim-blue)" stroke-width="54" stroke-linecap="round"/>
+              <path class="shorts-skin" d="M432 408 C442 430 450 446 456 460" fill="none" stroke="#ffc79b" stroke-width="42" stroke-linecap="round" style="display:none"/>
+              <g transform="translate(458 466) rotate(14)">
+                <path d="M34 6 C36 -12 18 -22 -2 -20 L-34 -12 C-46 -8 -46 8 -34 12 L20 16 C30 16 34 12 34 6 Z" fill="#2ea8a0" stroke="#3a2418" stroke-width="4.5"/>
+                <path d="M34 8 L-44 2 L-44 12 L30 16 Z" fill="#fff"/>
+                <path d="M6 -18 L0 -4 M-8 -17 L-13 -4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </g>
+
+            <!-- the butt -->
+            <g id="buttGroup">
+              <path class="pants-fill" d="M172 196 C172 148 232 128 320 128 C408 128 468 148 468 196 C486 282 462 362 402 390 C362 408 332 392 320 352 C308 392 278 408 238 390 C178 362 154 282 172 196 Z"
+                    fill="url(#pat-denim-blue)" stroke="#3a2418" stroke-width="6" stroke-linejoin="round"/>
+              <!-- cheek shading + highlights -->
+              <ellipse cx="248" cy="268" rx="66" ry="84" fill="#000" opacity=".10"/>
+              <ellipse cx="392" cy="268" rx="66" ry="84" fill="#000" opacity=".10"/>
+              <ellipse cx="226" cy="228" rx="34" ry="52" fill="#fff" opacity=".20" transform="rotate(-14 226 228)"/>
+              <ellipse cx="414" cy="228" rx="34" ry="52" fill="#fff" opacity=".20" transform="rotate(14 414 228)"/>
+              <!-- center seam -->
+              <path class="stitch" d="M320 176 C314 240 314 300 320 352" fill="none" stroke="#f2b04a" stroke-width="5" stroke-dasharray="10 7" stroke-linecap="round"/>
+              <!-- yoke + pockets -->
+              <path class="stitch" d="M186 214 C240 240 400 240 454 214" fill="none" stroke="#f2b04a" stroke-width="4.5" stroke-dasharray="9 7" stroke-linecap="round"/>
+              <path class="stitch" d="M196 224 C206 262 232 282 262 286 L258 238 C236 232 212 228 196 224 Z" fill="rgba(0,0,0,.12)" stroke="#f2b04a" stroke-width="4" stroke-dasharray="8 6" stroke-linejoin="round"/>
+              <path class="stitch" d="M444 224 C434 262 408 282 378 286 L382 238 C404 232 428 228 444 224 Z" fill="rgba(0,0,0,.12)" stroke="#f2b04a" stroke-width="4" stroke-dasharray="8 6" stroke-linejoin="round"/>
+              <!-- waistband -->
+              <path id="waistband" d="M176 192 C176 146 234 126 320 126 C406 126 464 146 464 192 C420 176 220 176 176 192 Z"
+                    fill="#2f5d8a" stroke="#3a2418" stroke-width="5.5" stroke-linejoin="round"/>
+              <g fill="rgba(0,0,0,.18)" stroke="#3a2418" stroke-width="3.5">
+                <rect x="216" y="140" width="17" height="40" rx="5" transform="rotate(-7 224 160)"/>
+                <rect x="311" y="132" width="18" height="42" rx="5"/>
+                <rect x="407" y="140" width="17" height="40" rx="5" transform="rotate(7 415 160)"/>
+              </g>
+              <rect x="352" y="140" width="46" height="26" rx="5" fill="#c98d4b" stroke="#3a2418" stroke-width="3.5" transform="rotate(3 375 153)"/>
+              <text x="375" y="159" text-anchor="middle" font-size="15" font-weight="900" fill="#5b3a1e" transform="rotate(3 375 153)">仇人牌</text>
+              <!-- impact blush (cartoon, fades) -->
+              <ellipse id="blush" cx="404" cy="272" rx="46" ry="38" fill="#ff6b6b" opacity="0"/>
+            </g>
+
+            <!-- broken brick chunks overlapping the hole rim -->
+            <g stroke="#3a2418" stroke-width="4" stroke-linejoin="round">
+              <path d="M150 210 L196 196 L204 238 L162 252 Z" fill="#d96f4e"/>
+              <path d="M452 150 L498 176 L486 218 L446 196 Z" fill="#cf6242"/>
+              <path d="M196 408 L244 392 L256 428 L210 444 Z" fill="#dd7757"/>
+              <path d="M420 404 L466 388 L474 424 L432 440 Z" fill="#d96f4e"/>
+              <path d="M286 66 L334 58 L342 96 L294 102 Z" fill="#cf6242"/>
+            </g>
+            <!-- rubble + dust at base -->
+            <g fill="#e8c39a" stroke="#3a2418" stroke-width="3.5" stroke-linejoin="round">
+              <path d="M84 496 L128 478 L150 500 L96 508 Z"/>
+              <path d="M492 498 L534 480 L556 502 L504 510 Z"/>
+              <circle cx="176" cy="502" r="10"/><circle cx="468" cy="504" r="9"/>
+            </g>
+            <ellipse cx="320" cy="508" rx="240" ry="12" fill="#7a3b22" opacity=".18"/>
+          </svg>
+
+          <div class="stage-hint">按住舞台蓄力 · 松手抽！</div>
+          <div class="weapon-stage" id="weaponStage" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><use id="weaponUse" href="#w-hand"/></svg>
+          </div>
+          <div class="fx-layer" id="fxLayer"></div>
+        </div>
+
+        <div class="charge-zone">
+          <div class="power-track" aria-hidden="true"><div class="power-fill" id="powerFill"></div></div>
+          <div class="power-labels"><span>轻拍</span><span>使劲</span><span>爆表</span></div>
+          <button type="button" class="charge-btn" id="chargeBtn">按住蓄力，松手抽！</button>
+        </div>
+      </section>
+
+      <!-- ======== pants ======== -->
+      <section class="section" aria-label="换裤子">
+        <div class="section-head">
+          <h2>给屁股换裤子</h2>
+          <button type="button" class="mini-btn primary" id="randomPantsBtn">随机换一条</button>
+        </div>
+        <div class="pants-grid" id="pantsGrid"></div>
+      </section>
+
+      <!-- ======== tools ======== -->
+      <section class="section" aria-label="选道具">
+        <div class="section-head"><h2>挑一件顺手的家伙</h2></div>
+        <div class="tools-grid" id="toolsGrid"></div>
+      </section>
+
+      <p class="foot-note">
+        玩法：按住舞台或红色大按钮蓄力，松手就抽；轻点是轻拍，蓄满是爆表一击。<br/>
+        连着抽有连击加成，气势条打空仇人就认怂，还送奖励分。键盘按住空格也能蓄力。
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+        var $ = function (id) { return document.getElementById(id); };
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------------- data ---------------- */
+        var PANTS = [
+          { id: "denim-blue",  name: "蓝牛仔裤", waist: "#2f5d8a", stitch: "#f2b04a", shorts: false },
+          { id: "denim-black", name: "黑牛仔裤", waist: "#1f2126", stitch: "#c8ccd4", shorts: false },
+          { id: "sweat-grey",  name: "灰运动裤", waist: "#7d848e", stitch: "#ffffff", shorts: false },
+          { id: "floral",      name: "花裤衩",   waist: "#c73a50", stitch: "#ffd23f", shorts: true },
+          { id: "pajama",      name: "条纹睡裤", waist: "#4aa3c7", stitch: "#ffffff", shorts: false },
+          { id: "camo",        name: "迷彩裤",   waist: "#4c5b36", stitch: "#d8e0b8", shorts: false },
+          { id: "leather",     name: "皮裤",     waist: "#1c1224", stitch: "#c9a6e0", shorts: false },
+          { id: "pink",        name: "粉色短裤", waist: "#e7548c", stitch: "#ffffff", shorts: true }
+        ];
+        var WEAPONS = [
+          { id: "hand",    name: "手掌",   word: "啪！",   base: 10, squash: 1.0,  swing: 300, sound: "slap" },
+          { id: "slipper", name: "拖鞋",   word: "啪叽！", base: 14, squash: 1.15, swing: 320, sound: "slipper" },
+          { id: "whip",    name: "皮鞭",   word: "嗖——啪！", base: 18, squash: 0.85, swing: 210, sound: "whip" },
+          { id: "pole",    name: "晾衣杆", word: "咚！",   base: 15, squash: 0.9,  swing: 300, sound: "knock" },
+          { id: "ruler",   name: "戒尺",   word: "啪嚓！", base: 13, squash: 0.8,  swing: 240, sound: "tick" },
+          { id: "foot",    name: "脚丫",   word: "踹！",   base: 20, squash: 1.35, swing: 360, sound: "thud" },
+          { id: "swatter", name: "苍蝇拍", word: "啪——！", base: 12, squash: 1.05, swing: 260, sound: "swat" },
+          { id: "hammer",  name: "充气锤", word: "砰！",   base: 16, squash: 1.5,  swing: 380, sound: "boing" }
+        ];
+        var LINES = {
+          light: ["哎哟！", "挠痒痒呢？", "轻点轻点！", "就这点劲儿？"],
+          mid: ["哎哟喂！", "别打了别打了！", "屁股要开花啦！", "腿都蹬麻了！"],
+          heavy: ["啊——！", "救命啊！", "我错了我错了！", "墙都要塌啦！", "屁股不是这么用的！"],
+          full: ["满蓄力？！不讲武德！", "这一一下要命啊！", "天灵盖都震麻了！"],
+          weapon: {
+            slipper: "拖鞋？！妈妈的味道！",
+            foot: "真踹啊？！说到做到啊你！",
+            hammer: "砰——还带回音的！",
+            whip: "嗖——啪！太专业了！",
+            pole: "晾衣杆都请出来了？！",
+            ruler: "戒尺？！我又没逃学！"
+          }
+        };
+
+        /* ---------------- state ---------------- */
+        var state = {
+          score: 0, combo: 0, bestCombo: 0, hits: 0, best: 0,
+          momentum: 100, lastHitAt: 0, surrenders: 0,
+          pants: PANTS[0], weapon: WEAPONS[0], muted: false
+        };
+
+        /* ---------------- build selectors ---------------- */
+        var pantsGrid = $("pantsGrid"), toolsGrid = $("toolsGrid");
+        PANTS.forEach(function (p) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "pants-btn"; b.dataset.pants = p.id;
+          b.setAttribute("aria-pressed", p === state.pants ? "true" : "false");
+          b.innerHTML = '<span class="swatch sw-' + p.id + '"></span>' + p.name;
+          b.addEventListener("click", function () { setPants(p); blip(520); });
+          pantsGrid.appendChild(b);
+        });
+        WEAPONS.forEach(function (w) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "tool-btn"; b.dataset.weapon = w.id;
+          b.setAttribute("aria-pressed", w === state.weapon ? "true" : "false");
+          b.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#w-' + w.id + '"/></svg>' +
+            '<span class="tname">' + w.name + '</span><span class="tword">' + w.word + ' · ' + w.base + '分起</span>';
+          b.addEventListener("click", function () { setWeapon(w); blip(660); });
+          toolsGrid.appendChild(b);
+        });
+
+        function setPants(p) {
+          state.pants = p;
+          document.querySelectorAll(".pants-fill").forEach(function (el) {
+            el.setAttribute("fill", "url(#pat-" + p.id + ")");
+          });
+          document.querySelectorAll(".pants-stroke").forEach(function (el) {
+            el.setAttribute("stroke", "url(#pat-" + p.id + ")");
+          });
+          document.querySelectorAll(".stitch").forEach(function (el) { el.setAttribute("stroke", p.stitch); });
+          $("waistband").setAttribute("fill", p.waist);
+          document.querySelectorAll(".shorts-skin").forEach(function (el) {
+            el.style.display = p.shorts ? "" : "none";
+          });
+          document.querySelectorAll(".pants-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.dataset.pants === p.id ? "true" : "false");
+          });
+          say(p.shorts ? "哎哎哎，短裤漏风！" : "换裤子也改变不了我卡墙的命运！", false);
+        }
+        function setWeapon(w) {
+          state.weapon = w;
+          $("weaponUse").setAttribute("href", "#w-" + w.id);
+          document.querySelectorAll(".tool-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.dataset.weapon === w.id ? "true" : "false");
+          });
+          var ws = $("weaponStage");
+          if (!reduced && ws.animate) {
+            ws.animate(
+              [{ transform: "rotate(26deg) translateY(-14px)" }, { transform: "rotate(0deg)" }],
+              { duration: 260, easing: "cubic-bezier(.2,1.6,.4,1)" }
+            );
+          }
+        }
+        $("randomPantsBtn").addEventListener("click", function () {
+          var others = PANTS.filter(function (p) { return p !== state.pants; });
+          setPants(others[Math.floor(Math.random() * others.length)]);
+          blip(880);
+        });
+
+        /* ---------------- speech + stats ---------------- */
+        var speechEl = $("speech");
+        function say(text, yell) {
+          speechEl.textContent = text;
+          speechEl.classList.toggle("yell", !!yell);
+        }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function renderStats(popCombo) {
+          $("statScore").textContent = state.score;
+          $("statCombo").textContent = "×" + state.combo;
+          $("statBestCombo").textContent = "×" + state.bestCombo;
+          $("statHits").textContent = state.hits;
+          $("statBest").textContent = state.best;
+          $("chipCombo").classList.toggle("combo-hot", state.combo >= 5);
+          var fill = $("momentumFill");
+          fill.style.width = Math.max(0, state.momentum) + "%";
+          fill.classList.toggle("low", state.momentum <= 30);
+          $("momentumNum").textContent = Math.round(Math.max(0, state.momentum));
+          if (popCombo) {
+            ["chipScore", "chipCombo"].forEach(function (id) {
+              var c = $(id); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+            });
+          }
+        }
+        renderStats(false);
+
+        /* ---------------- avatar upload ---------------- */
+        var frame = $("avatarFrame"), fileInput = $("fileInput"), avatarImg = $("avatarImg");
+        function openPicker() { fileInput.click(); }
+        frame.addEventListener("click", openPicker);
+        $("uploadBtn").addEventListener("click", openPicker);
+        function loadFile(file) {
+          if (!file || !/^image\//.test(file.type)) { say("这不是图片啊喂！", true); return; }
+          var reader = new FileReader();
+          reader.onload = function () {
+            avatarImg.src = reader.result;
+            frame.classList.add("has-photo");
+            $("removeAvatarBtn").disabled = false;
+            say("新脸？！你把谁放上来了！", true);
+          };
+          reader.readAsDataURL(file);
+        }
+        fileInput.addEventListener("change", function () {
+          if (fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
+          fileInput.value = "";
+        });
+        ["dragover", "dragleave", "drop"].forEach(function (ev) {
+          frame.addEventListener(ev, function (e) {
+            e.preventDefault();
+            if (ev === "drop" && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+          });
+        });
+        $("removeAvatarBtn").addEventListener("click", function () {
+          avatarImg.removeAttribute("src");
+          frame.classList.remove("has-photo");
+          $("removeAvatarBtn").disabled = true;
+          say("哼，还是我自己的脸最帅。", false);
+        });
+
+        /* ---------------- audio (synthesized, no files) ---------------- */
+        var actx = null, master = null, noiseBuf = null;
+        function ensureAudio() {
+          if (actx) { if (actx.state === "suspended") actx.resume(); return; }
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          actx = new AC();
+          master = actx.createGain();
+          master.gain.value = state.muted ? 0 : 0.9;
+          master.connect(actx.destination);
+          noiseBuf = actx.createBuffer(1, actx.sampleRate * 0.6, actx.sampleRate);
+          var d = noiseBuf.getChannelData(0);
+          for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+        function noise(dur, type, f0, f1, gain, q) {
+          if (!actx) return;
+          var t = actx.currentTime;
+          var src = actx.createBufferSource(); src.buffer = noiseBuf;
+          var flt = actx.createBiquadFilter(); flt.type = type; flt.Q.value = q || 0.8;
+          flt.frequency.setValueAtTime(f0, t);
+          flt.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+          var g = actx.createGain();
+          g.gain.setValueAtTime(gain, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(flt); flt.connect(g); g.connect(master);
+          src.start(t); src.stop(t + dur + 0.02);
+        }
+        function tone(type, f0, f1, dur, gain, delay) {
+          if (!actx) return;
+          var t = actx.currentTime + (delay || 0);
+          var o = actx.createOscillator(); o.type = type;
+          o.frequency.setValueAtTime(f0, t);
+          o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+          var g = actx.createGain();
+          g.gain.setValueAtTime(gain, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(g); g.connect(master);
+          o.start(t); o.stop(t + dur + 0.02);
+        }
+        function blip(freq) { ensureAudio(); tone("sine", freq, freq * 1.4, 0.09, 0.12); }
+        function playHit(kind, p) {
+          ensureAudio();
+          if (!actx) return;
+          var v = 0.25 + (p / 100) * 0.75; // volume by power
+          if (kind === "slap")    { noise(0.11, "bandpass", 2600, 900, 0.85 * v, 0.7); tone("sine", 320, 120, 0.1, 0.35 * v); }
+          if (kind === "slipper") { noise(0.16, "bandpass", 1500, 500, 0.95 * v, 0.8); tone("sine", 210, 80, 0.16, 0.5 * v); }
+          if (kind === "whip")    { noise(0.22, "bandpass", 700, 4200, 0.5 * v, 2.2); setTimeout(function () { noise(0.07, "highpass", 3200, 5200, 0.9 * v, 0.7); }, 90); }
+          if (kind === "knock")   { tone("triangle", 240, 140, 0.14, 0.8 * v); noise(0.05, "bandpass", 1800, 900, 0.4 * v, 3); }
+          if (kind === "tick")    { noise(0.05, "highpass", 3800, 5200, 0.8 * v, 0.7); tone("square", 1500, 900, 0.05, 0.18 * v); }
+          if (kind === "thud")    { tone("sine", 130, 45, 0.28, 1.0 * v); noise(0.14, "lowpass", 700, 180, 0.7 * v, 0.7); }
+          if (kind === "swat")    { noise(0.09, "bandpass", 3200, 1400, 0.8 * v, 1.1); tone("sawtooth", 190, 90, 0.07, 0.12 * v); }
+          if (kind === "boing")   { tone("sine", 420, 90, 0.34, 0.75 * v); noise(0.1, "bandpass", 1100, 500, 0.45 * v, 0.8); }
+          if (p >= 98) tone("sine", 880, 1320, 0.22, 0.22, 0.03); // full-power sparkle
+        }
+        $("muteBtn").addEventListener("click", function () {
+          state.muted = !state.muted;
+          this.textContent = state.muted ? "音效：关" : "音效：开";
+          this.setAttribute("aria-pressed", state.muted ? "true" : "false");
+          ensureAudio();
+          if (master) master.gain.value = state.muted ? 0 : 0.9;
+          if (!state.muted) blip(740);
+        });
+
+        /* ---------------- charge + hit ---------------- */
+        var stage = $("stage"), chargeBtn = $("chargeBtn"), powerFill = $("powerFill");
+        var weaponStage = $("weaponStage"), butt = $("buttGroup"), fx = $("fxLayer");
+        var charging = false, chargeStart = 0, chargeRAF = 0, power = 0, fullDinged = false;
+        var CHARGE_MS = 1400;
+
+        function setPowerUI(p) {
+          powerFill.style.width = p + "%";
+          var full = p >= 100;
+          chargeBtn.classList.toggle("full", full);
+          if (charging) {
+            chargeBtn.textContent = full ? "满蓄力！松手抽爆它！" :
+              p > 66 ? "蓄力中…快爆表了！" : p > 33 ? "蓄力中…使劲！" : "蓄力中…";
+          }
+          if (!reduced) {
+            weaponStage.style.transform =
+              "rotate(" + (p * 0.52) + "deg) translate(" + (p * 0.14) + "px," + (-p * 0.1) + "px)";
+          }
+          butt.classList.toggle("tremble", charging && p > 62 && !reduced);
+        }
+        function startCharge(e) {
+          if (charging) return;
+          if (e && e.cancelable) e.preventDefault();
+          ensureAudio();
+          charging = true; fullDinged = false;
+          chargeStart = performance.now();
+          chargeBtn.classList.add("charging");
+          var tick = function () {
+            if (!charging) return;
+            power = Math.min(100, ((performance.now() - chargeStart) / CHARGE_MS) * 100);
+            if (power >= 100 && !fullDinged) { fullDinged = true; tone("sine", 1180, 1560, 0.16, 0.2); }
+            setPowerUI(power);
+            chargeRAF = requestAnimationFrame(tick);
+          };
+          tick();
+        }
+        function releaseCharge() {
+          if (!charging) return;
+          charging = false;
+          cancelAnimationFrame(chargeRAF);
+          chargeBtn.classList.remove("charging", "full");
+          chargeBtn.textContent = "按住蓄力，松手抽！";
+          butt.classList.remove("tremble");
+          var p = Math.max(10, power); // even a tap is a light pat
+          power = 0;
+          setPowerUI(0);
+          weaponStage.style.transform = "";
+          hit(p);
+        }
+        function bindHold(el) {
+          el.addEventListener("pointerdown", function (e) {
+            el.setPointerCapture && e.pointerId !== undefined && el.setPointerCapture(e.pointerId);
+            startCharge(e);
+          });
+          el.addEventListener("pointerup", releaseCharge);
+          el.addEventListener("pointercancel", releaseCharge);
+          el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        }
+        bindHold(stage);
+        bindHold(chargeBtn);
+        window.addEventListener("keydown", function (e) {
+          if (e.code === "Space" && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+            e.preventDefault(); startCharge(e);
+          }
+        });
+        window.addEventListener("keyup", function (e) {
+          if (e.code === "Space") { e.preventDefault(); releaseCharge(); }
+        });
+
+        function spawnFx(p, points, word) {
+          var cx = 60 + Math.random() * 10, cy = 40 + Math.random() * 14; // % of stage
+          var wordEl = document.createElement("div");
+          wordEl.className = "fx-word"; wordEl.textContent = word;
+          wordEl.style.left = cx + "%"; wordEl.style.top = (cy - 9) + "%";
+          wordEl.style.fontSize = (1.5 + p / 55) + "rem";
+          fx.appendChild(wordEl);
+          var scoreEl = document.createElement("div");
+          scoreEl.className = "fx-score"; scoreEl.textContent = "+" + points;
+          scoreEl.style.left = (cx + 3) + "%"; scoreEl.style.top = (cy + 7) + "%";
+          scoreEl.style.fontSize = (1.15 + p / 90) + "rem";
+          fx.appendChild(scoreEl);
+          var ring = document.createElement("div");
+          ring.className = "fx-ring";
+          ring.style.left = cx + "%"; ring.style.top = cy + "%";
+          var rs = 26 + p * 0.9;
+          ring.style.width = rs + "px"; ring.style.height = rs + "px";
+          fx.appendChild(ring);
+          var extras = [];
+          var starCount = reduced ? 0 : Math.round(3 + p / 12);
+          for (var i = 0; i < starCount; i++) {
+            var s = document.createElement("div");
+            s.className = "fx-star"; s.textContent = "✦";
+            s.style.left = cx + "%"; s.style.top = cy + "%";
+            s.style.fontSize = (0.9 + Math.random() * 1.1) + "rem";
+            fx.appendChild(s); extras.push(s);
+          }
+          var dustCount = reduced ? 0 : Math.round(2 + p / 22);
+          for (var j = 0; j < dustCount; j++) {
+            var d = document.createElement("div");
+            d.className = "fx-dust";
+            d.style.left = (30 + Math.random() * 40) + "%";
+            d.style.top = (14 + Math.random() * 12) + "%";
+            var ds = 34 + Math.random() * 46;
+            d.style.width = ds + "px"; d.style.height = ds + "px";
+            fx.appendChild(d); extras.push(d);
+          }
+          if (wordEl.animate && !reduced) {
+            wordEl.animate([
+              { transform: "translate(-50%,-50%) rotate(-8deg) scale(.4)", opacity: 0 },
+              { transform: "translate(-50%,-62%) rotate(-8deg) scale(1.18)", opacity: 1, offset: 0.35 },
+              { transform: "translate(-50%,-105%) rotate(-5deg) scale(1)", opacity: 0 }
+            ], { duration: 820, easing: "ease-out" });
+            scoreEl.animate([
+              { transform: "translate(-50%,-50%) scale(.6)", opacity: 0 },
+              { transform: "translate(-50%,-90%) scale(1.1)", opacity: 1, offset: 0.3 },
+              { transform: "translate(-50%,-170%) scale(1)", opacity: 0 }
+            ], { duration: 900, easing: "ease-out" });
+            ring.animate([
+              { transform: "translate(-50%,-50%) scale(.35)", opacity: 1 },
+              { transform: "translate(-50%,-50%) scale(1.7)", opacity: 0 }
+            ], { duration: 460, easing: "ease-out" });
+            extras.forEach(function (el) {
+              var ang = Math.random() * Math.PI * 2, dist = 46 + Math.random() * (40 + p);
+              el.animate([
+                { transform: "translate(-50%,-50%) scale(.6)", opacity: 1 },
+                { transform: "translate(calc(-50% + " + Math.cos(ang) * dist + "px), calc(-50% + " +
+                    (Math.sin(ang) * dist - 26) + "px)) scale(1.15) rotate(" + (Math.random() * 160 - 80) + "deg)", opacity: 0 }
+              ], { duration: 620 + Math.random() * 260, easing: "ease-out" });
+            });
+          }
+          setTimeout(function () {
+            [wordEl, scoreEl, ring].concat(extras).forEach(function (el) { el.remove(); });
+          }, 1000);
+        }
+
+        var dizzyTimer = 0;
+        function hit(p) {
+          var w = state.weapon;
+          var now = performance.now();
+          state.combo = (now - state.lastHitAt < 2600) ? state.combo + 1 : 1;
+          state.lastHitAt = now;
+          state.bestCombo = Math.max(state.bestCombo, state.combo);
+          state.hits += 1;
+          var points = Math.round(w.base * (0.5 + p / 42) * (1 + (state.combo - 1) * 0.06));
+          if (p >= 98) points = Math.round(points * 1.5);
+          state.score += points;
+          state.best = Math.max(state.best, state.score);
+          state.momentum -= 3 + p / 7 + w.base / 6;
+
+          // swing the weapon, impact lands mid-swing
+          var pull = 14 + p * 0.5;
+          if (weaponStage.animate && !reduced) {
+            weaponStage.animate([
+              { transform: "rotate(" + pull + "deg) translate(10px,-8px)" },
+              { transform: "rotate(-40deg) translate(-26px,16px)", offset: 0.42 },
+              { transform: "rotate(-30deg) translate(-20px,12px)", offset: 0.58 },
+              { transform: "rotate(0deg)" }
+            ], { duration: w.swing + 190, easing: "cubic-bezier(.3,.7,.3,1)" });
+          }
+          playHit(w.sound, p);
+
+          var impactDelay = reduced ? 0 : w.swing * 0.42;
+          setTimeout(function () {
+            // butt squash + jiggle
+            var sq = (0.5 + p / 100) * w.squash;
+            butt.style.setProperty("--sqx", (1 + 0.16 * sq).toFixed(3));
+            butt.style.setProperty("--sqy", (1 - 0.2 * sq).toFixed(3));
+            butt.style.setProperty("--tilt", (Math.random() * 5 - 2.5).toFixed(1) + "deg");
+            butt.classList.remove("jiggle"); void butt.getBoundingClientRect(); butt.classList.add("jiggle");
+            // cartoon blush flash on the pants
+            var blush = $("blush");
+            blush.setAttribute("opacity", Math.min(0.5, 0.12 + p / 220));
+            setTimeout(function () { blush.setAttribute("opacity", 0); }, 420);
+            // wall shake + frantic kicking
+            if (stage.animate && !reduced) {
+              var m = 1.5 + p / 16;
+              stage.animate([
+                { transform: "translate(0,0)" },
+                { transform: "translate(" + (-m) + "px," + (m * 0.5) + "px) rotate(-.35deg)" },
+                { transform: "translate(" + m + "px," + (-m * 0.4) + "px) rotate(.35deg)" },
+                { transform: "translate(0,0)" }
+              ], { duration: 300, easing: "ease-out" });
+            }
+            stage.classList.add("kick-fast");
+            setTimeout(function () { stage.classList.remove("kick-fast"); }, 900);
+            // avatar reaction
+            frame.classList.remove("shake"); void frame.offsetWidth; frame.classList.add("shake");
+            frame.classList.add("dizzy-on");
+            $("eyesDizzy").setAttribute("opacity", 1);
+            $("eyesNormal").setAttribute("opacity", 0);
+            $("mouthPath").setAttribute("d", "M50 94 C50 86 70 86 70 94 C70 101 50 101 50 94 Z");
+            clearTimeout(dizzyTimer);
+            dizzyTimer = setTimeout(function () {
+              frame.classList.remove("dizzy-on");
+              $("eyesDizzy").setAttribute("opacity", 0);
+              $("eyesNormal").setAttribute("opacity", 1);
+              $("mouthPath").setAttribute("d", "M44 92 C52 86 68 86 76 92");
+            }, 750);
+            spawnFx(p, points, p >= 98 ? "爆表！！" : w.word);
+          }, impactDelay);
+
+          // speech
+          var surrendered = false;
+          if (state.momentum <= 0) {
+            surrendered = true;
+            state.surrenders += 1;
+            state.momentum = 100;
+            var bonus = 300;
+            state.score += bonus;
+            state.best = Math.max(state.best, state.score);
+            say("我认怂！别抽了！（奖励 +" + bonus + " 分）", true);
+            setTimeout(function () {
+              if (performance.now() - state.lastHitAt > 1600) say("……我又支棱起来了，再来啊！", false);
+            }, 2600);
+          } else if (LINES.weapon[w.id] && Math.random() < 0.3) {
+            say(LINES.weapon[w.id], p > 45);
+          } else if (p >= 98) say(pick(LINES.full), true);
+          else if (p > 66) say(pick(LINES.heavy), true);
+          else if (p > 33) say(pick(LINES.mid), false);
+          else say(pick(LINES.light), false);
+          if (!surrendered && state.momentum <= 25 && Math.random() < 0.5) {
+            say("气势要没了……手下留情啊！", true);
+          }
+          renderStats(true);
+        }
+
+        /* combo expiry + momentum regen */
+        setInterval(function () {
+          var changed = false;
+          if (state.combo > 0 && performance.now() - state.lastHitAt > 2600) {
+            state.combo = 0; changed = true;
+          }
+          if (state.momentum < 100 && performance.now() - state.lastHitAt > 3500) {
+            state.momentum = Math.min(100, state.momentum + 1.1); changed = true;
+          }
+          if (changed) renderStats(false);
+        }, 500);
+
+        /* ---------------- reset ---------------- */
+        $("resetBtn").addEventListener("click", function () {
+          state.score = 0; state.combo = 0; state.bestCombo = 0;
+          state.hits = 0; state.momentum = 100; state.surrenders = 0;
+          renderStats(false);
+          say("重置了？那我又是一条好汉！", false);
+          blip(440);
+        });
+
+        /* idle taunts */
+        var taunts = ["就这？", "有本事你进来啊！", "我卡住了我骄傲！", "屁股在此，尽管来抽！"];
+        setInterval(function () {
+          if (!charging && performance.now() - state.lastHitAt > 9000 && Math.random() < 0.6) {
+            say(pick(taunts), false);
+          }
+        }, 7000);
+      })();
+    </script>
+  </body>
+</html>
