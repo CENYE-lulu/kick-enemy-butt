@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
-    <title>踹仇人的屁股</title>
+    <title>扇屁股模拟器</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -49,10 +49,15 @@
         background: linear-gradient(180deg, #ff6b4a, #e33f2e); color: #fff;
         font-family: "ZCOOL KuaiLe", sans-serif; font-size: clamp(1.7rem, 7vw, 2.2rem);
         padding: 12px 10px 14px; box-shadow: 0 7px 0 rgba(58,36,24,.9);
-        text-shadow: 0 2px 0 rgba(58,36,24,.35); animation: startPulse 1.1s ease-in-out infinite alternate;
+        text-shadow: 0 2px 0 rgba(58,36,24,.35); animation: startPulse 1.5s ease-in-out infinite; transform-origin: 50% 50%;
       }
-      .start-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(58,36,24,.9); }
-      @keyframes startPulse { from { box-shadow: 0 7px 0 rgba(58,36,24,.9), 0 0 0 0 rgba(255,210,63,.0); } to { box-shadow: 0 7px 0 rgba(58,36,24,.9), 0 0 0 7px rgba(255,210,63,.55); } }
+      .start-btn:hover, .start-btn:focus-visible { animation-play-state: paused; }
+      .start-btn:active { transform: translateY(4px) scale(.99); box-shadow: 0 3px 0 rgba(58,36,24,.9); animation: none; }
+      @keyframes startPulse {
+        0%, 38% { transform: scale(1); box-shadow: 0 7px 0 rgba(58,36,24,.9), 0 0 0 0 rgba(255,210,63,0); }
+        56% { transform: scale(1.04); box-shadow: 0 7px 0 rgba(58,36,24,.9), 0 0 0 7px rgba(255,210,63,.5); }
+        74%, 100% { transform: scale(1); box-shadow: 0 7px 0 rgba(58,36,24,.9), 0 0 0 0 rgba(255,210,63,0); }
+      }
       .cover-setup { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
       .cover-avatar {
         flex: 0 0 auto; width: 58px; height: 58px; border-radius: 16px; overflow: hidden; padding: 0;
@@ -74,26 +79,94 @@
       .pill-btn.primary { background: #ffd23f; }
       .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
       .pill-btn[disabled] { opacity: .45; }
+      .cover-setup-box {
+        margin-top: 10px; border: 3.5px solid #3a2418; border-radius: 20px; background: rgba(255,253,244,.88);
+        box-shadow: 0 5px 0 rgba(58,36,24,.85); padding: 10px;
+        display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+      }
+      .setup-card { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+      .setup-card .card-ctl { height: 62px; width: 100%; display: flex; align-items: center; justify-content: center; }
+      .setup-card .card-note { font-weight: 900; font-size: .8rem; color: #7a4a21; line-height: 1.25; }
+      .setup-card .cover-avatar { width: 62px; height: 62px; }
+      .avatar-wrap { position: relative; }
+      .avatar-clear {
+        position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%;
+        border: 2.5px solid #3a2418; background: #fff; font-weight: 900; font-size: .72rem; line-height: 1;
+        display: none; place-items: center; padding: 0; z-index: 2;
+      }
+      .avatar-wrap.has-photo .avatar-clear { display: grid; }
+      .setup-card input {
+        width: 100%; min-width: 0; height: 52px; text-align: center; font-weight: 900; font-size: 1.05rem; color: #3a2418;
+        border: 3px solid #3a2418; border-radius: 14px; background: #fff3d6; padding: 6px 2px;
+        box-shadow: inset 0 2px 0 rgba(58,36,24,.12);
+      }
+      .mode-toggle {
+        width: 100%; height: 62px; border: 3.5px solid #3a2418; border-radius: 16px; padding: 4px 4px 6px;
+        background: #fffdf4; box-shadow: 0 3px 0 rgba(58,36,24,.85); color: #3a2418;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      }
+      .mode-toggle .mode-now { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.45rem; line-height: 1; }
+      .mode-toggle .mode-track {
+        width: 52px; height: 20px; border: 2.5px solid #3a2418; border-radius: 999px; background: #f3e2c7; position: relative;
+      }
+      .mode-toggle .mode-knob {
+        position: absolute; top: 1px; left: 2px; width: 15px; height: 15px; border-radius: 50%;
+        background: #e33f2e; border: 2px solid #3a2418; transition: left .22s cubic-bezier(.2,1.4,.4,1), background .22s;
+      }
+      .mode-toggle.is-3d { background: #d8f3f0; }
+      .mode-toggle.is-3d .mode-knob { left: 29px; background: #2ea8a0; }
+      .mode-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
+      .cover-bigline {
+        margin: 10px 0 0; font-family: "ZCOOL KuaiLe", sans-serif; color: #e33f2e;
+        font-size: clamp(1.35rem, 6vw, 1.8rem); line-height: 1.15; transform: rotate(-.6deg);
+        text-shadow: 0 2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff;
+      }
       .cover-info { margin: 9px 2px 0; font-size: .8rem; font-weight: 700; color: #7a4a21; line-height: 1.55; }
       .cover-preview .pv-break { flex-basis: 100%; height: 0; }
       .cover-preview { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
       .cover-preview .pv-label { font-size: .75rem; font-weight: 900; color: #9a6a3f; margin-right: 2px; }
       .cover-preview svg { width: 30px; height: 30px; overflow: visible; }
       .cover-preview .pv-swatch { width: 26px; height: 20px; border-radius: 7px; border: 2.5px solid #3a2418; }
-      @media (max-height: 640px) {
-        .cover-sub { display: none; }
-        .cover-info { display: none; }
-        .cover-preview svg { width: 27px; height: 27px; }
+      @media (max-height: 700px) {
+        .cover-hero { min-height: 110px; }
+        .setup-card .card-ctl { height: 52px; }
+        .setup-card .cover-avatar { width: 52px; height: 52px; }
+        .mode-toggle { height: 52px; }
+        .setup-card input { height: 46px; }
+        .cover-info { font-size: .74rem; line-height: 1.45; }
+      }
+      @media (max-height: 600px) {
+        .cover-kicker { display: none; }
+        .cover-title { font-size: clamp(1.9rem, 9vw, 3rem); }
+        .cover-bigline { font-size: 1.2rem; margin-top: 6px; }
       }
 
       /* ================= GAME ================= */
       #gameScreen { padding: 8px 10px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); gap: 8px; }
-      .enemy-bar {
-        display: flex; gap: 10px; align-items: center; background: #fffdf4;
-        border: 3px solid #3a2418; border-radius: 18px; box-shadow: 0 4px 0 rgba(58,36,24,.85); padding: 8px 10px;
+      .game-toolbar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 44px; }
+      .game-toolbar .tb-right { display: flex; gap: 8px; }
+      .tb-btn {
+        width: 44px; height: 44px; border-radius: 50%; border: 3px solid #3a2418; background: rgba(255,253,244,.96);
+        font-weight: 900; font-size: 1.15rem; color: #3a2418; box-shadow: 0 3px 0 rgba(58,36,24,.8);
+        display: grid; place-items: center; padding: 0; line-height: 1;
       }
+      .tb-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.8); }
+      .tb-btn.muted { color: #b9a48c; text-decoration: line-through; }
+      .tb-btn.tb-mode { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1rem; }
+      .tb-btn.tb-mode.is-3d { background: #7fd8d2; }
+      .enemy-bar {
+        flex: 0 0 auto; height: 124px; display: flex; gap: 10px; align-items: stretch; background: #fffdf4;
+        border: 3px solid #3a2418; border-radius: 18px; box-shadow: 0 4px 0 rgba(58,36,24,.85); padding: 8px 10px;
+        overflow: hidden;
+      }
+      .enemy-id { flex: 0 0 76px; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+      .enemy-id .name-input { width: 76px; flex: 0 0 auto; }
+      .stat-line { display: flex; gap: 12px; font-weight: 900; font-size: .8rem; color: #7a4a21; white-space: nowrap; }
+      .stat-line b { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1rem; color: #3a2418; }
+      .stat-line .combo-hot b { color: #e33f2e; }
+      .stat-line .pop { animation: chipPop .28s ease; }
       .avatar-frame {
-        flex: 0 0 auto; width: 66px; height: 66px; border-radius: 16px; overflow: hidden; position: relative;
+        flex: 0 0 auto; width: 64px; height: 64px; border-radius: 16px; overflow: hidden; position: relative;
         border: 3.5px solid #3a2418; background: #ffe3c2; padding: 0; box-shadow: inset 0 0 0 3px #fff;
       }
       .avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: none; }
@@ -111,7 +184,7 @@
         15% { transform: translateX(-5px) rotate(-3deg); } 35% { transform: translateX(5px) rotate(3deg); }
         55% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(1.5deg); }
       }
-      .enemy-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+      .enemy-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
       .enemy-top { display: flex; gap: 8px; align-items: stretch; }
       .name-input {
         flex: 0 0 auto; width: 84px; text-align: center; font-weight: 900; font-size: .95rem; color: #3a2418;
@@ -119,8 +192,9 @@
       }
       .bubble {
         position: relative; flex: 1; min-width: 0; background: #fff; border: 3px solid #3a2418; border-radius: 14px;
-        padding: 5px 10px; font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.12rem; line-height: 1.25;
-        display: flex; align-items: center; min-height: 2.5rem;
+        padding: 5px 10px; font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.08rem; line-height: 1.25;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        height: 52px; flex: 0 0 52px;
       }
       .bubble::before {
         content: ""; position: absolute; left: -11px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
@@ -151,7 +225,7 @@
       .stage.mode-3d { background: linear-gradient(180deg, #8fd8f2 0%, #cdeffb 55%, #ffe9b8 100%); }
       .stage.mode-3d svg.scene { display: none; }
       .stage.mode-3d #glWrap { display: block; }
-      .stage.mode-3d.weapon-3d .weapon-stage { display: none; }
+      .stage.mode-3d .weapon-stage.weapon-3d { display: none; }
       .mode-btn { width: auto; min-width: 52px; padding: 0 12px; border-radius: 999px; font-family: "ZCOOL KuaiLe", sans-serif; font-size: .98rem; }
       .mode-btn.is-3d { background: #ffd23f; }
       /* cover start row: 2D + 3D */
@@ -192,9 +266,14 @@
       .round-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.8); }
       .round-btn.muted { color: #b9a48c; text-decoration: line-through; }
       .weapon-stage {
-        position: absolute; right: 2%; top: 12%; width: 30%; max-width: 190px; aspect-ratio: 1;
+        position: absolute; top: 12%; width: 30%; max-width: 190px; aspect-ratio: 1;
         transform-origin: 50% 92%; pointer-events: none; filter: drop-shadow(0 6px 4px rgba(58,36,24,.35));
+        transition: opacity .15s;
       }
+      .weapon-stage.side-right { right: 2%; }
+      .weapon-stage.side-left { left: 2%; }
+      .weapon-stage.side-left svg { transform: scaleX(-1); }
+      .weapon-stage.hidden-side { opacity: 0; }
       .weapon-stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
       .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
       .fx-word {
@@ -217,7 +296,7 @@
       #buttGroup.jiggle { animation: buttJiggle .6s cubic-bezier(.2,1.6,.4,1); }
       @keyframes buttJiggle {
         0% { transform: scale(1,1); }
-        18% { transform: scale(var(--sqx,1.14), var(--sqy,.82)) rotate(var(--tilt,-2deg)); }
+        18% { transform: translateX(var(--shiftx,0px)) scale(var(--sqx,1.14), var(--sqy,.82)) rotate(var(--tilt,-2deg)); }
         42% { transform: scale(.94,1.1) rotate(1.6deg); }
         64% { transform: scale(1.06,.95) rotate(-1deg); }
         84% { transform: scale(.99,1.03); } 100% { transform: scale(1,1); }
@@ -236,6 +315,18 @@
 
       /* charge */
       .charge-zone { flex: 0 0 auto; }
+      .power-row { display: flex; gap: 8px; }
+      .power-row .power-track { flex: 1; }
+      .power-fill.fill-left { background: linear-gradient(270deg, #58c472 0%, #ffd23f 55%, #ff8a00 80%, #e33f2e 100%); margin-left: auto; }
+      .charge-btns { display: flex; gap: 8px; }
+      .charge-btns .charge-btn { flex: 1; }
+      .charge-zone:not(.double) .only-double { display: none !important; }
+      .charge-zone.double .only-single { display: none !important; }
+      .charge-btn { height: 68px; }
+      .charge-zone.double .charge-btn { font-size: clamp(1.15rem, 5vw, 1.5rem); padding: 6px 8px 8px; }
+      .charge-btn.btn-left { background: linear-gradient(180deg, #ffb52e, #ff8a00); }
+      .charge-btn.btn-right { background: linear-gradient(180deg, #ff6b4a, #e33f2e); }
+      .charge-btn small { display: block; font-family: "Noto Sans SC", sans-serif; font-size: .68rem; font-weight: 900; opacity: .92; }
       .power-track {
         height: 22px; border: 3px solid #3a2418; border-radius: 999px; background: #fffdf4;
         overflow: hidden; box-shadow: 0 3px 0 rgba(58,36,24,.85); position: relative;
@@ -265,6 +356,29 @@
       @keyframes fabBreath { from { box-shadow: 0 6px 0 rgba(58,36,24,.85), 0 10px 18px rgba(58,36,24,.30), 0 0 0 0 rgba(255,210,63,0); } to { box-shadow: 0 6px 0 rgba(58,36,24,.85), 0 14px 26px rgba(58,36,24,.38), 0 0 0 6px rgba(255,210,63,.5); } }
       .fab:active { transform: translateY(3px) scale(.97); }
       .fab svg { width: 40px; height: 40px; overflow: visible; pointer-events: none; }
+      .fab .fab-icons { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+      .fab.double .fab-icons svg { width: 30px; height: 30px; }
+      .fab.double .fab-icons svg:first-child { transform: scaleX(-1); margin-right: -8px; }
+      .hand-toggle { display: flex; background: #f3e2c7; border: 3px solid #3a2418; border-radius: 999px; padding: 3px; margin-bottom: 10px; }
+      .hand-toggle button { flex: 1; border: 0; border-radius: 999px; background: transparent; font-weight: 900; font-size: .98rem; padding: 7px 4px; color: #7a4a21; }
+      .hand-toggle button[aria-pressed="true"] { background: #e33f2e; color: #fff; box-shadow: 0 2px 0 rgba(58,36,24,.7); }
+      .slot-row { display: none; gap: 8px; margin-bottom: 10px; }
+      .drawer.double .slot-row { display: flex; }
+      .slot-btn {
+        flex: 1; display: flex; align-items: center; gap: 8px; border: 3px solid #3a2418; border-radius: 16px;
+        background: #fff; padding: 6px 10px; box-shadow: 0 3px 0 rgba(58,36,24,.85); color: #3a2418; text-align: left;
+      }
+      .slot-btn svg { width: 38px; height: 38px; overflow: visible; flex: 0 0 auto; }
+      .slot-btn.slot-left svg { transform: scaleX(-1); }
+      .slot-btn .slot-k { display: block; font-size: .68rem; font-weight: 900; color: #9a6a3f; }
+      .slot-btn .slot-v { display: block; font-weight: 900; font-size: 1rem; line-height: 1.15; }
+      .slot-btn[aria-pressed="true"] { background: #ffd23f; transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
+      .tool-btn { position: relative; }
+      .tool-btn .slot-tag {
+        position: absolute; top: 4px; right: 4px; background: #e33f2e; color: #fff; border: 2px solid #3a2418;
+        border-radius: 999px; font-size: .6rem; font-weight: 900; padding: 0 6px; display: none;
+      }
+      .tool-btn .slot-tag.on { display: block; }
       .fab .fab-name { font-size: .66rem; font-weight: 900; line-height: 1; pointer-events: none; }
       .fab .fab-badge {
         position: absolute; top: -7px; right: -5px; background: #e33f2e; color: #fff;
@@ -281,7 +395,7 @@
         box-shadow: 0 -8px 30px rgba(58,36,24,.35);
         padding: 10px 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         transform: translateY(105%); transition: transform .32s cubic-bezier(.2,1.2,.35,1);
-        max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain;
+        max-height: 84dvh; overflow-y: auto; overscroll-behavior: contain;
       }
       .drawer.open { transform: translateY(0); }
       .drawer-grip { width: 52px; height: 6px; border-radius: 999px; background: #d9c3a5; margin: 0 auto 10px; }
@@ -326,8 +440,10 @@
 
       @media (max-width: 420px) {
         .avatar-frame { width: 58px; height: 58px; }
-        .name-input { width: 72px; font-size: .88rem; }
-        .bubble { font-size: 1rem; }
+        .enemy-bar { height: 118px; }
+        .enemy-id { flex-basis: 70px; }
+        .enemy-id .name-input { width: 70px; font-size: .88rem; }
+        .bubble { font-size: .98rem; }
         .badge { min-width: 56px; } .badge .v { font-size: 1.08rem; }
         .tool-btn svg { width: 43px; height: 43px; }
         .fab { width: 66px; height: 66px; }
@@ -430,9 +546,9 @@
 
     <!-- ================= COVER SCREEN ================= -->
     <main class="screen" id="coverScreen" aria-label="游戏封面">
-      <p class="cover-kicker">卡 墙 仇 人 · 解 气 小 游 戏</p>
-      <h1 class="cover-title"><span class="star">★</span> 踹仇人的屁股 <span class="star">★</span></h1>
-      <p class="cover-sub">仇人卡墙里了！选好家伙，按住蓄力，松手直接抽！</p>
+      <p class="cover-kicker">卡 墙 解 气 小 游 戏</p>
+      <h1 class="cover-title"><span class="star">★</span> 扇屁股模拟器 <span class="star">★</span></h1>
+      <p class="cover-sub">讨厌的人卡墙里了！快来扇他的屁股解恨！</p>
 
       <div class="cover-hero" aria-hidden="true">
         <svg viewBox="0 0 640 460" preserveAspectRatio="xMidYMid meet">
@@ -493,7 +609,7 @@
             <path d="M180 176 C180 132 238 112 320 112 C402 112 460 132 460 176 C418 160 222 160 180 176 Z"
                   fill="#c73a50" stroke="#3a2418" stroke-width="5.5" stroke-linejoin="round"/>
             <rect x="352" y="124" width="46" height="26" rx="5" fill="#c98d4b" stroke="#3a2418" stroke-width="3.5" transform="rotate(3 375 137)"/>
-            <text x="375" y="143" text-anchor="middle" font-size="15" font-weight="900" fill="#5b3a1e" transform="rotate(3 375 137)">仇人牌</text>
+            <text x="375" y="143" text-anchor="middle" font-size="15" font-weight="900" fill="#5b3a1e" transform="rotate(3 375 137)">坏蛋牌</text>
           </g>
           <g stroke="#3a2418" stroke-width="4" stroke-linejoin="round">
             <path d="M148 196 L194 182 L202 224 L160 238 Z" fill="#d96f4e"/>
@@ -509,34 +625,58 @@
         <div class="cover-best" id="coverBest">最高分 0 · 最高连击 ×0 · 挨打 0 次</div>
       </div>
 
-      <div class="start-row">
-        <button type="button" class="start-btn" id="startBtn">开始抽！</button>
-        <button type="button" class="start3d-btn" id="start3dBtn">3D 试玩<small>黏土舞台 · 新</small></button>
-      </div>
+      <button type="button" class="start-btn" id="startBtn">开始抽！</button>
 
-      <div class="cover-setup">
-        <button type="button" class="cover-avatar" id="coverAvatarFrame" aria-label="点击上传仇人头像">
-          <svg class="default-face" viewBox="0 0 120 120" aria-hidden="true"><use href="#default-face"/></svg>
-          <img id="coverAvatarImg" alt="你上传的仇人头像" />
-        </button>
-        <div class="cover-fields">
-          <input id="coverName" value="仇人" maxlength="8" aria-label="仇人名字" />
-          <button type="button" class="pill-btn primary" id="coverUploadBtn">上传头像</button>
-          <button type="button" class="pill-btn" id="removeAvatarBtn" disabled>默认脸</button>
+      <div class="cover-setup-box">
+        <div class="setup-card">
+          <div class="card-ctl">
+            <span class="avatar-wrap" id="coverAvatarWrap">
+              <button type="button" class="cover-avatar" id="coverAvatarFrame" aria-label="点击上传一张照片">
+                <svg class="default-face" viewBox="0 0 120 120" aria-hidden="true"><use href="#default-face"/></svg>
+                <img id="coverAvatarImg" alt="你上传的头像" />
+              </button>
+              <button type="button" class="avatar-clear" id="removeAvatarBtn" aria-label="恢复默认头像" title="恢复默认头像">✕</button>
+            </span>
+          </div>
+          <span class="card-note">上传一张照片！</span>
+        </div>
+        <div class="setup-card">
+          <div class="card-ctl">
+            <input id="coverName" value="坏蛋" maxlength="8" aria-label="取一个名字" />
+          </div>
+          <span class="card-note">取一个名字！</span>
+        </div>
+        <div class="setup-card">
+          <div class="card-ctl">
+            <button type="button" class="mode-toggle" id="coverModeToggle" aria-pressed="false" aria-label="切换2D或3D版本，当前2D">
+              <span class="mode-now" id="coverModeNow">2D</span>
+              <span class="mode-track" aria-hidden="true"><span class="mode-knob"></span></span>
+            </button>
+          </div>
+          <span class="card-note">还有一个不太好看的3D版本。</span>
         </div>
       </div>
 
+      <p class="cover-bigline">可以装饰屁股和选择道具！</p>
       <p class="cover-info">
-        玩法：按住舞台或红色大按钮蓄力，松手就抽；连着抽有连击加成，气势条打空仇人认怂送奖励分。点「3D 试玩」换黏土立体舞台，游戏里左下角也能随时切回 2D，进度不丢。<br/>
-        头像只在你的浏览器里显示，不会上传到任何地方。想放谁的照片都行，仇人自己看着办。
+        玩法：进游戏点右下角小球选道具、换裤子，还能单手打或双手打；按住蓄力、松手就扇，连着扇有连击加成，气势条打空他就认怂送奖励分。<br/>
+        免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。
       </p>
-      <div class="cover-preview" id="coverPreview" aria-hidden="true"></div>
     </main>
 
     <!-- ================= GAME SCREEN ================= -->
     <main class="screen" id="gameScreen" hidden aria-label="游戏">
-      <section class="enemy-bar" aria-label="仇人信息">
-        <button type="button" class="avatar-frame" id="avatarFrame" aria-label="点击更换仇人头像">
+      <div class="game-toolbar">
+        <button type="button" class="tb-btn" id="backBtn" aria-label="返回封面" title="返回封面">‹</button>
+        <div class="tb-right">
+          <button type="button" class="tb-btn tb-mode" id="gameModeBtn" aria-label="切换到3D舞台，当前2D" aria-pressed="false" title="2D / 3D 舞台切换">2D</button>
+          <button type="button" class="tb-btn" id="muteBtn" aria-label="音效开关" aria-pressed="false" title="音效开关">♪</button>
+          <button type="button" class="tb-btn" id="resetBtn" aria-label="重置分数" title="重置分数">↺</button>
+        </div>
+      </div>
+      <section class="enemy-bar" aria-label="讨厌的人信息">
+        <div class="enemy-id">
+          <button type="button" class="avatar-frame" id="avatarFrame" aria-label="点击更换头像">
           <svg class="default-face" viewBox="0 0 120 120" aria-hidden="true">
             <rect width="120" height="120" fill="#ffe3c2"/>
             <circle cx="60" cy="62" r="42" fill="#ffc79b" stroke="#3a2418" stroke-width="4"/>
@@ -553,18 +693,21 @@
             <path d="M98 30 C104 40 104 48 98 50 C92 48 92 40 98 30 Z" fill="#7ec8e3" stroke="#3a2418" stroke-width="3"/>
             <circle cx="30" cy="80" r="6" fill="#ff9e9e" opacity=".7"/><circle cx="90" cy="80" r="6" fill="#ff9e9e" opacity=".7"/>
           </svg>
-          <img id="avatarImg" alt="你上传的仇人头像" />
+          <img id="avatarImg" alt="你上传的头像" />
           <span class="dizzy" aria-hidden="true">✦ ✦</span>
         </button>
+          <input class="name-input" id="enemyName" value="坏蛋" maxlength="8" aria-label="他的名字" />
+        </div>
         <div class="enemy-main">
-          <div class="enemy-top">
-            <input class="name-input" id="enemyName" value="仇人" maxlength="8" aria-label="仇人名字" />
-            <div class="bubble" id="speech" aria-live="polite">就这？我卡在墙里我骄傲！</div>
-          </div>
+          <div class="bubble" id="speech" aria-live="polite">就这？我卡在墙里我骄傲！</div>
           <div class="momentum-row">
             <span class="lbl">气势条</span>
             <div class="momentum-track"><div class="momentum-fill" id="momentumFill"></div></div>
             <span class="lbl" id="momentumNum">100</span>
+          </div>
+          <div class="stat-line">
+            <span id="chipScore">分数 <b id="statScore">0</b></span>
+            <span id="chipCombo">连击 <b id="statCombo">×0</b></span>
           </div>
         </div>
       </section>
@@ -680,7 +823,7 @@
                 <rect x="407" y="140" width="17" height="40" rx="5" transform="rotate(7 415 160)"/>
               </g>
               <rect x="352" y="140" width="46" height="26" rx="5" fill="#c98d4b" stroke="#3a2418" stroke-width="3.5" transform="rotate(3 375 153)"/>
-              <text x="375" y="159" text-anchor="middle" font-size="15" font-weight="900" fill="#5b3a1e" transform="rotate(3 375 153)">仇人牌</text>
+              <text x="375" y="159" text-anchor="middle" font-size="15" font-weight="900" fill="#5b3a1e" transform="rotate(3 375 153)">坏蛋牌</text>
               <ellipse id="blush" cx="404" cy="272" rx="46" ry="38" fill="#ff6b6b" opacity="0"/>
             </g>
             <g stroke="#3a2418" stroke-width="4" stroke-linejoin="round">
@@ -699,32 +842,37 @@
           </svg>
 
           <div id="glWrap" aria-hidden="true"></div>
-          <div class="badge" id="chipScore"><span class="k">分数</span><span class="v" id="statScore">0</span></div>
-          <div class="badge" id="chipCombo"><span class="k">连击</span><span class="v" id="statCombo">×0</span></div>
           <div class="stage-hint" id="stageHint">按住舞台蓄力 · 松手抽！</div>
-          <div class="weapon-stage" id="weaponStage" aria-hidden="true">
-            <svg viewBox="0 0 120 120"><use id="weaponUse" href="#w-hand"/></svg>
+          <div class="weapon-stage side-left hidden-side" id="weaponStageL" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><use id="weaponUseL" href="#w-hand"/></svg>
+          </div>
+          <div class="weapon-stage side-right" id="weaponStageR" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><use id="weaponUseR" href="#w-hand"/></svg>
           </div>
           <div class="fx-layer" id="fxLayer"></div>
-          <div class="corner-btns">
-            <button type="button" class="round-btn mode-btn" id="modeBtn" aria-label="切换到3D舞台" aria-pressed="false" title="2D / 3D 舞台切换">3D</button>
-            <button type="button" class="round-btn" id="backBtn" aria-label="返回封面" title="返回封面">⌂</button>
-            <button type="button" class="round-btn" id="muteBtn" aria-label="音效开关" aria-pressed="false" title="音效开关">♪</button>
-            <button type="button" class="round-btn" id="resetBtn" aria-label="重置分数" title="重置分数">↺</button>
-          </div>
         </div>
       </section>
 
-      <section class="charge-zone">
-        <div class="power-track" aria-hidden="true"><div class="power-fill" id="powerFill"></div></div>
-        <div class="power-labels"><span>轻拍</span><span>使劲</span><span>爆表</span></div>
-        <button type="button" class="charge-btn" id="chargeBtn">按住蓄力，松手抽！</button>
+      <section class="charge-zone" id="chargeZone">
+        <div class="power-row" aria-hidden="true">
+          <div class="power-track only-double"><div class="power-fill fill-left" id="powerFillL"></div></div>
+          <div class="power-track"><div class="power-fill" id="powerFill"></div></div>
+        </div>
+        <div class="power-labels"><span>轻拍</span><span id="powerMidLabel">使劲</span><span>爆表</span></div>
+        <div class="charge-btns">
+          <button type="button" class="charge-btn btn-left only-double" id="chargeBtnL">左手蓄力<small>按住左半边 · 松手扇</small></button>
+          <button type="button" class="charge-btn only-single" id="chargeBtn">按住蓄力，松手抽！</button>
+          <button type="button" class="charge-btn btn-right only-double" id="chargeBtnR">右手蓄力<small>按住右半边 · 松手扇</small></button>
+        </div>
       </section>
 
       <!-- floating ball -->
       <button type="button" class="fab" id="fab" aria-label="打开道具和裤子菜单" aria-expanded="false">
         <span class="fab-badge">换装</span>
-        <svg viewBox="0 0 120 120" aria-hidden="true"><use id="fabUse" href="#w-hand"/></svg>
+        <span class="fab-icons">
+          <svg viewBox="0 0 120 120" aria-hidden="true" id="fabIconL" style="display:none"><use id="fabUseL" href="#w-hand"/></svg>
+          <svg viewBox="0 0 120 120" aria-hidden="true"><use id="fabUse" href="#w-hand"/></svg>
+        </span>
         <span class="fab-name" id="fabName">手掌</span>
       </button>
 
@@ -732,6 +880,10 @@
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
       <section class="drawer" id="drawer" aria-label="道具和裤子菜单" aria-hidden="true">
         <div class="drawer-grip"></div>
+        <div class="hand-toggle" role="group" aria-label="单手打还是双手打">
+          <button type="button" id="handSingleBtn" aria-pressed="true">单手打</button>
+          <button type="button" id="handDoubleBtn" aria-pressed="false">双手打</button>
+        </div>
         <div class="drawer-head">
           <div class="tabs" role="tablist" aria-label="菜单页签">
             <button type="button" class="tab-btn" id="tabTools" role="tab" aria-selected="true">道具</button>
@@ -740,7 +892,17 @@
           <button type="button" class="drawer-close" id="drawerClose" aria-label="关闭菜单">✕</button>
         </div>
         <div class="drawer-pane" id="paneTools">
-          <div class="pane-note"><span>挑一件顺手的家伙，点选就开抽</span></div>
+          <div class="slot-row">
+            <button type="button" class="slot-btn slot-left" id="slotLeftBtn" aria-pressed="true">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><use id="slotUseL" href="#w-hand"/></svg>
+              <span><span class="slot-k">左手道具</span><span class="slot-v" id="slotNameL">手掌</span></span>
+            </button>
+            <button type="button" class="slot-btn slot-right" id="slotRightBtn" aria-pressed="false">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><use id="slotUseR" href="#w-hand"/></svg>
+              <span><span class="slot-k">右手道具</span><span class="slot-v" id="slotNameR">手掌</span></span>
+            </button>
+          </div>
+          <div class="pane-note"><span id="toolsNote">挑一件顺手的家伙，点选就开抽</span></div>
           <div class="tools-grid" id="toolsGrid"></div>
         </div>
         <div class="drawer-pane" id="panePants" hidden>
@@ -796,19 +958,16 @@
         var state = {
           score: 0, combo: 0, bestCombo: 0, hits: 0, best: 0,
           momentum: 100, lastHitAt: 0, surrenders: 0,
-          pants: PANTS[0], weapon: WEAPONS[0], muted: false, inGame: false, mode: "2d"
+          pants: PANTS[0], weapon: WEAPONS[0], weaponL: WEAPONS[0], weaponR: WEAPONS[0],
+          handMode: "single", activeSlot: "left", nextSide: "right",
+          muted: false, inGame: false, mode: "2d", coverMode: "2d"
         };
+        function sideSign(side) { return side === "left" ? -1 : 1; }
+        function weaponForSide(side) {
+          if (state.handMode === "double") return side === "left" ? state.weaponL : state.weaponR;
+          return state.weapon;
+        }
         function s3() { return window.Stage3D || null; }
-
-        /* ---------- cover preview strip ---------- */
-        var preview = $("coverPreview");
-        var pvHtml = '<span class="pv-label">8 件道具</span>';
-        WEAPONS.forEach(function (w) {
-          pvHtml += '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#w-' + w.id + '"/></svg>';
-        });
-        pvHtml += '<span class="pv-break"></span><span class="pv-label">8 条裤子</span>';
-        PANTS.forEach(function (p) { pvHtml += '<span class="pv-swatch sw-' + p.id + '"></span>'; });
-        preview.innerHTML = pvHtml;
 
         /* ---------- selectors (inside drawer) ---------- */
         var pantsGrid = $("pantsGrid"), toolsGrid = $("toolsGrid");
@@ -824,9 +983,12 @@
           var b = document.createElement("button");
           b.type = "button"; b.className = "tool-btn"; b.dataset.weapon = w.id;
           b.setAttribute("aria-pressed", w === state.weapon ? "true" : "false");
-          b.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#w-' + w.id + '"/></svg>' +
+          b.innerHTML = '<span class="slot-tag"></span><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#w-' + w.id + '"/></svg>' +
             '<span class="tname">' + w.name + '</span><span class="tword">' + w.word + ' · ' + w.base + '分起</span>';
-          b.addEventListener("click", function () { setWeapon(w); blip(660); closeDrawer(); });
+          b.addEventListener("click", function () {
+            setWeapon(w); blip(660);
+            if (state.handMode === "single") closeDrawer();
+          });
           toolsGrid.appendChild(b);
         });
 
@@ -843,20 +1005,69 @@
           if (s3()) s3().setPants(p.id);
           say(p.shorts ? "哎哎哎，短裤漏风！" : "换裤子也改变不了我卡墙的命运！", false);
         }
-        function setWeapon(w) {
-          state.weapon = w;
-          $("weaponUse").setAttribute("href", "#w-" + w.id);
-          $("fabUse").setAttribute("href", "#w-" + w.id);
-          $("fabName").textContent = w.name;
-          document.querySelectorAll(".tool-btn").forEach(function (b) {
-            b.setAttribute("aria-pressed", b.dataset.weapon === w.id ? "true" : "false");
+        function syncWeaponSides() {
+          ["left", "right"].forEach(function (side) {
+            var el = $(side === "left" ? "weaponStageL" : "weaponStageR");
+            var nowMs = performance.now();
+            var swinging = nowMs < (swingUntil.left || 0) || nowMs < (swingUntil.right || 0);
+            var visible = state.handMode === "double" ||
+              (channels.single.active && channels.single.side === side) ||
+              (swinging ? nowMs < (swingUntil[side] || 0) : side === state.nextSide);
+            el.classList.toggle("hidden-side", !visible);
+            var has3d = state.mode === "3d" && s3() && s3().hasWeapon(weaponForSide(side).id);
+            el.classList.toggle("weapon-3d", !!has3d);
           });
-          if (s3()) s3().setWeapon(w.id);
-          syncWeaponLayer();
-          var ws = $("weaponStage");
+        }
+        function syncWeaponsUI() {
+          $("weaponUseL").setAttribute("href", "#w-" + weaponForSide("left").id);
+          $("weaponUseR").setAttribute("href", "#w-" + weaponForSide("right").id);
+          var dbl = state.handMode === "double";
+          fab.classList.toggle("double", dbl);
+          $("fabIconL").style.display = dbl ? "" : "none";
+          $("fabUseL").setAttribute("href", "#w-" + state.weaponL.id);
+          $("fabUse").setAttribute("href", "#w-" + (dbl ? state.weaponR : state.weapon).id);
+          $("fabName").textContent = dbl ? "双手" : state.weapon.name;
+          $("slotUseL").setAttribute("href", "#w-" + state.weaponL.id);
+          $("slotUseR").setAttribute("href", "#w-" + state.weaponR.id);
+          $("slotNameL").textContent = state.weaponL.name;
+          $("slotNameR").textContent = state.weaponR.name;
+          $("slotLeftBtn").setAttribute("aria-pressed", state.activeSlot === "left" ? "true" : "false");
+          $("slotRightBtn").setAttribute("aria-pressed", state.activeSlot === "right" ? "true" : "false");
+          $("toolsNote").textContent = dbl
+            ? "先点左手/右手槽位，再挑道具（左右可以不一样）"
+            : "挑一件顺手的家伙，点选就开抽";
+          var current = dbl ? weaponForSide(state.activeSlot) : state.weapon;
+          document.querySelectorAll(".tool-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.dataset.weapon === current.id ? "true" : "false");
+            var tag = b.querySelector(".slot-tag"), label = "";
+            if (dbl) {
+              var isL = state.weaponL.id === b.dataset.weapon, isR = state.weaponR.id === b.dataset.weapon;
+              label = isL && isR ? "左右" : isL ? "左手" : isR ? "右手" : "";
+            }
+            tag.textContent = label;
+            tag.classList.toggle("on", !!label);
+          });
+          $("chargeZone").classList.toggle("double", dbl);
+          $("stageHint").textContent = dbl ? "左半屏左手 · 右半屏右手，各蓄各的！" : "按住舞台蓄力 · 松手抽！";
+          if (s3()) s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, state.nextSide);
+          syncWeaponSides();
+        }
+        function setWeapon(w) {
+          var side;
+          if (state.handMode === "double") {
+            side = state.activeSlot;
+            if (side === "left") state.weaponL = w; else state.weaponR = w;
+            state.activeSlot = side === "left" ? "right" : "left";
+          } else {
+            side = state.nextSide;
+            state.weapon = w;
+          }
+          syncWeaponsUI();
+          var ws = $(side === "left" ? "weaponStageL" : "weaponStageR");
           if (!reduced && ws.animate) {
+            var sg = sideSign(side);
             ws.animate(
-              [{ transform: "rotate(26deg) translateY(-14px)" }, { transform: "rotate(0deg)" }],
+              [{ transform: "rotate(" + sg * 26 + "deg) translateY(-14px)" }, { transform: "rotate(0deg)" }],
               { duration: 260, easing: "cubic-bezier(.2,1.6,.4,1)" }
             );
           }
@@ -871,6 +1082,7 @@
         var drawer = $("drawer"), backdrop = $("drawerBackdrop"), fab = $("fab");
         var drawerOpen = false;
         function openDrawer() {
+          cancelAllCharges();
           drawerOpen = true;
           drawer.classList.add("open"); backdrop.classList.add("open");
           drawer.setAttribute("aria-hidden", "false"); fab.setAttribute("aria-expanded", "true");
@@ -893,12 +1105,37 @@
         }
         $("tabTools").addEventListener("click", function () { selectTab("tools"); blip(600); });
         $("tabPants").addEventListener("click", function () { selectTab("pants"); blip(600); });
+        function setHandMode(mode) {
+          if (state.handMode === mode) return;
+          cancelAllCharges();
+          state.handMode = mode;
+          $("handSingleBtn").setAttribute("aria-pressed", mode === "single" ? "true" : "false");
+          $("handDoubleBtn").setAttribute("aria-pressed", mode === "double" ? "true" : "false");
+          drawer.classList.toggle("double", mode === "double");
+          syncWeaponsUI();
+          say(mode === "double"
+            ? "双手开打！左半屏归左手，右半屏归右手！"
+            : "单手打，左右轮流扇！", false);
+        }
+        $("handSingleBtn").addEventListener("click", function () { setHandMode("single"); blip(620); });
+        $("handDoubleBtn").addEventListener("click", function () { setHandMode("double"); blip(820); });
+        $("slotLeftBtn").addEventListener("click", function () { state.activeSlot = "left"; syncWeaponsUI(); blip(560); });
+        $("slotRightBtn").addEventListener("click", function () { state.activeSlot = "right"; syncWeaponsUI(); blip(760); });
 
         /* ---------- screens + 2D/3D mode ---------- */
-        function syncWeaponLayer() {
-          var st = $("stage");
-          var has3dWeapon = s3() && s3().hasWeapon(state.weapon.id);
-          st.classList.toggle("weapon-3d", state.mode === "3d" && !!has3dWeapon);
+        function syncWeaponLayer() { syncWeaponSides(); }
+        function syncCoverMode() {
+          var is3d = state.coverMode === "3d";
+          var t = $("coverModeToggle");
+          t.classList.toggle("is-3d", is3d);
+          t.setAttribute("aria-pressed", is3d ? "true" : "false");
+          t.setAttribute("aria-label", "切换2D或3D版本，当前" + (is3d ? "3D" : "2D"));
+          $("coverModeNow").textContent = is3d ? "3D" : "2D";
+          var g = $("gameModeBtn"), g3d = state.mode === "3d";
+          g.textContent = g3d ? "3D" : "2D";
+          g.classList.toggle("is-3d", g3d);
+          g.setAttribute("aria-pressed", g3d ? "true" : "false");
+          g.setAttribute("aria-label", g3d ? "切换回2D舞台，当前3D" : "切换到3D舞台，当前2D");
         }
         function setMode(mode, silent) {
           if (mode === "3d") {
@@ -908,14 +1145,14 @@
               state.mode = "2d";
               $("stage").classList.remove("mode-3d");
               if (s3()) s3().setActive(false);
-              syncModeBtn(); syncWeaponLayer();
+              syncWeaponLayer(); syncCoverMode();
               if (!silent) say("3D 舞台没加载出来，先用 2D 抽，一样解气！", true);
               return false;
             }
             state.mode = "3d";
             $("stage").classList.add("mode-3d");
             s3().setPants(state.pants.id);
-            s3().setWeapon(state.weapon.id);
+            syncWeaponsUI();
             s3().setActive(state.inGame);
             s3().resize();
           } else {
@@ -923,43 +1160,49 @@
             $("stage").classList.remove("mode-3d");
             if (s3()) s3().setActive(false);
           }
-          syncModeBtn(); syncWeaponLayer();
+          syncWeaponLayer(); syncCoverMode();
           return true;
         }
-        function syncModeBtn() {
-          var b = $("modeBtn");
-          var is3d = state.mode === "3d";
-          b.textContent = is3d ? "2D" : "3D";
-          b.classList.toggle("is-3d", is3d);
-          b.setAttribute("aria-pressed", is3d ? "true" : "false");
-          b.setAttribute("aria-label", is3d ? "切换回2D舞台" : "切换到3D舞台");
-        }
-        function enterGame(mode) {
+        function enterGame() {
+          var mode = state.coverMode;
           ensureAudio(); blip(mode === "3d" ? 990 : 880);
           state.inGame = true;
           $("coverScreen").hidden = true;
           $("gameScreen").hidden = false;
           var ok = setMode(mode, true);
           if (mode === "3d" && !ok) {
+            state.coverMode = "2d"; syncCoverMode();
             say("3D 舞台没加载出来，先用 2D 抽，一样解气！", true);
           } else if (mode === "3d") {
             say(state.hits > 0 ? "3D 版屁股在此，照样卡墙！" : "哇，立体的！卡墙卡得更瓷实了！", false);
           } else {
             say(state.hits > 0 ? "又来？！屁股还没消肿呢！" : "就这？我卡在墙里我骄傲！", false);
           }
+          syncWeaponsUI();
         }
-        $("startBtn").addEventListener("click", function () { enterGame("2d"); });
-        $("start3dBtn").addEventListener("click", function () { enterGame("3d"); });
-        $("modeBtn").addEventListener("click", function (e) {
-          e.stopPropagation();
+        $("startBtn").addEventListener("click", enterGame);
+        $("gameModeBtn").addEventListener("click", function () {
           ensureAudio();
+          cancelAllCharges();
           var next = state.mode === "3d" ? "2d" : "3d";
           if (setMode(next, false)) {
+            state.coverMode = next;
+            syncCoverMode();
             blip(next === "3d" ? 990 : 620);
             say(next === "3d" ? "黏土舞台上线！屁股立体了！" : "切回 2D，经典款照样抽！", false);
+          } else {
+            state.coverMode = "2d";
+            syncCoverMode();
           }
         });
+        $("coverModeToggle").addEventListener("click", function () {
+          ensureAudio();
+          state.coverMode = state.coverMode === "3d" ? "2d" : "3d";
+          syncCoverMode();
+          blip(state.coverMode === "3d" ? 990 : 620);
+        });
         $("backBtn").addEventListener("click", function () {
+          cancelAllCharges();
           closeDrawer(); blip(440);
           state.inGame = false;
           if (s3()) s3().setActive(false);
@@ -999,7 +1242,6 @@
         function openPicker() { fileInput.click(); }
         frame.addEventListener("click", openPicker);
         coverFrame.addEventListener("click", openPicker);
-        $("coverUploadBtn").addEventListener("click", openPicker);
         function loadFile(file) {
           if (!file || !/^image\//.test(file.type)) { say("这不是图片啊喂！", true); return; }
           var reader = new FileReader();
@@ -1008,7 +1250,7 @@
             coverAvatarImg.src = reader.result;
             frame.classList.add("has-photo");
             coverFrame.classList.add("has-photo");
-            $("removeAvatarBtn").disabled = false;
+            $("coverAvatarWrap").classList.add("has-photo");
             say("新脸？！你把谁放上来了！", true);
           };
           reader.readAsDataURL(file);
@@ -1025,12 +1267,13 @@
             });
           });
         });
-        $("removeAvatarBtn").addEventListener("click", function () {
+        $("removeAvatarBtn").addEventListener("click", function (e) {
+          e.stopPropagation();
           avatarImg.removeAttribute("src");
           coverAvatarImg.removeAttribute("src");
           frame.classList.remove("has-photo");
           coverFrame.classList.remove("has-photo");
-          $("removeAvatarBtn").disabled = true;
+          $("coverAvatarWrap").classList.remove("has-photo");
           say("哼，还是我自己的脸最帅。", false);
         });
         /* name sync */
@@ -1101,91 +1344,192 @@
           if (master) master.gain.value = state.muted ? 0 : 0.9;
           if (!state.muted) blip(740);
         });
-        $("modeBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
         $("backBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
         $("muteBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
         $("resetBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
 
-        /* ---------- charge + hit ---------- */
-        var stage = $("stage"), chargeBtn = $("chargeBtn"), powerFill = $("powerFill");
-        var weaponStage = $("weaponStage"), butt = $("buttGroup"), fx = $("fxLayer");
-        var charging = false, chargeStart = 0, chargeRAF = 0, power = 0, fullDinged = false;
+        /* ---------- charge + hit (single / double channels) ---------- */
+        var stage = $("stage"), butt = $("buttGroup"), fx = $("fxLayer");
         var CHARGE_MS = 1400;
-
-        function setPowerUI(p) {
-          powerFill.style.width = p + "%";
-          var full = p >= 100;
-          chargeBtn.classList.toggle("full", full);
-          if (charging) {
-            chargeBtn.textContent = full ? "满蓄力！松手抽爆它！" :
-              p > 66 ? "蓄力中…快爆表了！" : p > 33 ? "蓄力中…使劲！" : "蓄力中…";
-          }
-          if (!reduced) {
-            weaponStage.style.transform =
-              "rotate(" + (p * 0.52) + "deg) translate(" + (p * 0.14) + "px," + (-p * 0.1) + "px)";
-          }
-          butt.classList.toggle("tremble", charging && p > 62 && !reduced);
-          if (state.mode === "3d" && s3()) s3().setCharge(charging ? p : 0);
+        var swingUntil = { left: 0, right: 0 };
+        function mkChannel(name) {
+          return { name: name, active: false, pointerId: null, start: 0, power: 0,
+                   fullDinged: false, side: name === "left" ? "left" : "right", label: "" };
         }
-        function startCharge(e) {
-          if (charging || drawerOpen || !state.inGame) return;
+        var channels = { single: mkChannel("single"), left: mkChannel("left"), right: mkChannel("right") };
+        var chargeRAF = 0;
+        function anyCharging() {
+          return channels.single.active || channels.left.active || channels.right.active;
+        }
+        function channelBtn(ch) {
+          return $(ch.name === "single" ? "chargeBtn" : ch.name === "left" ? "chargeBtnL" : "chargeBtnR");
+        }
+        function sidePower(side) {
+          if (state.handMode === "double") return channels[side].active ? channels[side].power : 0;
+          return (channels.single.active && channels.single.side === side) ? channels.single.power : 0;
+        }
+        function setBtnLabel(ch, main, sub) {
+          var key = main + "|" + (sub || "");
+          if (ch.label === key) return;
+          ch.label = key;
+          channelBtn(ch).innerHTML = sub ? main + "<small>" + sub + "</small>" : main;
+        }
+        function idleBtnLabel(ch) {
+          if (ch.name === "single") setBtnLabel(ch, "按住蓄力，松手抽！");
+          else if (ch.name === "left") setBtnLabel(ch, "左手蓄力", "按住左半边 · 松手扇");
+          else setBtnLabel(ch, "右手蓄力", "按住右半边 · 松手扇");
+        }
+        function setPowerUI() {
+          var pL = sidePower("left"), pR = sidePower("right");
+          $("powerFillL").style.width = pL + "%";
+          $("powerFill").style.width = (state.handMode === "double" ? pR
+            : channels.single.active ? channels.single.power : 0) + "%";
+          ["single", "left", "right"].forEach(function (name) {
+            var ch = channels[name], btn = channelBtn(ch);
+            btn.classList.toggle("full", ch.active && ch.power >= 100);
+            if (!ch.active) { idleBtnLabel(ch); return; }
+            var who = name === "left" ? "左手" : name === "right" ? "右手" : "";
+            if (ch.power >= 100) setBtnLabel(ch, who + "满蓄力！松手扇爆它！", name === "single" ? "" : "爆表啦");
+            else if (ch.power > 66) setBtnLabel(ch, who + "蓄力中…快爆表了！", name === "single" ? "" : "松手就扇");
+            else if (ch.power > 33) setBtnLabel(ch, who + "蓄力中…使劲！", name === "single" ? "" : "松手就扇");
+            else setBtnLabel(ch, who + "蓄力中…", name === "single" ? "" : "松手就扇");
+          });
+          ["left", "right"].forEach(function (side) {
+            var el = $(side === "left" ? "weaponStageL" : "weaponStageR");
+            var p = sidePower(side), sg = sideSign(side);
+            if (!reduced) {
+              el.style.transform = p > 0
+                ? "rotate(" + (sg * p * 0.52) + "deg) translate(" + (sg * p * 0.14) + "px," + (-p * 0.1) + "px)"
+                : "";
+            }
+          });
+          butt.classList.toggle("tremble", !reduced && Math.max(pL, pR) > 62);
+          if (state.mode === "3d" && s3()) s3().setCharges(pL, pR);
+        }
+        function chargeTick() {
+          chargeRAF = 0;
+          var any = false;
+          ["single", "left", "right"].forEach(function (name) {
+            var ch = channels[name];
+            if (!ch.active) return;
+            any = true;
+            ch.power = Math.min(100, ((performance.now() - ch.start) / CHARGE_MS) * 100);
+            if (ch.power >= 100 && !ch.fullDinged) {
+              ch.fullDinged = true; tone("sine", 1180, 1560, 0.16, 0.2);
+            }
+          });
+          setPowerUI();
+          if (any) chargeRAF = requestAnimationFrame(chargeTick);
+        }
+        function startCharge(name, pointerId, e) {
+          if (drawerOpen || !state.inGame) return;
+          if (state.handMode === "double" && name === "single") return;
+          if (state.handMode === "single" && name !== "single") return;
+          var ch = channels[name];
+          if (ch.active) return;
           if (e && e.cancelable) e.preventDefault();
           ensureAudio();
-          charging = true; fullDinged = false;
-          chargeStart = performance.now();
-          chargeBtn.classList.add("charging");
-          var tick = function () {
-            if (!charging) return;
-            power = Math.min(100, ((performance.now() - chargeStart) / CHARGE_MS) * 100);
-            if (power >= 100 && !fullDinged) { fullDinged = true; tone("sine", 1180, 1560, 0.16, 0.2); }
-            setPowerUI(power);
-            chargeRAF = requestAnimationFrame(tick);
-          };
-          tick();
+          ch.active = true; ch.pointerId = pointerId; ch.fullDinged = false; ch.power = 0;
+          ch.start = performance.now();
+          if (name === "single") ch.side = state.nextSide;
+          channelBtn(ch).classList.add("charging");
+          if (state.mode === "3d" && s3()) {
+            s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, ch.side);
+          }
+          syncWeaponSides();
+          if (!chargeRAF) chargeTick();
         }
-        function releaseCharge() {
-          if (!charging) return;
-          charging = false;
-          cancelAnimationFrame(chargeRAF);
-          chargeBtn.classList.remove("charging", "full");
-          chargeBtn.textContent = "按住蓄力，松手抽！";
+        function endChannel(ch) {
+          ch.active = false; ch.pointerId = null; ch.power = 0;
+          channelBtn(ch).classList.remove("charging", "full");
           butt.classList.remove("tremble");
-          var p = Math.max(10, power);
-          power = 0;
-          setPowerUI(0);
-          weaponStage.style.transform = "";
-          $("stageHint").classList.add("gone");
-          hit(p);
+          setPowerUI();
         }
-        function bindHold(el) {
-          el.addEventListener("pointerdown", function (e) {
-            if (e.target.closest && e.target.closest(".corner-btns")) return;
-            el.setPointerCapture && e.pointerId !== undefined && el.setPointerCapture(e.pointerId);
-            startCharge(e);
+        function releaseCharge(name, pointerId) {
+          var ch = channels[name];
+          if (!ch.active) return;
+          if (pointerId !== undefined && ch.pointerId !== pointerId) return;
+          var p = Math.max(10, ch.power), side = ch.side, w = weaponForSide(side);
+          endChannel(ch);
+          $("stageHint").classList.add("gone");
+          if (name === "single") state.nextSide = side === "left" ? "right" : "left";
+          hit(p, side, w);
+          syncWeaponSides();
+        }
+        function cancelCharge(name, pointerId) {
+          var ch = channels[name];
+          if (!ch.active) return;
+          if (pointerId !== undefined && ch.pointerId !== pointerId) return;
+          endChannel(ch);
+          syncWeaponSides();
+        }
+        function cancelAllCharges() {
+          ["single", "left", "right"].forEach(function (n) { cancelCharge(n); });
+          if (chargeRAF) { cancelAnimationFrame(chargeRAF); chargeRAF = 0; }
+          setPowerUI();
+        }
+        function channelForPointer(pointerId) {
+          var found = null;
+          ["single", "left", "right"].forEach(function (n) {
+            if (channels[n].active && channels[n].pointerId === pointerId) found = n;
           });
-          el.addEventListener("pointerup", releaseCharge);
-          el.addEventListener("pointercancel", releaseCharge);
+          return found;
+        }
+        function bindHold(el, pickChannel) {
+          el.addEventListener("pointerdown", function (e) {
+            var name = pickChannel(e);
+            if (!name || channels[name].active) return;
+            try { el.setPointerCapture(e.pointerId); } catch (err) {}
+            startCharge(name, e.pointerId, e);
+          });
+          el.addEventListener("pointerup", function (e) {
+            var name = channelForPointer(e.pointerId);
+            if (name) releaseCharge(name, e.pointerId);
+          });
+          el.addEventListener("pointercancel", function (e) {
+            var name = channelForPointer(e.pointerId);
+            if (name) cancelCharge(name, e.pointerId);
+          });
+          el.addEventListener("lostpointercapture", function (e) {
+            var name = channelForPointer(e.pointerId);
+            if (name) cancelCharge(name, e.pointerId);
+          });
           el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
         }
-        bindHold(stage);
-        bindHold(chargeBtn);
+        bindHold(stage, function (e) {
+          if (state.handMode === "single") return "single";
+          var r = stage.getBoundingClientRect();
+          return (e.clientX - r.left) < r.width / 2 ? "left" : "right";
+        });
+        bindHold($("chargeBtn"), function () { return "single"; });
+        bindHold($("chargeBtnL"), function () { return "left"; });
+        bindHold($("chargeBtnR"), function () { return "right"; });
+        var KEY_CHANNEL = { Space: "single", KeyA: "left", ArrowLeft: "left", KeyL: "right", ArrowRight: "right" };
         window.addEventListener("keydown", function (e) {
           if (e.code === "Escape" && drawerOpen) { closeDrawer(); return; }
-          if (e.code === "Space" && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
-            e.preventDefault(); startCharge(e);
-          }
+          if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+          var name = KEY_CHANNEL[e.code];
+          if (!name) return;
+          e.preventDefault();
+          if (!e.repeat) startCharge(name, "key:" + e.code, e);
         });
         window.addEventListener("keyup", function (e) {
-          if (e.code === "Space") { e.preventDefault(); releaseCharge(); }
+          var name = KEY_CHANNEL[e.code];
+          if (!name) return;
+          e.preventDefault();
+          releaseCharge(name, "key:" + e.code);
         });
+        window.addEventListener("blur", cancelAllCharges);
         document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
 
-        function spawnFx(p, points, word) {
-          var cx = 58 + Math.random() * 12, cy = 42 + Math.random() * 14;
+        function spawnFx(p, points, word, side) {
+          var sg = sideSign(side || "right");
+          var cx = 50 + sg * (13 + Math.random() * 7), cy = 42 + Math.random() * 14;
           var wordEl = document.createElement("div");
           wordEl.className = "fx-word"; wordEl.textContent = word;
           wordEl.style.left = cx + "%"; wordEl.style.top = (cy - 10) + "%";
           wordEl.style.fontSize = (1.5 + p / 55) + "rem";
+          wordEl.style.transform = "translate(-50%,-50%) rotate(" + (-sg * 8) + "deg)";
           fx.appendChild(wordEl);
           var scoreEl = document.createElement("div");
           scoreEl.className = "fx-score"; scoreEl.textContent = "+" + points;
@@ -1218,10 +1562,11 @@
             fx.appendChild(d); extras.push(d);
           }
           if (wordEl.animate && !reduced) {
+            var rot = -sg * 8;
             wordEl.animate([
-              { transform: "translate(-50%,-50%) rotate(-8deg) scale(.4)", opacity: 0 },
-              { transform: "translate(-50%,-62%) rotate(-8deg) scale(1.18)", opacity: 1, offset: 0.35 },
-              { transform: "translate(-50%,-105%) rotate(-5deg) scale(1)", opacity: 0 }
+              { transform: "translate(-50%,-50%) rotate(" + rot + "deg) scale(.4)", opacity: 0 },
+              { transform: "translate(-50%,-62%) rotate(" + rot + "deg) scale(1.18)", opacity: 1, offset: 0.35 },
+              { transform: "translate(-50%,-105%) rotate(" + (rot * 0.6) + "deg) scale(1)", opacity: 0 }
             ], { duration: 820, easing: "ease-out" });
             scoreEl.animate([
               { transform: "translate(-50%,-50%) scale(.6)", opacity: 0 },
@@ -1247,8 +1592,9 @@
         }
 
         var dizzyTimer = 0;
-        function hit(p) {
-          var w = state.weapon;
+        function hit(p, side, w) {
+          side = side || "right"; w = w || weaponForSide(side);
+          var sg = sideSign(side);
           var now = performance.now();
           state.combo = (now - state.lastHitAt < 2600) ? state.combo + 1 : 1;
           state.lastHitAt = now;
@@ -1261,34 +1607,39 @@
           state.momentum -= 3 + p / 7 + w.base / 6;
 
           var pull = 14 + p * 0.5;
-          if (weaponStage.animate && !reduced) {
-            weaponStage.animate([
-              { transform: "rotate(" + pull + "deg) translate(10px,-8px)" },
-              { transform: "rotate(-40deg) translate(-26px,16px)", offset: 0.42 },
-              { transform: "rotate(-30deg) translate(-20px,12px)", offset: 0.58 },
+          var wsEl = $(side === "left" ? "weaponStageL" : "weaponStageR");
+          swingUntil[side] = performance.now() + w.swing + 220;
+          setTimeout(syncWeaponSides, w.swing + 240);
+          if (wsEl.animate && !reduced) {
+            wsEl.animate([
+              { transform: "rotate(" + sg * pull + "deg) translate(" + sg * 10 + "px,-8px)" },
+              { transform: "rotate(" + sg * -40 + "deg) translate(" + sg * -26 + "px,16px)", offset: 0.42 },
+              { transform: "rotate(" + sg * -30 + "deg) translate(" + sg * -20 + "px,12px)", offset: 0.58 },
               { transform: "rotate(0deg)" }
             ], { duration: w.swing + 190, easing: "cubic-bezier(.3,.7,.3,1)" });
           }
           playHit(w.sound, p);
-          if (state.mode === "3d" && s3()) s3().swing(w.id, p, reduced ? 60 : w.swing);
+          if (state.mode === "3d" && s3()) s3().swing(w.id, p, reduced ? 60 : w.swing, side);
 
           var impactDelay = reduced ? 0 : w.swing * 0.42;
           setTimeout(function () {
-            if (state.mode === "3d" && s3()) s3().impact(p, w.squash);
+            if (state.mode === "3d" && s3()) s3().impact(p, w.squash, side);
             var sq = (0.5 + p / 100) * w.squash;
             butt.style.setProperty("--sqx", (1 + 0.16 * sq).toFixed(3));
             butt.style.setProperty("--sqy", (1 - 0.2 * sq).toFixed(3));
-            butt.style.setProperty("--tilt", (Math.random() * 5 - 2.5).toFixed(1) + "deg");
+            butt.style.setProperty("--tilt", (-sg * (2 + p / 22)).toFixed(1) + "deg");
+            butt.style.setProperty("--shiftx", (-sg * (4 + p * 0.13)).toFixed(1) + "px");
             butt.classList.remove("jiggle"); void butt.getBoundingClientRect(); butt.classList.add("jiggle");
             var blush = $("blush");
+            blush.setAttribute("cx", side === "left" ? 236 : 404);
             blush.setAttribute("opacity", Math.min(0.5, 0.12 + p / 220));
             setTimeout(function () { blush.setAttribute("opacity", 0); }, 420);
             if (stage.animate && !reduced) {
               var m = 1.5 + p / 16;
               stage.animate([
                 { transform: "translate(0,0)" },
-                { transform: "translate(" + (-m) + "px," + (m * 0.5) + "px) rotate(-.35deg)" },
-                { transform: "translate(" + m + "px," + (-m * 0.4) + "px) rotate(.35deg)" },
+                { transform: "translate(" + (-sg * m) + "px," + (m * 0.5) + "px) rotate(" + (-sg * .35) + "deg)" },
+                { transform: "translate(" + (sg * m) + "px," + (-m * 0.4) + "px) rotate(" + (sg * .35) + "deg)" },
                 { transform: "translate(0,0)" }
               ], { duration: 300, easing: "ease-out" });
             }
@@ -1306,7 +1657,7 @@
               $("eyesNormal").setAttribute("opacity", 1);
               $("mouthPath").setAttribute("d", "M44 92 C52 86 68 86 76 92");
             }, 750);
-            spawnFx(p, points, p >= 98 ? "爆表！！" : w.word);
+            spawnFx(p, points, p >= 98 ? "爆表！！" : w.word, side);
           }, impactDelay);
 
           var surrendered = false;
@@ -1351,9 +1702,11 @@
           blip(440);
         });
 
+        syncWeaponsUI();
+        syncCoverMode();
         var taunts = ["就这？", "有本事你进来啊！", "我卡住了我骄傲！", "屁股在此，尽管来抽！"];
         setInterval(function () {
-          if (state.inGame && !charging && performance.now() - state.lastHitAt > 9000 && Math.random() < 0.6) {
+          if (state.inGame && !anyCharging() && performance.now() - state.lastHitAt > 9000 && Math.random() < 0.6) {
             say(pick(taunts), false);
           }
         }, 7000);
@@ -1372,11 +1725,13 @@
         var buttGroup, legL, legR, shinL, shinR, cuffL, cuffR;
         var cheekL, cheekR, hips, thighL, thighR, waistband, seamMat, pocketMats = [], loopMeshes = [], labelMesh;
         var skinMat = null, legPhase = 0;
-        var weaponPivot, weaponModels = {}, currentWeapon = "hand", currentPants = "denim-blue";
+        var weaponPivots = {}, weaponModels = { left: {}, right: {} };
+        var currentWeaponL = "hand", currentWeaponR = "hand", currentPants = "denim-blue";
+        var handMode3 = "single", singleSide3 = "right";
         var pantsMats = {};
-        var chargeTarget = 0, chargeCur = 0;
+        var chargeTargetL = 0, chargeTargetR = 0, chargeCurL = 0, chargeCurR = 0;
         var comp = 0, compV = 0, wob = 0, wobV = 0, kickBoost = 0, shakeAmp = 0;
-        var swingAnim = null;
+        var swingAnim = { left: null, right: null };
         var particles = [];
         var camBase = { x: 0, y: 0.15, z: 12 };
         var WEAPON3D = { hand: 1, slipper: 1, foot: 1, hammer: 1 };
@@ -1667,7 +2022,7 @@
             g.strokeStyle = "#8a5a28"; g.lineWidth = 6; g.strokeRect(6, 6, s - 12, s - 12);
             g.fillStyle = "#5b3a1e"; g.font = "900 44px 'Noto Sans SC', sans-serif";
             g.textAlign = "center"; g.textBaseline = "middle";
-            g.fillText("仇人牌", s / 2, s / 2 + 2);
+            g.fillText("坏蛋牌", s / 2, s / 2 + 2);
           }, 1, 1);
           labelTex.wrapS = labelTex.wrapT = THREE.ClampToEdgeWrapping;
           labelMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.34),
@@ -1720,7 +2075,7 @@
           var m = shadowed(new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), mat));
           return m;
         }
-        function buildWeapons() {
+        function buildWeaponModels() {
           var skin = std("#ffc79b", 0.6);
           // hand
           var hand = new THREE.Group();
@@ -1773,17 +2128,26 @@
             ring.rotation.y = Math.PI / 2; ring.position.set(hx, 1.32, 0);
             hammer.add(ring);
           });
-          weaponModels = { hand: hand, slipper: slipper, foot: foot, hammer: hammer };
-          weaponPivot = new THREE.Group();
-          Object.keys(weaponModels).forEach(function (k) {
-            weaponModels[k].visible = false;
-            weaponPivot.add(weaponModels[k]);
+          return { hand: hand, slipper: slipper, foot: foot, hammer: hammer };
+        }
+        function buildWeapons() {
+          var group = new THREE.Group();
+          ["left", "right"].forEach(function (side) {
+            var sg = side === "left" ? -1 : 1;
+            weaponModels[side] = buildWeaponModels();
+            var pivot = new THREE.Group();
+            Object.keys(weaponModels[side]).forEach(function (k) {
+              weaponModels[side][k].visible = false;
+              pivot.add(weaponModels[side][k]);
+            });
+            pivot.position.set(sg * 2.35, 1.3, 2.55);
+            pivot.rotation.z = sg * 0.38;
+            pivot.rotation.y = -sg * 0.25;
+            pivot.scale.setScalar(1.12);
+            weaponPivots[side] = pivot;
+            group.add(pivot);
           });
-          weaponPivot.position.set(2.35, 1.3, 2.55);
-          weaponPivot.rotation.z = 0.38;
-          weaponPivot.rotation.y = -0.25;
-          weaponPivot.scale.setScalar(1.12);
-          return weaponPivot;
+          return group;
         }
 
         /* ---------- particles (wall dust + stars) ---------- */
@@ -1904,7 +2268,7 @@
           scene.add(buildParticles());
           inited = true;
           applyPants(currentPants);
-          applyWeapon(currentWeapon);
+          applyWeapons(currentWeaponL, currentWeaponR, handMode3, singleSide3);
           resize();
         }
         function resize() {
@@ -1935,14 +2299,19 @@
           cuffL.visible = cuffR.visible = !!def.shorts;
           cuffL.material = mat; cuffR.material = mat;
         }
-        function applyWeapon(id) {
-          currentWeapon = id;
+        function applyWeapons(idL, idR, handMode, singleSide) {
+          currentWeaponL = idL; currentWeaponR = idR;
+          if (handMode) handMode3 = handMode;
+          if (singleSide) singleSide3 = singleSide;
           if (!inited) return;
-          Object.keys(weaponModels).forEach(function (k) {
-            weaponModels[k].visible = (k === id);
+          [["left", idL], ["right", idR]].forEach(function (pair) {
+            var side = pair[0], id = pair[1];
+            Object.keys(weaponModels[side]).forEach(function (k) {
+              weaponModels[side][k].visible = (k === id);
+            });
           });
-          weaponPivot.visible = !!WEAPON3D[id];
         }
+        function weaponIdFor(side) { return side === "left" ? currentWeaponL : currentWeaponR; }
 
         /* ---------- animation loop ---------- */
         var REST_POS = null, HIT_POS = null;
@@ -1953,10 +2322,12 @@
             lastT = now;
             elapsed += dt;
             if (!REST_POS) {
-              REST_POS = new THREE.Vector3(2.35, 1.3, 2.55);
-              HIT_POS = new THREE.Vector3(1.02, 0.5, 2.35);
+              REST_POS = { left: new THREE.Vector3(-2.35, 1.3, 2.55), right: new THREE.Vector3(2.35, 1.3, 2.55) };
+              HIT_POS = { left: new THREE.Vector3(-1.02, 0.5, 2.35), right: new THREE.Vector3(1.02, 0.5, 2.35) };
             }
-            chargeCur += (chargeTarget - chargeCur) * Math.min(1, dt * 11);
+            chargeCurL += (chargeTargetL - chargeCurL) * Math.min(1, dt * 11);
+            chargeCurR += (chargeTargetR - chargeCurR) * Math.min(1, dt * 11);
+            var chargeCur = Math.max(chargeCurL, chargeCurR);
 
             // squash spring (charge pre-press + impact overshoot)
             var sub = 2, sdt = dt / sub, i;
@@ -1971,7 +2342,7 @@
             var bob = reduced ? 0 : Math.sin(elapsed * 2.1) * 0.035;
             var tremble = (!reduced && chargeCur > 62) ? (Math.random() - 0.5) * 0.055 * (chargeCur / 100) : 0;
             buttGroup.scale.set(1 + comp * 0.24, 1 - comp * 0.16, Math.max(0.45, 1 - comp * 0.34));
-            buttGroup.position.set(tremble, 0.3 + bob, 0.1 - comp * 0.4);
+            buttGroup.position.set(tremble + wob * 0.07, 0.3 + bob, 0.1 - comp * 0.4);
             buttGroup.rotation.z = wob * 0.11;
 
             // legs kicking (faster right after a hit)
@@ -1984,33 +2355,41 @@
             legL.rotation.z = 0.15 + Math.sin(legPhase * 0.5) * 0.05;
             legR.rotation.z = -0.15 - Math.cos(legPhase * 0.5) * 0.05;
 
-            // weapon pose
-            if (swingAnim) {
-              var u = (now - swingAnim.start) / swingAnim.dur;
-              if (u >= 1) {
-                swingAnim = null;
-              } else if (u < 0.42) {
-                var k1 = (u / 0.42); k1 = k1 * k1;
-                weaponPivot.rotation.z = swingAnim.from + (1.92 - swingAnim.from) * k1;
-                weaponPivot.position.lerpVectors(swingAnim.fromPos, HIT_POS, k1);
-              } else if (u < 0.6) {
-                weaponPivot.rotation.z = 1.92 + Math.sin(((u - 0.42) / 0.18) * Math.PI) * 0.07;
-                weaponPivot.position.copy(HIT_POS);
-              } else {
-                var k2 = (u - 0.6) / 0.4; k2 = 1 - Math.pow(1 - k2, 3);
-                weaponPivot.rotation.z = 1.92 + (0.38 - 1.92) * k2;
-                weaponPivot.position.lerpVectors(HIT_POS, REST_POS, k2);
+            // weapon pose (left / right independent)
+            ["left", "right"].forEach(function (side) {
+              var sg = side === "left" ? -1 : 1;
+              var pivot = weaponPivots[side];
+              var id = weaponIdFor(side);
+              pivot.visible = !!WEAPON3D[id] &&
+                (handMode3 === "double" || side === singleSide3 || !!swingAnim[side]);
+              var anim = swingAnim[side];
+              if (anim) {
+                var u = (now - anim.start) / anim.dur;
+                if (u >= 1) {
+                  swingAnim[side] = null;
+                } else if (u < 0.42) {
+                  var k1 = (u / 0.42); k1 = k1 * k1;
+                  pivot.rotation.z = anim.from + (sg * 1.92 - anim.from) * k1;
+                  pivot.position.lerpVectors(anim.fromPos, HIT_POS[side], k1);
+                } else if (u < 0.6) {
+                  pivot.rotation.z = sg * 1.92 + Math.sin(((u - 0.42) / 0.18) * Math.PI) * 0.07 * sg;
+                  pivot.position.copy(HIT_POS[side]);
+                } else {
+                  var k2 = (u - 0.6) / 0.4; k2 = 1 - Math.pow(1 - k2, 3);
+                  pivot.rotation.z = sg * 1.92 + (sg * 0.38 - sg * 1.92) * k2;
+                  pivot.position.lerpVectors(HIT_POS[side], REST_POS[side], k2);
+                }
               }
-            }
-            if (!swingAnim) {
-              var pull = chargeCur / 100;
-              weaponPivot.rotation.z = 0.38 - pull * 0.98;
-              weaponPivot.position.set(
-                REST_POS.x + pull * 0.38,
-                REST_POS.y + pull * 0.3 + (reduced ? 0 : Math.sin(elapsed * 2.4) * 0.06),
-                REST_POS.z
-              );
-            }
+              if (!swingAnim[side]) {
+                var pull = (side === "left" ? chargeCurL : chargeCurR) / 100;
+                pivot.rotation.z = sg * (0.38 - pull * 0.98);
+                pivot.position.set(
+                  REST_POS[side].x + sg * pull * 0.38,
+                  REST_POS[side].y + pull * 0.3 + (reduced ? 0 : Math.sin(elapsed * 2.4 + (side === "left" ? 1.4 : 0)) * 0.06),
+                  REST_POS[side].z
+                );
+              }
+            });
 
             // camera: fixed, gentle breath, charge push-in, impact shake
             shakeAmp *= Math.exp(-dt * 9);
@@ -2057,22 +2436,26 @@
           },
           resize: resize,
           setPants: applyPants,
-          setWeapon: applyWeapon,
+          setWeapon: function (id) { applyWeapons(id, id, handMode3, singleSide3); },
+          setWeapons: applyWeapons,
           hasWeapon: function (id) { return !!WEAPON3D[id]; },
-          setCharge: function (p) { chargeTarget = p; },
-          swing: function (id, p, swingMs) {
+          setCharge: function (p) { chargeTargetR = p; },
+          setCharges: function (pL, pR) { chargeTargetL = pL; chargeTargetR = pR; },
+          swing: function (id, p, swingMs, side) {
+            side = side || "right";
             if (!inited || !WEAPON3D[id]) return;
-            swingAnim = {
+            swingAnim[side] = {
               start: performance.now(),
               dur: (swingMs || 300) + 190,
-              from: weaponPivot.rotation.z,
-              fromPos: weaponPivot.position.clone()
+              from: weaponPivots[side].rotation.z,
+              fromPos: weaponPivots[side].position.clone()
             };
           },
-          impact: function (p, squash) {
+          impact: function (p, squash, side) {
             if (!inited) return;
+            var sg = side === "left" ? -1 : 1;
             compV += (2.0 + (p / 100) * 4.4) * (0.72 + 0.28 * (squash || 1));
-            wobV += (Math.random() < 0.5 ? -1 : 1) * (0.7 + (p / 100) * 1.7);
+            wobV += -sg * (0.7 + (p / 100) * 1.7);
             kickBoost = Math.min(1.6, kickBoost + 0.35 + (p / 100) * 0.95);
             if (!reduced) {
               shakeAmp = p >= 75 ? 0.05 + ((p - 75) / 25) * 0.11 : (p / 100) * 0.035;
@@ -2081,7 +2464,7 @@
             var stars = Math.round(3 + p / 11), dust = Math.round(4 + p / 9), i, a;
             for (i = 0; i < stars; i++) {
               a = Math.random() * Math.PI * 2;
-              spawnParticle(true, 0.65, 0.65, 1.7,
+              spawnParticle(true, sg * 0.65, 0.65, 1.7,
                 Math.cos(a) * (1.2 + Math.random() * 2.2),
                 Math.sin(a) * (1.2 + Math.random() * 2.2) + 1.2,
                 0.6 + Math.random(),
