@@ -202,6 +202,8 @@
         transform: rotate(45deg); border-bottom-left-radius: 3px;
       }
       .bubble.yell { color: #e33f2e; }
+      .bubble.pop { animation: bubblePop .22s ease; }
+      @keyframes bubblePop { 40% { transform: scale(1.025) rotate(-.4deg); } }
       .momentum-row { display: flex; align-items: center; gap: 7px; }
 
       .combo-grace { display:flex; align-items:center; gap:6px; height:10px; }
@@ -631,7 +633,7 @@
         #legL, #legR, .cover-leg-l, .cover-leg-r, .charge-btn.full, .start-btn, .fab,
         .avatar-frame.dizzy-on .dizzy { animation: none !important; }
         #buttGroup.jiggle { animation-duration: .01s; }
-        .avatar-frame.shake, .badge.pop { animation: none; }
+        .avatar-frame.shake, .badge.pop, .bubble.pop { animation: none; }
         .drawer { transition: none; }
       }
     </style>
@@ -1030,7 +1032,7 @@
           </svg>
 
           <div id="glWrap" aria-hidden="true"></div>
-          <div class="stage-hint" id="stageHint">按住舞台蓄力 · 松手抽！</div>
+          <div class="stage-hint" id="stageHint">点哪边打哪边 · 按住蓄力松手抽！</div>
           <div class="weapon-stage side-left hidden-side" id="weaponStageL" aria-hidden="true">
             <svg viewBox="0 0 120 120"><use id="weaponUseL" href="#w-hand"/></svg>
           </div>
@@ -1073,7 +1075,7 @@
         <div class="power-labels"><span>轻拍</span><span id="powerMidLabel">使劲</span><span>爆表</span></div>
         <div class="charge-btns">
           <button type="button" class="charge-btn btn-left only-double" id="chargeBtnL">左手蓄力<small>按住左半边 · 松手扇</small></button>
-          <button type="button" class="charge-btn only-single" id="chargeBtn">按住蓄力，松手抽！</button>
+          <button type="button" class="charge-btn only-single" id="chargeBtn">按住蓄力，松手抽！<small>按左半边打左 · 按右半边打右</small></button>
           <button type="button" class="charge-btn btn-right only-double" id="chargeBtnR">右手蓄力<small>按住右半边 · 松手扇</small></button>
         </div>
       </section>
@@ -1196,7 +1198,7 @@
           score: 0, combo: 0, bestCombo: 0, hits: 0, best: 0,
           momentum: MOMENTUM_MAX, lastHitAt: 0, surrenders: 0,
           pants: PANTS[0], weapon: WEAPONS[0], weaponL: WEAPONS[0], weaponR: WEAPONS[0],
-          handMode: "single", activeSlot: "left", nextSide: "right",
+          handMode: "single", activeSlot: "left", nextSide: "right", singleSide: "right",
           muted: false, inGame: false, mode: "2d", coverMode: "2d", playMode: "free"
         };
         var BOSS_LINES = {
@@ -1292,7 +1294,7 @@
           boss.timers = [];
         }
         var COMBO_GRACE_MS = 2000;
-        var comboExpiresAt = 0, speechHoldUntil = 0, recentLines = [];
+        var comboExpiresAt = 0, recentLines = [];
         function touchCombo(now) {
           state.combo = (state.combo > 0 && now < comboExpiresAt) ? state.combo + 1 : 1;
           comboExpiresAt = now + COMBO_GRACE_MS;
@@ -1349,7 +1351,7 @@
             var swinging = nowMs < (swingUntil.left || 0) || nowMs < (swingUntil.right || 0);
             var visible = state.handMode === "double" ||
               (channels.single.active && channels.single.side === side) ||
-              (swinging ? nowMs < (swingUntil[side] || 0) : side === state.nextSide);
+              (swinging ? nowMs < (swingUntil[side] || 0) : side === state.singleSide);
             el.classList.toggle("hidden-side", !visible);
             var has3d = state.mode === "3d" && s3() && s3().hasWeapon(weaponForSide(side).id);
             el.classList.toggle("weapon-3d", !!has3d);
@@ -1386,8 +1388,8 @@
           });
           $("chargeZone").classList.toggle("double", dbl);
           $("stageHint").textContent = isBoss() ? bossHintText()
-            : dbl ? "左半屏左手 · 右半屏右手，各蓄各的！" : "按住舞台蓄力 · 松手抽！";
-          if (s3()) s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, state.nextSide);
+            : dbl ? "左半屏左手 · 右半屏右手，各蓄各的！" : "点哪边打哪边 · 按住蓄力松手抽！";
+          if (s3()) s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, state.singleSide);
           syncWeaponSides();
         }
         function setWeapon(w) {
@@ -1397,7 +1399,7 @@
             if (side === "left") state.weaponL = w; else state.weaponR = w;
             state.activeSlot = side === "left" ? "right" : "left";
           } else {
-            side = state.nextSide;
+            side = state.singleSide;
             state.weapon = w;
           }
           syncWeaponsUI();
@@ -1453,7 +1455,7 @@
           syncWeaponsUI();
           say(mode === "double"
             ? "双手开打！左半屏归左手，右半屏归右手！"
-            : "单手打，左右轮流扇！", false);
+            : "单手打，点哪边就扇哪边！", false);
         }
         $("handSingleBtn").addEventListener("click", function () { setHandMode("single"); blip(620); });
         $("handDoubleBtn").addEventListener("click", function () { setHandMode("double"); blip(820); });
@@ -1565,7 +1567,8 @@
         function say(text, yell) {
           speechEl.textContent = text;
           speechEl.classList.toggle("yell", !!yell);
-          speechHoldUntil = performance.now() + 1500;
+          speechEl.classList.remove("pop"); void speechEl.offsetWidth;
+          speechEl.classList.add("pop");
         }
         function recordLine(line) {
           recentLines.push(line);
@@ -1606,11 +1609,13 @@
           }
           return pickEgg();
         }
-        function spawnShortWord() {
+        function spawnShortWord(side) {
           var el = document.createElement("div");
           el.className = "fx-word";
           el.textContent = pick(SHORT_WORDS);
-          el.style.left = (38 + Math.random() * 24) + "%";
+          el.style.left = (side === "left" ? 27 + Math.random() * 15
+            : side === "right" ? 58 + Math.random() * 15
+            : 38 + Math.random() * 24) + "%";
           el.style.top = (30 + Math.random() * 16) + "%";
           el.style.fontSize = "1.25rem";
           fx.appendChild(el);
@@ -1624,11 +1629,8 @@
           setTimeout(function () { el.remove(); }, 700);
         }
         function sayOrdinary(ctx) {
-          if (performance.now() < speechHoldUntil) {
-            setTimeout(spawnShortWord, 130);
-            return false;
-          }
           say(chooseLine(ctx), !!(ctx.crit || ctx.heavy));
+          setTimeout(function () { spawnShortWord(ctx.side); }, 130);
           return true;
         }
         function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -1814,7 +1816,7 @@
           channelBtn(ch).innerHTML = sub ? main + "<small>" + sub + "</small>" : main;
         }
         function idleBtnLabel(ch) {
-          if (ch.name === "single") setBtnLabel(ch, "按住蓄力，松手抽！");
+          if (ch.name === "single") setBtnLabel(ch, "按住蓄力，松手抽！", "按左半边打左 · 按右半边打右");
           else if (ch.name === "left") setBtnLabel(ch, "左手蓄力", "按住左半边 · 松手扇");
           else setBtnLabel(ch, "右手蓄力", "按住右半边 · 松手扇");
         }
@@ -1827,11 +1829,11 @@
             var ch = channels[name], btn = channelBtn(ch);
             btn.classList.toggle("full", ch.active && ch.power >= 100);
             if (!ch.active) { idleBtnLabel(ch); return; }
-            var who = name === "left" ? "左手" : name === "right" ? "右手" : "";
-            if (ch.power >= 100) setBtnLabel(ch, who + "满蓄力！松手扇爆它！", name === "single" ? "" : "爆表啦");
-            else if (ch.power > 66) setBtnLabel(ch, who + "蓄力中…快爆表了！", name === "single" ? "" : "松手就扇");
-            else if (ch.power > 33) setBtnLabel(ch, who + "蓄力中…使劲！", name === "single" ? "" : "松手就扇");
-            else setBtnLabel(ch, who + "蓄力中…", name === "single" ? "" : "松手就扇");
+            var who = name === "left" ? "左手" : name === "right" ? "右手" : (ch.side === "left" ? "左边" : "右边");
+            if (ch.power >= 100) setBtnLabel(ch, who + "满蓄力！松手扇爆它！", "爆表啦");
+            else if (ch.power > 66) setBtnLabel(ch, who + "蓄力中…快爆表了！", "松手就扇");
+            else if (ch.power > 33) setBtnLabel(ch, who + "蓄力中…使劲！", "松手就扇");
+            else setBtnLabel(ch, who + "蓄力中…", "松手就扇");
           });
           ["left", "right"].forEach(function (side) {
             var el = $(side === "left" ? "weaponStageL" : "weaponStageR");
@@ -1860,7 +1862,7 @@
           setPowerUI();
           if (any) chargeRAF = requestAnimationFrame(chargeTick);
         }
-        function startCharge(name, pointerId, e) {
+        function startCharge(name, pointerId, e, side) {
           if (drawerOpen || !state.inGame) return;
           if (isBoss() && (boss.locked || boss.finished)) return;
           if (state.handMode === "double" && name === "single") return;
@@ -1874,7 +1876,10 @@
           ensureAudio();
           ch.active = true; ch.pointerId = pointerId; ch.fullDinged = false; ch.power = 0;
           ch.start = performance.now();
-          if (name === "single") ch.side = state.nextSide;
+          if (name === "single") {
+            ch.side = (side === "left" || side === "right") ? side : state.nextSide;
+            state.singleSide = ch.side;
+          }
           channelBtn(ch).classList.add("charging");
           if (state.mode === "3d" && s3()) {
             s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, ch.side);
@@ -1895,7 +1900,10 @@
           var p = Math.max(10, ch.power), side = ch.side, w = weaponForSide(side);
           endChannel(ch);
           if (!isBoss()) $("stageHint").classList.add("gone");
-          if (name === "single") state.nextSide = side === "left" ? "right" : "left";
+          if (name === "single") {
+            state.singleSide = side;
+            state.nextSide = side === "left" ? "right" : "left";
+          }
           hit(p, side, w);
           syncWeaponSides();
         }
@@ -1918,12 +1926,16 @@
           });
           return found;
         }
-        function bindHold(el, pickChannel) {
+        function sideFromEvent(e, el) {
+          var r = el.getBoundingClientRect();
+          return (e.clientX - r.left) < r.width / 2 ? "left" : "right";
+        }
+        function bindHold(el, pickChannel, pickSide) {
           el.addEventListener("pointerdown", function (e) {
             var name = pickChannel(e);
             if (!name || channels[name].active) return;
             try { el.setPointerCapture(e.pointerId); } catch (err) {}
-            startCharge(name, e.pointerId, e);
+            startCharge(name, e.pointerId, e, pickSide ? pickSide(e) : null);
           });
           el.addEventListener("pointerup", function (e) {
             var name = channelForPointer(e.pointerId);
@@ -1941,10 +1953,12 @@
         }
         bindHold(stage, function (e) {
           if (state.handMode === "single") return "single";
-          var r = stage.getBoundingClientRect();
-          return (e.clientX - r.left) < r.width / 2 ? "left" : "right";
+          return sideFromEvent(e, stage);
+        }, function (e) {
+          return state.handMode === "single" ? sideFromEvent(e, stage) : null;
         });
-        bindHold($("chargeBtn"), function () { return "single"; });
+        bindHold($("chargeBtn"), function () { return "single"; },
+          function (e) { return sideFromEvent(e, $("chargeBtn")); });
         bindHold($("chargeBtnL"), function () { return "left"; });
         bindHold($("chargeBtnR"), function () { return "right"; });
         var KEY_CHANNEL = { Space: "single", KeyA: "left", ArrowLeft: "left", KeyL: "right", ArrowRight: "right" };
@@ -2118,11 +2132,7 @@
               if (performance.now() - state.lastHitAt > 1600) say("……我又支棱起来了，再来啊！", false);
             }, 2600);
           } else {
-            sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66 });
-          }
-          if (!surrendered && state.momentum <= MOMENTUM_MAX * 0.25 && Math.random() < 0.35 &&
-              performance.now() >= speechHoldUntil) {
-            say("气势要没了……手下留情啊！", true);
+            sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66, side: side });
           }
           renderStats(true);
         }
@@ -2601,7 +2611,7 @@
             if (special) say(special, true);
             else if (boss.phaseHits % 2 === 0) {
               say("没击破，但波动上限压到 " + boss.waveMax + " 了！低谷越来越好抓！", true);
-            } else sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66 });
+            } else sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66, side: side });
             renderStats(true);
             return;
           }
@@ -2621,7 +2631,7 @@
             boss.lastLine = BOSS_LINES[1][3];
             recordLine(BOSS_LINES[1][3]);
             say(BOSS_LINES[1][3], false);
-          } else sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66 });
+          } else sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66, side: side });
           renderStats(true);
           if (!saidRequiredNow) maybeTriggerCounter();
         }
