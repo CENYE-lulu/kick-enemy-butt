@@ -887,14 +887,14 @@
             <span class="lbl" id="momentumLabel">气势条</span>
             <span class="layer-badge" id="layerBadge">×3 嘴硬期</span>
             <div class="momentum-track" id="momentumTrack"><div class="momentum-fill" id="momentumFill"></div></div>
-            <span class="lbl" id="momentumNum">100</span>
+            <span class="lbl" id="momentumNum">1000</span>
           </div>
           <div class="stat-line">
             <span id="chipScore">分数 <b id="statScore">0</b></span>
             <span id="chipCombo">连击 <b id="statCombo">×0</b></span>
           </div>
           <div class="combo-grace" aria-hidden="true">
-            <span class="cg-lbl">连击宽限</span>
+            <span class="cg-lbl" id="comboGraceLabel">连击宽限</span>
             <div class="combo-grace-track"><div class="combo-grace-fill" id="comboGraceFill"></div></div>
           </div>
         </div>
@@ -1186,9 +1186,15 @@
           }
         };
 
+        /* 气势额度翻 10 倍更耐打；基础伤害不变，连击每满 10 层伤害 +10%（上限 +100%） */
+        var MOMENTUM_MAX = 1000, BOSS_LAYER_HP = 1000;
+        var WAVE_MIN = 50, WAVE_MAX_START = 400, WAVE_KILLABLE = 150;
+        function comboDamageMul() {
+          return 1 + Math.min(1, Math.floor(state.combo / 10) * 0.1);
+        }
         var state = {
           score: 0, combo: 0, bestCombo: 0, hits: 0, best: 0,
-          momentum: 100, lastHitAt: 0, surrenders: 0,
+          momentum: MOMENTUM_MAX, lastHitAt: 0, surrenders: 0,
           pants: PANTS[0], weapon: WEAPONS[0], weaponL: WEAPONS[0], weaponR: WEAPONS[0],
           handMode: "single", activeSlot: "left", nextSide: "right",
           muted: false, inGame: false, mode: "2d", coverMode: "2d", playMode: "free"
@@ -1269,10 +1275,10 @@
         ];
         var PHASE_NAMES = { 1: "嘴硬期", 2: "动摇期", 3: "强撑期" };
         var boss = {
-          phase: 1, hp: 100, score: 0, attacks: 0, maxCombo: 0, crits: 0, shieldBreaks: 0,
+          phase: 1, hp: BOSS_LAYER_HP, score: 0, attacks: 0, maxCombo: 0, crits: 0, shieldBreaks: 0,
           phaseHits: 0, lastLine: "", saidRequired: false, locked: false, finished: false,
           counterUntil: 0, counterCooldownUntil: 0, vulnUntil: 0,
-          shields: [], waveMax: 40, waveStart: 0, waveValue: 40, startedAt: 0, runId: 0,
+          shields: [], waveMax: WAVE_MAX_START, waveStart: 0, waveValue: WAVE_MAX_START, startedAt: 0, runId: 0,
           timers: []
         };
         function isBoss() { return state.playMode === "boss"; }
@@ -1585,7 +1591,7 @@
         }
         function currentStage() {
           if (isBoss()) return boss.phase;
-          return state.momentum > 66 ? 1 : state.momentum > 33 ? 2 : 3;
+          return state.momentum > MOMENTUM_MAX * 0.66 ? 1 : state.momentum > MOMENTUM_MAX * 0.33 ? 2 : 3;
         }
         function chooseLine(ctx) {
           var roll = Math.random();
@@ -1632,25 +1638,28 @@
           $("chipCombo").classList.toggle("combo-hot", state.combo >= 5);
           $("coverBest").textContent =
             "最高分 " + state.best + " · 最高连击 ×" + state.bestCombo + " · 挨打 " + state.hits + " 次";
+          var comboBonusPct = Math.round((comboDamageMul() - 1) * 100);
+          $("comboGraceLabel").textContent = comboBonusPct > 0
+            ? "连击宽限 · 伤害+" + comboBonusPct + "%" : "连击宽限";
           var fill = $("momentumFill"), track = $("momentumTrack"), badge = $("layerBadge");
           if (isBoss()) {
             var val = boss.phase === 3 && !boss.finished ? boss.waveValue : Math.max(0, boss.hp);
-            fill.style.width = Math.max(0, Math.min(100, val)) + "%";
+            fill.style.width = Math.max(0, Math.min(100, val / BOSS_LAYER_HP * 100)) + "%";
             fill.className = "momentum-fill ph" + boss.phase;
             track.className = "momentum-track " + (boss.phase === 1 ? "next2" : boss.phase === 2 ? "next3" : "next0") +
-              (boss.phase === 3 && boss.waveValue <= 15 && !boss.finished ? " killable" : "");
+              (boss.phase === 3 && boss.waveValue <= WAVE_KILLABLE && !boss.finished ? " killable" : "");
             $("momentumLabel").textContent = "Boss气势";
             badge.className = "layer-badge on" + (boss.phase > 1 ? " ph" + boss.phase : "");
             badge.textContent = "×" + (4 - boss.phase) + " " + PHASE_NAMES[boss.phase];
             $("momentumNum").textContent = Math.round(val);
             $("killNow").classList.toggle("on",
-              boss.phase === 3 && boss.waveValue <= 15 && !boss.finished && !boss.locked && state.inGame);
+              boss.phase === 3 && boss.waveValue <= WAVE_KILLABLE && !boss.finished && !boss.locked && state.inGame);
             $("avatarFrame").classList.toggle("sweat-on", boss.phase >= 2 && !boss.finished);
             $("avatarFrame").classList.toggle("sweat-max",
-              boss.phase === 3 && boss.waveValue <= 15 && !boss.finished);
+              boss.phase === 3 && boss.waveValue <= WAVE_KILLABLE && !boss.finished);
           } else {
-            fill.style.width = Math.max(0, state.momentum) + "%";
-            fill.className = "momentum-fill" + (state.momentum <= 30 ? " low" : "");
+            fill.style.width = Math.max(0, Math.min(100, state.momentum / MOMENTUM_MAX * 100)) + "%";
+            fill.className = "momentum-fill" + (state.momentum <= MOMENTUM_MAX * 0.3 ? " low" : "");
             track.className = "momentum-track";
             $("momentumLabel").textContent = "气势条";
             badge.className = "layer-badge";
@@ -2094,13 +2103,13 @@
           if (p >= 98) points = Math.round(points * 1.5);
           state.score += points;
           state.best = Math.max(state.best, state.score);
-          state.momentum -= 3 + p / 7 + w.base / 6;
+          state.momentum -= (3 + p / 7 + w.base / 6) * comboDamageMul();
           playHitVisual(p, side, w, points, null);
           var surrendered = false;
           if (state.momentum <= 0) {
             surrendered = true;
             state.surrenders += 1;
-            state.momentum = 100;
+            state.momentum = MOMENTUM_MAX;
             var bonus = 300;
             state.score += bonus;
             state.best = Math.max(state.best, state.score);
@@ -2111,7 +2120,7 @@
           } else {
             sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66 });
           }
-          if (!surrendered && state.momentum <= 25 && Math.random() < 0.35 &&
+          if (!surrendered && state.momentum <= MOMENTUM_MAX * 0.25 && Math.random() < 0.35 &&
               performance.now() >= speechHoldUntil) {
             say("气势要没了……手下留情啊！", true);
           }
@@ -2132,7 +2141,7 @@
         }
         function tierOf(p) { return p >= 83 ? "burst" : p >= 34 ? "mid" : "light"; }
         function bossDamage(p, w) {
-          return w.base * (0.35 + p / 70) * (1 + Math.min(state.combo, 12) * 0.015);
+          return w.base * (0.35 + p / 70) * (1 + Math.min(state.combo, 12) * 0.015) * comboDamageMul();
         }
         function warnSound() { tone("square", 980, 980, 0.09, 0.16); tone("square", 980, 980, 0.09, 0.16, 0.13); }
         function clangSound() { tone("triangle", 720, 380, 0.16, 0.35); noise(0.08, "bandpass", 2600, 1800, 0.3, 4); }
@@ -2170,11 +2179,11 @@
           boss.runId += 1;
           clearBossTimers();
           cleanupBossUI();
-          boss.phase = 1; boss.hp = 100; boss.score = 0; boss.attacks = 0;
+          boss.phase = 1; boss.hp = BOSS_LAYER_HP; boss.score = 0; boss.attacks = 0;
           boss.maxCombo = 0; boss.crits = 0; boss.shieldBreaks = 0;
           boss.phaseHits = 0; boss.lastLine = ""; boss.saidRequired = false;
           boss.locked = false; boss.finished = false; boss.finishedAt = 0;
-          boss.counterCooldownUntil = 0; boss.waveMax = 40; boss.waveValue = 40;
+          boss.counterCooldownUntil = 0; boss.waveMax = WAVE_MAX_START; boss.waveValue = WAVE_MAX_START;
           boss.wasKillable = false; boss.startedAt = performance.now();
           clearCombo(); state.lastHitAt = 0;
           $("stageHint").classList.remove("gone");
@@ -2243,7 +2252,7 @@
           buttShiver(side);
           breakSound();
           boss.phase = next;
-          boss.hp = 100;
+          boss.hp = BOSS_LAYER_HP;
           boss.phaseHits = 0;
           boss.lastLine = "";
           if (next === 2) {
@@ -2252,7 +2261,7 @@
               "动摇期 · 护罩护住一侧：绕开打裸露边，或蓄满力击碎护罩打暴击！", 1600);
           } else {
             $("shieldLayer").innerHTML = ""; boss.shields = [];
-            boss.waveMax = 40; boss.waveValue = 40; boss.wasKillable = false;
+            boss.waveMax = WAVE_MAX_START; boss.waveValue = WAVE_MAX_START; boss.wasKillable = false;
             showBanner("第三阶段——最后的倔强",
               "强撑期 · 气势像心电图一样波动，抓住低谷一击击破！打不破也会压低波动上限。", 1600);
           }
@@ -2421,8 +2430,8 @@
         setInterval(function () {
           if (!state.inGame || !isBoss() || boss.phase !== 3 || boss.finished || boss.locked) return;
           var t = (performance.now() - boss.waveStart) / 2800 * Math.PI * 2;
-          boss.waveValue = 5 + (boss.waveMax - 5) * (0.5 + 0.5 * Math.cos(t));
-          var killable = boss.waveValue <= 15;
+          boss.waveValue = WAVE_MIN + (boss.waveMax - WAVE_MIN) * (0.5 + 0.5 * Math.cos(t));
+          var killable = boss.waveValue <= WAVE_KILLABLE;
           if (killable && !boss.wasKillable) tone("sine", 1175, 1568, 0.14, 0.14);
           boss.wasKillable = killable;
           renderStats(false);
@@ -2430,9 +2439,9 @@
 
         /* ----- final kill + settlement ----- */
         function bossRating() {
-          if (boss.attacks <= 22) return "最终评价：屁股克星 · 宗师级——出手如电，他连重置卡都没掏出来。";
-          if (boss.attacks <= 30) return "最终评价：讨伐高手——节奏稳、破盾狠，屁股心服口服。";
-          if (boss.attacks <= 42) return "最终评价：解气达人——虽然多抽了几下，但每一巴掌都算数。";
+          if (boss.attacks <= 50) return "最终评价：屁股克星 · 宗师级——出手如电，他连重置卡都没掏出来。";
+          if (boss.attacks <= 80) return "最终评价：讨伐高手——节奏稳、破盾狠，屁股心服口服。";
+          if (boss.attacks <= 120) return "最终评价：解气达人——虽然多抽了几下，但每一巴掌都算数。";
           return "最终评价：持久战冠军——他不是被打服的，是被你的毅力感化的。";
         }
         function showSettlement() {
@@ -2583,12 +2592,12 @@
           playHitVisual(p, side, w, points, word);
 
           if (boss.phase === 3) {
-            if (dmg >= boss.waveValue) {
+            if (dmg * 10 >= boss.waveValue) {
               renderStats(true);
               finalKill(side);
               return;
             }
-            boss.waveMax = boss.waveMax > 20 ? boss.waveMax - 10 : 12;
+            boss.waveMax = boss.waveMax > 300 ? 300 : boss.waveMax > 200 ? 200 : 120;
             if (special) say(special, true);
             else if (boss.phaseHits % 2 === 0) {
               say("没击破，但波动上限压到 " + boss.waveMax + " 了！低谷越来越好抓！", true);
@@ -2645,8 +2654,8 @@
         }, 50);
         setInterval(function () {
           var changed = false;
-          if (!isBoss() && state.momentum < 100 && performance.now() - state.lastHitAt > 3500) {
-            state.momentum = Math.min(100, state.momentum + 1.1); changed = true;
+          if (!isBoss() && state.momentum < MOMENTUM_MAX && performance.now() - state.lastHitAt > 3500) {
+            state.momentum = Math.min(MOMENTUM_MAX, state.momentum + 11); changed = true;
           }
           if (changed) renderStats(false);
         }, 500);
@@ -2659,7 +2668,7 @@
             say("重置 Boss 战？那我又是一条好汉！", false);
           } else {
             state.score = 0; clearCombo(); state.bestCombo = 0;
-            state.hits = 0; state.momentum = 100; state.surrenders = 0;
+            state.hits = 0; state.momentum = MOMENTUM_MAX; state.surrenders = 0;
             renderStats(false);
             say("重置了？那我又是一条好汉！", false);
           }
