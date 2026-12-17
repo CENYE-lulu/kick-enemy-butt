@@ -1,6 +1,8 @@
-# 扇屁股模拟器 🖐️
+# 扇屁股模拟器 / Butt Slap Simulator 🖐️
 
 讨厌的人卡墙里了！快来扇他的屁股解恨！
+
+Someone you can't stand is stuck in a wall. Slap that butt and feel better. Full English localization included — let everyone with a grudge have a butt to slap. 🌍
 
 ## 玩法
 
