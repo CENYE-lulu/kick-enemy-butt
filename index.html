@@ -619,6 +619,159 @@
         .soul-wrap.rising { animation-duration:.01s; }
       }
 
+      /* ================= BOSS EXPANSION: rage / buffs / hazards / cooldown ================= */
+      .rage-row, .buff-bar { display:none; }
+      #gameScreen.boss-mode .rage-row {
+        flex:0 0 auto; display:flex; align-items:center; gap:8px;
+        background:rgba(255,253,244,.96); border:3px solid #3a2418; border-radius:16px;
+        box-shadow:0 4px 0 rgba(58,36,24,.85); padding:5px 8px 5px 12px;
+      }
+      .rage-row .rage-lbl { font-weight:900; font-size:.82rem; white-space:nowrap; color:#b33a12; }
+      .rage-track {
+        flex:1; height:16px; border:3px solid #3a2418; border-radius:999px;
+        background:#f3e2c7; overflow:hidden; position:relative;
+      }
+      .rage-fill {
+        height:100%; width:0%; border-radius:999px;
+        background:repeating-linear-gradient(45deg,#ff8a00 0 10px,#e33f2e 10px 20px,#ffb52e 20px 30px);
+        transition:width .18s ease;
+      }
+      .rage-track.full { animation:rageFull .3s ease-in-out infinite alternate; }
+      @keyframes rageFull { from{box-shadow:0 0 0 0 rgba(255,138,0,.0)} to{box-shadow:0 0 0 6px rgba(255,138,0,.75)} }
+      .rage-num { font-family:"ZCOOL KuaiLe",sans-serif; font-size:1rem; min-width:30px; text-align:right; }
+      .rage-burst-btn {
+        flex:0 0 auto; border:3.5px solid #3a2418; border-radius:999px; padding:5px 13px;
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.02rem; line-height:1.15;
+        background:#e8dcc4; color:#9a6a3f; box-shadow:0 3px 0 rgba(58,36,24,.7); white-space:nowrap;
+      }
+      .rage-burst-btn.ready {
+        background:linear-gradient(180deg,#ffd23f,#ff6b1a); color:#7a1e00;
+        animation:burstPulse .32s ease-in-out infinite alternate;
+      }
+      @keyframes burstPulse {
+        from{transform:scale(1) rotate(-1deg); box-shadow:0 3px 0 rgba(58,36,24,.85),0 0 0 0 rgba(255,160,0,.0)}
+        to{transform:scale(1.09) rotate(1deg); box-shadow:0 3px 0 rgba(58,36,24,.85),0 0 0 8px rgba(255,160,0,.55)}
+      }
+      .rage-burst-btn:active { transform:translateY(2px); }
+      #gameScreen.boss-mode .buff-bar {
+        flex:0 0 auto; display:grid; grid-template-columns:repeat(8,1fr); gap:5px;
+      }
+      #gameScreen.boss-mode .fab {
+        bottom:calc(188px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .buff-btn {
+        position:relative; border:3px solid #3a2418; border-radius:14px; background:#fffdf4;
+        box-shadow:0 3px 0 rgba(58,36,24,.85); padding:3px 1px 4px; color:#3a2418;
+        display:flex; flex-direction:column; align-items:center; gap:0; overflow:hidden; min-width:0;
+      }
+      .buff-btn .buff-icon { font-size:1.28rem; line-height:1.15; pointer-events:none; }
+      .buff-btn .buff-name {
+        font-size:.54rem; font-weight:900; line-height:1.15; white-space:nowrap;
+        max-width:100%; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
+      }
+      .buff-btn .buff-count {
+        position:absolute; top:2px; right:2px; background:#5b2ea6; color:#fff;
+        border:2px solid #3a2418; border-radius:999px; font-size:.56rem; font-weight:900;
+        padding:0 5px; line-height:1.35; pointer-events:none; z-index:2;
+      }
+      .buff-btn .buff-cd {
+        position:absolute; left:0; bottom:0; height:5px; width:0%;
+        background:linear-gradient(90deg,#58c472,#ffd23f); pointer-events:none;
+      }
+      .buff-btn .buff-time {
+        position:absolute; top:2px; left:3px; font-size:.56rem; font-weight:900; color:#b33a12;
+        pointer-events:none; z-index:2;
+      }
+      .buff-btn.active { background:#ffe98a; transform:translateY(2px); box-shadow:0 1px 0 rgba(58,36,24,.85),0 0 0 3px rgba(255,190,0,.65); }
+      .buff-btn.spent { opacity:.38; filter:grayscale(.7); }
+      .buff-btn:active { transform:translateY(3px); }
+      .hazard-layer { position:absolute; inset:0; pointer-events:none; z-index:9; }
+      .obstacle {
+        position:absolute; width:clamp(58px,17%,86px); aspect-ratio:.95;
+        transform:translate(-50%,-50%); text-align:center; z-index:3;
+        filter:drop-shadow(0 7px 5px rgba(58,36,24,.45));
+      }
+      .obstacle .ob-icon { font-size:clamp(2.5rem,11vw,3.6rem); line-height:1; display:block; }
+      .obstacle .ob-icon svg { width:82%; display:block; margin:0 auto; overflow:visible; }
+      .obstacle .ob-name {
+        display:inline-block; margin-top:1px; background:#fff; color:#b33a12;
+        border:2.5px solid #3a2418; border-radius:999px; padding:0 8px;
+        font-size:.66rem; font-weight:900; line-height:1.5; white-space:nowrap;
+      }
+      .obstacle.warn { opacity:.42; }
+      .obstacle.warn::before {
+        content:"!"; position:absolute; left:50%; top:-24px; transform:translateX(-50%);
+        width:24px; height:24px; border-radius:50%; background:#e33f2e; color:#fff;
+        border:2.5px solid #fff; box-shadow:0 0 0 2.5px #3a2418;
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:1rem; line-height:21px;
+        animation:counterPulse .16s ease-in-out infinite alternate;
+      }
+      .obstacle.warn::after {
+        content:""; position:absolute; inset:-8% -4%; border:3.5px dashed rgba(227,63,46,.9);
+        border-radius:50%;
+      }
+      .obstacle.active { animation:obstacleBob .5s ease-in-out infinite alternate; }
+      @keyframes obstacleBob { from{margin-top:-3px} to{margin-top:3px} }
+      .obstacle.shatter { opacity:0; transform:translate(-50%,-50%) scale(1.5) rotate(16deg); transition:all .3s ease-out; }
+      .bee-el {
+        position:absolute; z-index:6; font-size:2rem; line-height:1;
+        transform:translate(-50%,-50%); pointer-events:none;
+        filter:drop-shadow(0 4px 3px rgba(58,36,24,.4));
+      }
+      .giant-weapon {
+        position:absolute; left:50%; top:44%; width:58%; max-width:330px; aspect-ratio:1;
+        transform:translate(-50%,-50%); z-index:16; pointer-events:none; display:none;
+        filter:drop-shadow(0 14px 10px rgba(58,36,24,.5));
+      }
+      .giant-weapon svg { width:100%; height:100%; display:block; overflow:visible; }
+      .giant-weapon.drop { display:block; animation:giantDrop .55s cubic-bezier(.3,1.4,.5,1) forwards; }
+      @keyframes giantDrop {
+        0%{transform:translate(-50%,-190%) scale(1.25) rotate(-14deg); opacity:0}
+        18%{opacity:1}
+        62%{transform:translate(-50%,-52%) scale(1.05) rotate(4deg)}
+        78%{transform:translate(-50%,-46%) scale(.98) rotate(-2deg)}
+        100%{transform:translate(-50%,-50%) scale(1) rotate(0deg); opacity:1}
+      }
+      .combo-banner {
+        position:absolute; left:50%; top:12%; transform:translate(-50%,-50%) scale(.7) rotate(-2deg);
+        width:min(90%,440px); text-align:center; z-index:24; pointer-events:none;
+        background:linear-gradient(180deg,#8b5cf6,#5b2ea6); color:#fff;
+        border:4px solid #3a2418; border-radius:20px; box-shadow:0 7px 0 rgba(58,36,24,.85);
+        padding:8px 14px 9px; opacity:0; transition:opacity .2s, transform .28s cubic-bezier(.2,1.5,.4,1);
+      }
+      .combo-banner.on { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-1deg); }
+      .combo-banner .cb-k { font-size:.68rem; font-weight:900; letter-spacing:.18em; color:#ffd94d; }
+      .combo-banner .cb-title { font-family:"ZCOOL KuaiLe",sans-serif; font-size:clamp(1.35rem,6vw,1.9rem); line-height:1.15; text-shadow:0 2px 0 rgba(58,36,24,.45); }
+      .combo-banner .cb-sub { font-weight:900; font-size:.82rem; line-height:1.4; }
+      .cd-half {
+        position:absolute; top:0; width:50%; height:0%; z-index:5; pointer-events:none;
+        background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(227,63,46,.20));
+        border-bottom:3px solid rgba(255,255,255,.85);
+      }
+      .cd-half.left { left:0; } .cd-half.right { right:0; }
+      .charge-btn { position:relative; overflow:hidden; }
+      .charge-btn::after {
+        content:""; position:absolute; left:0; top:0; bottom:0; width:var(--cdw,0%); pointer-events:none;
+        background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.12));
+        border-right:3px solid rgba(255,255,255,.9);
+      }
+      .weapon-stage.iodine-tint { filter:drop-shadow(0 6px 4px rgba(58,36,24,.35)) sepia(1) saturate(2.6) hue-rotate(-18deg) brightness(.82); }
+      .boss-stats div.wide { grid-column:1 / -1; }
+      .boss-stats .v.combo-list { font-family:inherit; font-size:.92rem; font-weight:900; line-height:1.5; }
+      html[lang="en"] .rage-row .rage-lbl { font-size:.72rem; }
+      html[lang="en"] .rage-burst-btn { font-size:.86rem; padding:5px 9px; }
+      html[lang="en"] .buff-btn .buff-name { font-size:.52rem; }
+      html[lang="en"] .combo-banner .cb-title { font-family:"Fredoka",sans-serif; font-weight:700; }
+      @media (max-width:420px) {
+        .buff-btn .buff-icon { font-size:1.12rem; }
+        .buff-btn .buff-name { font-size:.54rem; }
+        .rage-burst-btn { font-size:.92rem; padding:5px 9px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rage-track.full,.rage-burst-btn.ready,.obstacle.active,.obstacle.warn::before { animation:none !important; }
+        .giant-weapon.drop { animation-duration:.01s; }
+      }
+
 
       /* ================= I18N ================= */
       .lang-btn {
@@ -766,6 +919,17 @@
             <path d="M18 22 C18 10 30 4 44 6 L82 10 C98 12 106 24 104 38 C102 54 90 64 74 64 L42 62 C26 61 18 50 18 36 Z" fill="#ff5c5c" stroke-width="4"/>
             <path d="M40 6 L44 62 M66 8 L68 63" stroke="#ffd23f" stroke-width="9" fill="none"/>
             <ellipse cx="34" cy="24" rx="10" ry="6" fill="#fff" opacity=".55" stroke="none" transform="rotate(-18 34 24)"/>
+          </g>
+        </symbol>
+        <symbol id="w-belt" viewBox="0 0 120 120">
+          <g stroke="#3a2418" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M30 108 C14 84 16 44 38 26 C58 10 92 16 102 38 C110 56 100 78 82 86 L58 96 C76 88 86 72 80 54 C74 38 54 32 42 44 C28 58 30 86 44 102 Z" fill="#8a5a2e" stroke-width="4"/>
+            <path d="M34 100 C24 80 26 50 42 36" fill="none" stroke="#c98d4b" stroke-width="4"/>
+            <rect x="52" y="84" width="34" height="28" rx="6" fill="none" stroke="#ffd23f" stroke-width="7"/>
+            <path d="M69 84 L69 98" stroke="#ffd23f" stroke-width="5" fill="none"/>
+            <circle cx="96" cy="52" r="3.2" fill="#3a2418" stroke="none"/>
+            <circle cx="90" cy="68" r="3.2" fill="#3a2418" stroke="none"/>
+            <circle cx="78" cy="80" r="3.2" fill="#3a2418" stroke="none"/>
           </g>
         </symbol>
         <symbol id="default-face" viewBox="0 0 120 120">
@@ -963,6 +1127,13 @@
         </div>
       </section>
 
+      <section class="rage-row" id="rageRow" aria-label="怒气值">
+        <span class="rage-lbl" id="rageLabel">🔥 怒气</span>
+        <div class="rage-track" id="rageTrack"><div class="rage-fill" id="rageFill"></div></div>
+        <span class="rage-num" id="rageNum">0</span>
+        <button type="button" class="rage-burst-btn" id="rageBurstBtn">怒气爆发！</button>
+      </section>
+
       <section class="stage-wrap">
         <div class="stage" id="stage" role="button" tabindex="0" aria-label="主舞台：按住蓄力，松手抽打屁股">
           <svg class="scene" viewBox="86 16 468 504" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -1101,8 +1272,11 @@
             <svg viewBox="0 0 120 120"><use id="weaponUseR" href="#w-hand"/></svg>
           </div>
           <div class="fx-layer" id="fxLayer"></div>
+          <div class="cd-half left" id="cdHalfL" aria-hidden="true"></div>
+          <div class="cd-half right" id="cdHalfR" aria-hidden="true"></div>
         </div>
         <div class="shield-layer" id="shieldLayer" aria-hidden="true"></div>
+        <div class="hazard-layer" id="hazardLayer" aria-hidden="true"></div>
         <div class="boss-overlay" aria-hidden="true">
           <div class="vuln-ring" id="vulnRing"></div>
           <div class="counter-mark" id="counterMark">!</div>
@@ -1110,6 +1284,8 @@
           <div class="vuln-label" id="vulnLabel">破绽！下一击伤害 ×2</div>
           <div class="kill-now" id="killNow">就是现在！！！</div>
           <div class="phase-banner" id="phaseBanner"><div class="pb-title" id="pbTitle"></div><div class="pb-sub" id="pbSub"></div></div>
+          <div class="combo-banner" id="comboBanner"><div class="cb-k" id="cbK">隐藏组合技</div><div class="cb-title" id="cbTitle"></div><div class="cb-sub" id="cbSub"></div></div>
+          <div class="giant-weapon" id="giantWeapon"><svg viewBox="0 0 120 120"><use id="giantUse" href="#w-hand"/></svg></div>
           <div class="soul-wrap" id="soulWrap">
             <svg viewBox="0 0 200 190">
               <ellipse cx="100" cy="26" rx="34" ry="10" fill="none" stroke="#ffd94d" stroke-width="7" opacity=".95"/>
@@ -1127,6 +1303,8 @@
           </div>
         </div>
       </section>
+
+      <section class="buff-bar" id="buffBar" aria-label="增益道具栏"></section>
 
       <section class="charge-zone" id="chargeZone">
         <div class="power-row" aria-hidden="true">
@@ -1199,6 +1377,9 @@
             <div><span class="k" id="bsKCrits">暴击次数</span><span class="v" id="bsCrits">0</span></div>
             <div><span class="k" id="bsKShields">破盾次数</span><span class="v" id="bsShields">0</span></div>
             <div><span class="k" id="bsKTime">讨伐用时</span><span class="v" id="bsTime">0秒</span></div>
+            <div><span class="k" id="bsKRage">怒气爆发</span><span class="v" id="bsRage">0</span></div>
+            <div><span class="k" id="bsKFriendly">误伤友军</span><span class="v" id="bsFriendly">0</span></div>
+            <div class="wide"><span class="k" id="bsKCombos">触发组合技</span><span class="v combo-list" id="bsCombos">无</span></div>
           </div>
           <p class="boss-rating" id="bossRating"></p>
           <div class="boss-btns">
@@ -1257,7 +1438,8 @@
           { id: "ruler",   name: "戒尺", nameEn: "Ruler", word: "啪嚓！", wordEn: "Crack!", base: 13, squash: 0.8,  swing: 240, sound: "tick" },
           { id: "foot",    name: "脚丫", nameEn: "Foot", word: "踹！", wordEn: "Boot!",   base: 20, squash: 1.35, swing: 360, sound: "thud" },
           { id: "swatter", name: "苍蝇拍", nameEn: "Fly Swatter", word: "啪——！", wordEn: "Splat—!", base: 12, squash: 1.05, swing: 260, sound: "swat" },
-          { id: "hammer",  name: "充气锤", nameEn: "Inflatable Hammer", word: "砰！", wordEn: "Boing!",   base: 16, squash: 1.5,  swing: 380, sound: "boing" }
+          { id: "hammer",  name: "充气锤", nameEn: "Inflatable Hammer", word: "砰！", wordEn: "Boing!",   base: 16, squash: 1.5,  swing: 380, sound: "boing" },
+          { id: "belt",    name: "皮带", nameEn: "Belt", word: "啪！", wordEn: "Snap!",   base: 17, squash: 1.1,  swing: 300, sound: "belt" }
         ];
         var LINES = {
           light: ["哎哟！", "挠痒痒呢？", "轻点轻点！", "就这点劲儿？"],
@@ -1267,7 +1449,8 @@
           weapon: {
             slipper: "拖鞋？！妈妈的味道！", foot: "真踹啊？！说到做到啊你！",
             hammer: "砰——还带回音的！", whip: "嗖——啪！太专业了！",
-            pole: "晾衣杆都请出来了？！", ruler: "戒尺？！我又没逃学！"
+            pole: "晾衣杆都请出来了？！", ruler: "戒尺？！我又没逃学！",
+            belt: "皮带？！裤子要掉了喂！"
           }
         };
 
@@ -1331,7 +1514,10 @@
                     "我屁股上现在有一张Excel表格。"],
           hammer: ["这不是儿童玩具吗？！", "谁往里面充的高压气体！",
                    "声音很可爱，伤害很实在。", "你是不是偷偷往里面灌水泥了？",
-                   "我刚才好像听见了自己的回音。"]
+                   "我刚才好像听见了自己的回音。"],
+          belt: ["边打边消毒，你人还怪好的嘞！", "皮带蘸碘伏，你这是要给我做伤口护理？！",
+                 "裤腰带都抽出来了，你裤子还好吗？", "这一下带着童年的回响！",
+                 "我申请保留皮带扣的尊严！"]
         };
         var SPECIAL_LINES = {
           combo: ["连击停不下来了！你是不是练过？", "这节奏，我的屁股已经跟不上你的手速了！",
@@ -1368,7 +1554,8 @@
           weapon: {
             slipper: "A slipper?! It smells like Mom's discipline!", foot: "An actual kick?! You really meant it!",
             hammer: "Boing— and it echoes!", whip: "Whoosh—whap! So professional!",
-            pole: "You brought out the laundry pole?!", ruler: "A ruler?! I didn't even skip school!"
+            pole: "You brought out the laundry pole?!", ruler: "A ruler?! I didn't even skip school!",
+            belt: "A belt?! Your pants are going to fall down!"
           }
         };
         var BOSS_LINES_EN = {
@@ -1418,7 +1605,10 @@
                     "There's now a spreadsheet printed on my butt."],
           hammer: ["Isn't that a children's toy?!", "Who filled it with high-pressure gas?!",
                    "It sounds adorable. It does NOT feel adorable.", "Did you secretly fill that with concrete?!",
-                   "I think I just heard my own echo."]
+                   "I think I just heard my own echo."],
+          belt: ["Slapping AND disinfecting? How considerate of you!", "A belt dipped in iodine — is this wound care now?!",
+                 "You took your belt off. Are your pants okay?", "That one echoed all the way back to childhood!",
+                 "I demand the buckle be treated with dignity!"]
         };
         var SPECIAL_LINES_EN = {
           combo: ["The combo won't stop! Have you trained for this?", "My cheeks cannot keep up with your hand speed!",
@@ -1451,8 +1641,80 @@
           phaseHits: 0, lastLine: "", saidRequired: false, locked: false, finished: false,
           counterUntil: 0, counterCooldownUntil: 0, vulnUntil: 0,
           shields: [], waveMax: WAVE_MAX_START, waveStart: 0, waveValue: WAVE_MAX_START, startedAt: 0, runId: 0,
-          timers: []
+          timers: [],
+          rage: 0, rageBursts: 0, friendlyFire: 0, combos: {}, comboBannerId: null,
+          cooldownUntil: { single: 0, left: 0, right: 0 },
+          buffs: {}, obstacles: [], nextObstacleAt: 0, dotAccum: 0, beeEl: null, beeStingAt: 0
         };
+        /* ----- boss expansion data: buffs / combos / obstacles ----- */
+        var BUFFS = [
+          { id: "bee",    icon: "🐝", name: "小蜜蜂", nameEn: "Bee",    uses: 2, dur: 8000,
+            desc: "8秒自动追踪叮咬，每秒8点", descEn: "Auto-stings for 8s, 8 dmg/s",
+            line: "你怎么还叫外援？！", lineEn: "You brought backup?!" },
+          { id: "iodine", icon: "🧴", name: "碘伏",   nameEn: "Iodine", uses: 2, dur: 10000,
+            desc: "10秒暴击伤害+100%", descEn: "Crit damage +100% for 10s",
+            line: "你人还怪好的嘞！", lineEn: "How considerate of you!" },
+          { id: "candy",  icon: "🍬", name: "跳跳糖", nameEn: "Candy",  uses: 2, dur: 10000,
+            desc: "10秒蓄力+80%，冷却减半", descEn: "Charge +80%, cooldown halved, 10s",
+            line: "你手上装马达了？！", lineEn: "Did you install a motor in your hand?!" },
+          { id: "chili",  icon: "🌶️", name: "辣椒",   nameEn: "Chili",  uses: 2, dur: 10000,
+            desc: "10秒暴击概率+40%", descEn: "Crit chance +40% for 10s",
+            line: "你吃辣椒关我屁股什么事！", lineEn: "You ate the chili — why is MY butt paying?!" },
+          { id: "ice",    icon: "🧊", name: "冰块",   nameEn: "Ice",    uses: 2, dur: 5000,
+            desc: "冻结5秒：障碍/反击/护罩/波动全停", descEn: "Freeze 5s: hazards, counters, shields & wave stop",
+            line: "冷静的是我，为什么是我！", lineEn: "I'm the calm one — why am I frozen?!" },
+          { id: "magnet", icon: "🧲", name: "磁铁",   nameEn: "Magnet", uses: 2, dur: 10000,
+            desc: "10秒攻击自动改道到安全侧", descEn: "Slaps auto-aim to the safe side, 10s",
+            line: "你开自瞄了吧？！", lineEn: "You turned on aim assist, didn't you?!" },
+          { id: "coffee", icon: "☕", name: "浓缩咖啡", nameEn: "Coffee", uses: 1, dur: 0,
+            desc: "本阶段连击宽限延长至5秒", descEn: "Combo grace 5s for this phase",
+            line: "你今晚不睡了是吧！", lineEn: "You're not sleeping tonight, are you!" },
+          { id: "garlic", icon: "🧄", name: "大蒜",   nameEn: "Garlic", uses: 2, dur: 6000,
+            desc: "沉默6秒：不能反击/护罩/障碍", descEn: "Silence 6s: no counters, shields or hazards",
+            line: "有话好好说，你别张嘴！", lineEn: "Let's talk — just don't open your mouth!" }
+        ];
+        var COMBOS = {
+          firepower: { name: "火力全开", nameEn: "Full Firepower",
+            sub: "辣椒＋跳跳糖：期间伤害 +30%", subEn: "Chili + Candy: +30% damage while active" },
+          friendly:  { name: "敌我不分", nameEn: "Friendly Fire",
+            sub: "小蜜蜂在场还挥苍蝇拍？！", subEn: "Swatting while your own bee is out?!" },
+          icefire:   { name: "冰火两重天", nameEn: "Ice & Fire",
+            sub: "冰块＋辣椒：冻结期间每秒10点冻伤", subEn: "Ice + Chili: 10 frost dmg/s while frozen" },
+          medical:   { name: "医武双全", nameEn: "Doctor & Warrior",
+            sub: "皮带＋碘伏：暴击回怒气 +10", subEn: "Belt + Iodine: crits restore +10 rage" },
+          mother:    { name: "凌晨三点的母爱", nameEn: "3 A.M. Motherly Love",
+            sub: "双持拖鞋＋咖啡：连击宽限再 +2 秒", subEn: "Dual slippers + Coffee: combo grace +2s" },
+          cram:      { name: "九年义务教育速成班", nameEn: "Cram School Express",
+            sub: "戒尺＋跳跳糖：蓄力再快 50%", subEn: "Ruler + Candy: charge 50% faster" }
+        };
+        var OBSTACLE_KINDS = [
+          { id: "cactus", icon: "🌵", name: "仙人掌", nameEn: "Cactus",
+            line: "嗷！扎手！谁在屁股旁边放仙人掌？！", lineEn: "Ow! Who put a cactus next to the butt?!" },
+          { id: "durian", icon: "", name: "榴莲", nameEn: "Durian",
+            line: "嗷！榴莲扎手！这味道还上头！", lineEn: "Ow! Durian spikes — and that smell!" },
+          { id: "pin", icon: "📌", name: "图钉", nameEn: "Thumbtack",
+            line: "嗷！图钉！谁把文具撒这儿了？！", lineEn: "Ow! A thumbtack! Who spilled office supplies here?!" },
+          { id: "glass", icon: "", name: "玻璃碴", nameEn: "Glass Shards",
+            line: "嗷！玻璃碴！这墙是豆腐渣工程吧？！", lineEn: "Ow! Glass shards! This wall is a safety hazard!" }
+        ];
+        function buffDef(id) {
+          for (var i = 0; i < BUFFS.length; i++) if (BUFFS[i].id === id) return BUFFS[i];
+          return null;
+        }
+        function buffActive(id) {
+          var b = boss.buffs[id];
+          return !!(b && performance.now() < b.until);
+        }
+        function motherComboOn() {
+          return state.handMode === "double" && buffActive("coffee") &&
+            state.weaponL.id === "slipper" && state.weaponR.id === "slipper";
+        }
+        function graceMs() {
+          var ms = COMBO_GRACE_MS;
+          if (isBoss() && buffActive("coffee")) ms = 5000;
+          if (isBoss() && motherComboOn()) ms += 2000;
+          return ms;
+        }
         function isBoss() { return state.playMode === "boss"; }
         function bossTimer(fn, ms) {
           var id = boss.runId;
@@ -1467,7 +1729,7 @@
         var comboExpiresAt = 0, recentLines = [];
         function touchCombo(now) {
           state.combo = (state.combo > 0 && now < comboExpiresAt) ? state.combo + 1 : 1;
-          comboExpiresAt = now + COMBO_GRACE_MS;
+          comboExpiresAt = now + graceMs();
           state.lastHitAt = now;
         }
         function clearCombo() { state.combo = 0; comboExpiresAt = 0; }
@@ -1573,6 +1835,7 @@
             state.weapon = w;
           }
           syncWeaponsUI();
+          checkCombos();
           var ws = $(side === "left" ? "weaponStageL" : "weaponStageR");
           if (!reduced && ws.animate) {
             var sg = sideSign(side);
@@ -1602,6 +1865,11 @@
           drawerOpen = false;
           drawer.classList.remove("open"); backdrop.classList.remove("open");
           drawer.setAttribute("aria-hidden", "true"); fab.setAttribute("aria-expanded", "false");
+          if (pendingComboBanner) {
+            var pending = pendingComboBanner;
+            pendingComboBanner = null;
+            showComboBanner(pending.id, pending.sub);
+          }
         }
         fab.addEventListener("click", function () { ensureAudio(); blip(740); openDrawer(); });
         backdrop.addEventListener("click", closeDrawer);
@@ -1623,6 +1891,7 @@
           $("handDoubleBtn").setAttribute("aria-pressed", mode === "double" ? "true" : "false");
           drawer.classList.toggle("double", mode === "double");
           syncWeaponsUI();
+          checkCombos();
           say(mode === "double"
             ? L("双手开打！左半屏归左手，右半屏归右手！", "Two hands! Left half is yours, right half is yours too!")
             : L("单手打，点哪边就扇哪边！", "One hand — slap whichever side you tap!"), false);
@@ -1689,6 +1958,7 @@
           } else if (!isBoss()) {
             say(state.hits > 0 ? L("又来？！屁股还没消肿呢！", "You again?! My cheeks are still swollen!") : L("就这？我卡在墙里我骄傲！", "That all? I'm stuck in a wall and proud of it!"), false);
           }
+          $("gameScreen").classList.toggle("boss-mode", isBoss());
           if (isBoss()) {
             resetBossRun(true);
           } else {
@@ -1726,6 +1996,7 @@
           closeDrawer(); blip(440);
           boss.runId += 1; clearBossTimers(); cleanupBossUI();
           state.inGame = false;
+          $("gameScreen").classList.remove("boss-mode");
           if (s3()) s3().setActive(false);
           $("gameScreen").hidden = true;
           $("coverScreen").hidden = false;
@@ -1812,8 +2083,11 @@
             ? "Best " + state.best + " · Combo ×" + state.bestCombo + " · " + state.hits + " slaps"
             : "最高分 " + state.best + " · 最高连击 ×" + state.bestCombo + " · 挨打 " + state.hits + " 次";
           var comboBonusPct = Math.round((comboDamageMul() - 1) * 100);
-          $("comboGraceLabel").textContent = comboBonusPct > 0
-            ? L("连击宽限 · 伤害+", "Combo grace · DMG +") + comboBonusPct + "%" : L("连击宽限", "Combo grace");
+          var graceLabel = L("连击宽限", "Combo grace");
+          if (isBoss() && graceMs() > COMBO_GRACE_MS) graceLabel += " " + (graceMs() / 1000) + "s";
+          if (comboBonusPct > 0) graceLabel += L(" · 伤害+", " · DMG +") + comboBonusPct + "%";
+          $("comboGraceLabel").textContent = graceLabel;
+          updateRageUI();
           var fill = $("momentumFill"), track = $("momentumTrack"), badge = $("layerBadge");
           if (isBoss()) {
             var val = boss.phase === 3 && !boss.finished ? boss.waveValue : Math.max(0, boss.hp);
@@ -1946,6 +2220,7 @@
           if (kind === "thud")    { tone("sine", 130, 45, 0.28, 1.0 * v); noise(0.14, "lowpass", 700, 180, 0.7 * v, 0.7); }
           if (kind === "swat")    { noise(0.09, "bandpass", 3200, 1400, 0.8 * v, 1.1); tone("sawtooth", 190, 90, 0.07, 0.12 * v); }
           if (kind === "boing")   { tone("sine", 420, 90, 0.34, 0.75 * v); noise(0.1, "bandpass", 1100, 500, 0.45 * v, 0.8); }
+          if (kind === "belt")    { noise(0.16, "bandpass", 1100, 3600, 0.55 * v, 2); setTimeout(function () { noise(0.08, "bandpass", 2200, 900, 0.95 * v, 0.9); tone("sine", 260, 110, 0.1, 0.3 * v); }, 80); }
           if (p >= 98) tone("sine", 880, 1320, 0.22, 0.22, 0.03);
         }
         $("muteBtn").addEventListener("click", function (e) {
@@ -1966,7 +2241,7 @@
         var CHARGE_MS = 1400;
         var swingUntil = { left: 0, right: 0 };
         function mkChannel(name) {
-          return { name: name, active: false, pointerId: null, start: 0, power: 0,
+          return { name: name, active: false, pointerId: null, start: 0, power: 0, lastTick: 0,
                    fullDinged: false, side: name === "left" ? "left" : "right", label: "" };
         }
         var channels = { single: mkChannel("single"), left: mkChannel("left"), right: mkChannel("right") };
@@ -2026,7 +2301,16 @@
             var ch = channels[name];
             if (!ch.active) return;
             any = true;
-            ch.power = Math.min(100, ((performance.now() - ch.start) / CHARGE_MS) * 100);
+            var nowMs = performance.now();
+            var dtMs = Math.min(80, nowMs - (ch.lastTick || nowMs));
+            ch.lastTick = nowMs;
+            var speedMul = 1;
+            if (isBoss() && buffActive("candy")) {
+              speedMul = 1.8;
+              var chWeapon = name === "single" ? weaponForSide(ch.side) : weaponForSide(name);
+              if (chWeapon.id === "ruler") speedMul *= 1.5;
+            }
+            ch.power = Math.min(100, ch.power + dtMs / CHARGE_MS * 100 * speedMul);
             if (ch.power >= 100 && !ch.fullDinged) {
               ch.fullDinged = true; tone("sine", 1180, 1560, 0.16, 0.2);
             }
@@ -2044,10 +2328,19 @@
           }
           var ch = channels[name];
           if (ch.active) return;
+          if (isBoss() && performance.now() < boss.cooldownUntil[name]) {
+            if (e && e.cancelable) e.preventDefault();
+            var whiffSide = name === "single"
+              ? ((side === "left" || side === "right") ? side : state.nextSide) : name;
+            state.singleSide = whiffSide;
+            syncWeaponSides();
+            whiff(whiffSide);
+            return;
+          }
           if (e && e.cancelable) e.preventDefault();
           ensureAudio();
           ch.active = true; ch.pointerId = pointerId; ch.fullDinged = false; ch.power = 0;
-          ch.start = performance.now();
+          ch.start = performance.now(); ch.lastTick = ch.start;
           if (name === "single") {
             ch.side = (side === "left" || side === "right") ? side : state.nextSide;
             state.singleSide = ch.side;
@@ -2076,7 +2369,7 @@
             state.singleSide = side;
             state.nextSide = side === "left" ? "right" : "left";
           }
-          hit(p, side, w);
+          hit(p, side, w, name);
           syncWeaponSides();
         }
         function cancelCharge(name, pointerId) {
@@ -2162,6 +2455,7 @@
           fx.appendChild(wordEl);
           var scoreEl = document.createElement("div");
           scoreEl.className = "fx-score"; scoreEl.textContent = "+" + points;
+          if (!points) scoreEl.style.display = "none";
           scoreEl.style.left = (cx + 3) + "%"; scoreEl.style.top = (cy + 8) + "%";
           scoreEl.style.fontSize = (1.15 + p / 90) + "rem";
           fx.appendChild(scoreEl);
@@ -2278,9 +2572,9 @@
           }, impactDelay);
 
         }
-        function hit(p, side, w) {
+        function hit(p, side, w, channel) {
           side = side || "right"; w = w || weaponForSide(side);
-          if (isBoss()) { bossHit(p, side, w); return; }
+          if (isBoss()) { bossHit(p, side, w, channel); return; }
           var now = performance.now();
           touchCombo(now);
           state.bestCombo = Math.max(state.bestCombo, state.combo);
@@ -2311,9 +2605,9 @@
 
         /* ================= BOSS MODE LOGIC ================= */
         function bossHintText() {
-          if (boss.phase === 1) return L("第一阶段·嘴硬期：红叹号出现就停手！", "Phase 1 · All Talk: red ! means STOP slapping!");
-          if (boss.phase === 2) return L("第二阶段·动摇期：绕开护罩打裸露边，蓄满可破盾！", "Phase 2 · Let's Negotiate: slap the exposed side, or full-charge to break shields!");
-          return L("第三阶段·强撑期：盯住气势低谷，就是现在！", "Phase 3 · Last Cheeks Standing: watch for the dip — NOW!");
+          if (boss.phase === 1) return L("嘴硬期：红叹号停手 · 躲开障碍攒怒气！", "All Talk: red ! = stop · dodge hazards, build rage!");
+          if (boss.phase === 2) return L("动摇期：绕开护罩与障碍，蓄满破盾！", "Let's Negotiate: dodge shields & hazards, full-charge breaks shields!");
+          return L("强撑期：盯住气势低谷，就是现在！", "Last Cheeks Standing: watch for the dip — NOW!");
         }
         function sayBossLine(yell) {
           var line = pickFresh(bossLines()[boss.phase]);
@@ -2347,6 +2641,12 @@
           boss.counterUntil = 0; boss.vulnUntil = 0;
           butt.classList.remove("tense");
           $("bossModal").classList.remove("on");
+          clearObstacles();
+          removeBee();
+          $("comboBanner").classList.remove("on");
+          $("giantWeapon").classList.remove("drop");
+          $("cdHalfL").style.height = "0%";
+          $("cdHalfR").style.height = "0%";
           $("soulWrap").classList.remove("rising");
           $("gameScreen").classList.remove("soul-mode");
           frame.classList.remove("sweat-on", "sweat-max");
@@ -2367,6 +2667,8 @@
           boss.locked = false; boss.finished = false; boss.finishedAt = 0;
           boss.counterCooldownUntil = 0; boss.waveMax = WAVE_MAX_START; boss.waveValue = WAVE_MAX_START;
           boss.wasKillable = false; boss.startedAt = performance.now();
+          $("gameScreen").classList.add("boss-mode");
+          resetBuffState();
           clearCombo(); state.lastHitAt = 0;
           $("stageHint").classList.remove("gone");
           $("stageHint").textContent = bossHintText();
@@ -2437,6 +2739,10 @@
           boss.hp = BOSS_LAYER_HP;
           boss.phaseHits = 0;
           boss.lastLine = "";
+          if (boss.buffs.coffee) boss.buffs.coffee.until = 0;
+          clearObstacles();
+          scheduleNextObstacle(performance.now() + 1600);
+          renderBuffBar();
           if (next === 2) {
             spawnShields();
             showBanner(L("第二阶段——咱们可以谈谈！", "Phase 2 — Let's Talk!"),
@@ -2471,6 +2777,7 @@
         }
         function maybeTriggerCounter() {
           if (boss.phase !== 1 || boss.locked || boss.finished) return;
+          if (buffActive("garlic") || buffActive("ice")) return;
           if (boss.attacks <= 3) return;
           if (performance.now() < boss.counterCooldownUntil) return;
           if (boss.counterUntil || boss.vulnUntil) return;
@@ -2563,8 +2870,9 @@
             (function (el) { setTimeout(function () { el.remove(); }, 380); })(sh.el);
             sh.el = null;
           }
-          bossTimer(function () {
+          bossTimer(function attemptRespawn() {
             if (!state.inGame || !isBoss() || boss.phase !== 2 || boss.finished) return;
+            if (buffActive("ice") || buffActive("garlic")) { bossTimer(attemptRespawn, 700); return; }
             var occupied = boss.shields.filter(function (o) { return o.alive; })
               .map(function (o) { return o.x + "," + o.y; });
             var otherInner = boss.shields.some(function (o) { return o.alive && o.inner; });
@@ -2583,6 +2891,7 @@
         }
         setInterval(function () {
           if (!state.inGame || !isBoss() || boss.phase !== 2 || boss.locked || boss.finished) return;
+          if (buffActive("ice") || buffActive("garlic")) return;
           var alive = boss.shields.filter(function (sh) { return sh.alive; });
           if (!alive.length) return;
           var innerSh = alive.filter(function (sh) { return sh.inner; })[0];
@@ -2611,6 +2920,7 @@
         /* ----- phase 3: wave ----- */
         setInterval(function () {
           if (!state.inGame || !isBoss() || boss.phase !== 3 || boss.finished || boss.locked) return;
+          if (buffActive("ice")) return;
           var t = (performance.now() - boss.waveStart) / 2800 * Math.PI * 2;
           boss.waveValue = WAVE_MIN + (boss.waveMax - WAVE_MIN) * (0.5 + 0.5 * Math.cos(t));
           var killable = boss.waveValue <= WAVE_KILLABLE;
@@ -2635,6 +2945,12 @@
           $("bsCombo").textContent = "×" + boss.maxCombo;
           $("bsCrits").textContent = boss.crits;
           $("bsShields").textContent = boss.shieldBreaks;
+          $("bsRage").textContent = boss.rageBursts;
+          $("bsFriendly").textContent = boss.friendlyFire;
+          var comboNames = Object.keys(boss.combos).map(function (id) {
+            return isEn() ? COMBOS[id].nameEn : COMBOS[id].name;
+          });
+          $("bsCombos").textContent = comboNames.length ? comboNames.join(L("、", ", ")) : L("无", "None");
           boss.settleSecs = Math.max(1, Math.round((performance.now() - boss.startedAt) / 1000));
           $("bsTime").textContent = boss.settleSecs + L("秒", "s");
           $("bossRating").textContent = bossRating();
@@ -2650,6 +2966,8 @@
           state.best = Math.max(state.best, boss.score);
           cancelAllCharges();
           clearCounterUI();
+          clearObstacles();
+          removeBee();
           avatarReact();
           buttShiver(side);
           say(L("我认怂了……让我静静地升天。", "I surrender... let me ascend in peace."), true);
@@ -2669,6 +2987,7 @@
           cancelAllCharges(); closeDrawer();
           state.inGame = false;
           state.playMode = "free";
+          $("gameScreen").classList.remove("boss-mode");
           if (s3()) s3().setActive(false);
           $("gameScreen").hidden = true;
           $("coverScreen").hidden = false;
@@ -2686,11 +3005,12 @@
         });
 
         /* ----- boss hit resolution ----- */
-        function bossHit(p, side, w) {
+        function bossHit(p, side, w, channel) {
           if (boss.locked || boss.finished) return;
           var now = performance.now();
           boss.attacks += 1;
           state.hits += 1;
+          setCooldown(channel);
 
           /* counter warning: hitting now gets the weapon bounced away */
           if (boss.phase === 1 && boss.counterUntil && now < boss.counterUntil) {
@@ -2701,6 +3021,7 @@
             $("counterLabel").classList.remove("on");
             butt.classList.remove("tense");
             clearCombo();
+            addRage(-15);
             state.lastHitAt = now;
             var sg = sideSign(side);
             var wsEl = $(side === "left" ? "weaponStageL" : "weaponStageR");
@@ -2715,7 +3036,54 @@
             }
             playHit(w.sound, 30);
             clangSound();
-            say(L("被弹飞了！红色叹号时要停手——连击清零！", "Bounced off! Red ! means stop — combo reset!"), true);
+            say(L("被弹飞了！红色叹号时要停手——连击清零，怒气 -15！", "Bounced off! Red ! means stop — combo reset, rage -15!"), true);
+            renderStats(true);
+            return;
+          }
+
+          /* magnet: reroute to the side with no shield and no obstacle */
+          if (buffActive("magnet")) {
+            var otherSide = side === "left" ? "right" : "left";
+            var sideBad = obstacleOnSide(side) || (boss.phase === 2 && shieldCovering(side));
+            var otherBad = obstacleOnSide(otherSide) || (boss.phase === 2 && shieldCovering(otherSide));
+            if (sideBad && !otherBad) {
+              side = otherSide;
+              if (state.handMode === "single") state.singleSide = side;
+              spawnFx(40, 0, L("🧲 改道！", "🧲 Rerouted!"), side);
+              tone("sine", 520, 1040, 0.16, 0.18);
+            }
+          }
+
+          /* obstacle: slap the cactus, lose combo and rage */
+          var obstacle = obstacleOnSide(side);
+          if (obstacle) {
+            clearCombo();
+            addRage(-25);
+            state.lastHitAt = now;
+            var obEl = obstacle.el;
+            if (obEl) {
+              obEl.classList.add("shatter");
+              (function (el) { setTimeout(function () { el.remove(); }, 340); })(obEl);
+              obstacle.el = null;
+            }
+            removeObstacle(obstacle);
+            if (!boss.obstacles.length) scheduleNextObstacle(now);
+            var osg = sideSign(side);
+            var ows = $(side === "left" ? "weaponStageL" : "weaponStageR");
+            swingUntil[side] = now + 560;
+            setTimeout(syncWeaponSides, 580);
+            if (ows.animate && !reduced) {
+              ows.animate([
+                { transform: "rotate(" + osg * 34 + "deg) translate(" + osg * 10 + "px,-8px)" },
+                { transform: "rotate(" + osg * -30 + "deg) translate(" + osg * -18 + "px,14px)", offset: 0.45 },
+                { transform: "rotate(" + osg * 12 + "deg)", offset: 0.7 },
+                { transform: "rotate(0deg)" }
+              ], { duration: 520, easing: "ease-out" });
+            }
+            playHit(w.sound, 26);
+            noise(0.18, "bandpass", 1800, 500, 0.55, 1.4);
+            spawnFx(46, 0, L("扎手！！", "OUCH!!"), side);
+            say(isEn() ? obstacle.kind.lineEn : obstacle.kind.line, true);
             renderStats(true);
             return;
           }
@@ -2741,12 +3109,15 @@
           boss.maxCombo = Math.max(boss.maxCombo, state.combo);
           state.bestCombo = Math.max(state.bestCombo, state.combo);
           boss.phaseHits += 1;
+          addRage(Math.min(8, 4 + Math.floor((state.combo - 1) / 4)));
 
           var dmg = bossDamage(p, w);
-          var word = null, special = "";
+          var word = null, special = "", critHit = false;
+          var critMul = buffActive("iodine") ? 3 : 2;
 
           if (boss.phase === 1 && boss.vulnUntil && now < boss.vulnUntil) {
-            dmg *= 2;
+            dmg *= critMul;
+            critHit = true;
             boss.crits += 1;
             vulnSeq += 1; boss.vulnUntil = 0;
             $("vulnLabel").classList.remove("on");
@@ -2761,13 +3132,45 @@
             word = L("裂纹！", "CRACKED!");
             special = L("护罩裂了！只吃到 25% 伤害——蓄满能直接击碎！", "Shield cracked! Only 25% damage got through — full charge shatters it!");
           } else if (covering && tier === "burst") {
-            dmg *= 2;
+            dmg *= critMul;
+            critHit = true;
             boss.crits += 1;
             boss.shieldBreaks += 1;
             scheduleShieldRespawn(covering);
             word = L("破盾暴击！！", "SHIELD BREAK!!");
             special = L("护罩击碎！200% 暴击伤害，漂亮！", "Shield shattered! 200% crit damage, beautiful!");
             setTimeout(breakSound, 120);
+          }
+
+          /* random crit: base 10%, chili +40%; iodine boosts crit damage */
+          if (!critHit && Math.random() < 0.10 + (buffActive("chili") ? 0.40 : 0)) {
+            critHit = true;
+            boss.crits += 1;
+            dmg *= critMul;
+            if (!word) word = L("暴击！！", "CRIT!!");
+            if (!special) special = pickFresh(specialLines("crit"));
+            setTimeout(function () { tone("sine", 1175, 1760, 0.2, 0.22); }, 90);
+          }
+          /* combo effects */
+          if (buffActive("chili") && buffActive("candy")) dmg *= 1.3;
+          if (critHit && buffActive("iodine") && w.id === "belt") addRage(10);
+          /* friendly fire: swatting while your own bee is out */
+          if (w.id === "swatter" && buffActive("bee")) {
+            if (Math.random() < 0.35) {
+              boss.buffs.bee.until = 0;
+              removeBee();
+              boss.friendlyFire += 1;
+              triggerCombo("friendly", L(
+                "⚠️ 友军遭到误伤！小蜜蜂已退出战斗，并对您的指挥能力表示失望。",
+                "⚠️ Friendly fire! The bee has left the battle and is disappointed in your leadership."));
+              special = L("友军误伤！蜜蜂对你失望了！", "Friendly fire! The bee is disappointed in you!");
+              tone("triangle", 392, 392, 0.22, 0.22);
+              tone("triangle", 370, 370, 0.22, 0.22, 0.24);
+              tone("triangle", 349, 311, 0.4, 0.22, 0.48);
+              renderBuffBar();
+            } else {
+              triggerCombo("friendly");
+            }
           }
 
           var points = Math.round(dmg * 9);
@@ -2785,7 +3188,7 @@
             if (special) say(special, true);
             else if (boss.phaseHits % 2 === 0) {
               say(isEn() ? "Not broken yet, but the ceiling is down to " + boss.waveMax + "! The dip is getting easier to catch!" : "没击破，但波动上限压到 " + boss.waveMax + " 了！低谷越来越好抓！", true);
-            } else sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66, side: side });
+            } else sayOrdinary({ weapon: w, crit: critHit || p >= 83, heavy: p > 66, side: side });
             renderStats(true);
             return;
           }
@@ -2805,10 +3208,439 @@
             boss.lastLine = bossLines()[1][3];
             recordLine(bossLines()[1][3]);
             say(bossLines()[1][3], false);
-          } else sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66, side: side });
+          } else sayOrdinary({ weapon: w, crit: critHit || p >= 83, heavy: p > 66, side: side });
           renderStats(true);
           if (!saidRequiredNow) maybeTriggerCounter();
         }
+
+        /* ================= BOSS EXPANSION SYSTEMS =================
+           Attack cooldown / rage / obstacles / crits / buffs / combos.
+           Boss mode only — free mode never touches any of this. */
+        var comboBannerTimer = 0, lastWhiffAt = 0, rageWasFull = false, pendingComboBanner = null;
+        function resetBuffState() {
+          boss.buffs = {};
+          BUFFS.forEach(function (d) { boss.buffs[d.id] = { left: d.uses, until: 0 }; });
+          boss.rage = 0; boss.rageBursts = 0; boss.friendlyFire = 0; boss.combos = {};
+          boss.cooldownUntil = { single: 0, left: 0, right: 0 };
+          boss.dotAccum = 0; rageWasFull = false;
+          clearObstacles();
+          removeBee();
+          boss.nextObstacleAt = performance.now() + 4200 + Math.random() * 1800;
+          renderBuffBar();
+          updateRageUI();
+        }
+        function updateRageUI() {
+          var fill = $("rageFill"); if (!fill) return;
+          var v = Math.max(0, Math.min(100, boss.rage));
+          fill.style.width = v + "%";
+          $("rageNum").textContent = Math.floor(v);
+          $("rageTrack").classList.toggle("full", v >= 100);
+          $("rageBurstBtn").classList.toggle("ready", v >= 100 && isBoss() && !boss.finished);
+        }
+        function addRage(delta) {
+          var before = boss.rage;
+          boss.rage = Math.max(0, Math.min(100, boss.rage + delta));
+          if (boss.rage >= 100 && before < 100 && !rageWasFull) {
+            rageWasFull = true;
+            tone("sine", 880, 1568, 0.28, 0.24);
+            spawnFx(100, 0, L("怒气满了！！", "RAGE FULL!!"), "right");
+          }
+          if (boss.rage < 100) rageWasFull = false;
+          updateRageUI();
+        }
+        function cooldownMs() { return buffActive("candy") ? 225 : 450; }
+        function setCooldown(channel) {
+          if (!channel) channel = state.handMode === "double" ? "right" : "single";
+          boss.cooldownUntil[channel] = performance.now() + cooldownMs();
+        }
+        function whiff(side) {
+          var now = performance.now();
+          if (now - lastWhiffAt < 160) return;
+          lastWhiffAt = now;
+          ensureAudio();
+          noise(0.14, "bandpass", 900, 2400, 0.28, 1.6);
+          var w = weaponForSide(side);
+          var sg = sideSign(side);
+          var wsEl = $(side === "left" ? "weaponStageL" : "weaponStageR");
+          swingUntil[side] = now + 340;
+          setTimeout(syncWeaponSides, 360);
+          if (wsEl.animate && !reduced) {
+            wsEl.animate([
+              { transform: "rotate(" + sg * 30 + "deg) translate(" + sg * 8 + "px,-10px)", opacity: 1 },
+              { transform: "rotate(" + sg * -34 + "deg) translate(" + sg * -22 + "px,12px)", opacity: .55, offset: 0.5 },
+              { transform: "rotate(0deg)", opacity: 1 }
+            ], { duration: 320, easing: "ease-out" });
+          }
+          if (state.mode === "3d" && s3()) s3().swing(w.id, 24, 220, side);
+          spawnFx(18, 0, L("挥空！冷却中…", "Whiff! Cooling down…"), side);
+        }
+        /* ----- buff bar ----- */
+        function buildBuffBar() {
+          var bar = $("buffBar");
+          if (!bar || bar.children.length) return;
+          BUFFS.forEach(function (d) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "buff-btn"; b.dataset.buff = d.id;
+            b.innerHTML = '<span class="buff-time"></span><span class="buff-count"></span>' +
+              '<span class="buff-icon">' + d.icon + '</span>' +
+              '<span class="buff-name"></span><span class="buff-cd"></span>';
+            b.addEventListener("click", function () { activateBuff(d.id); });
+            b.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+            bar.appendChild(b);
+          });
+          renderBuffBar();
+        }
+        function renderBuffBar() {
+          var bar = $("buffBar"); if (!bar) return;
+          var now = performance.now();
+          Array.prototype.forEach.call(bar.children, function (b) {
+            var d = buffDef(b.dataset.buff), st = boss.buffs[d.id] || { left: d.uses, until: 0 };
+            var active = now < st.until;
+            b.querySelector(".buff-name").textContent = isEn() ? d.nameEn : d.name;
+            b.querySelector(".buff-count").textContent = "×" + st.left;
+            b.title = (isEn() ? d.nameEn : d.name) + "：" + (isEn() ? d.descEn : d.desc);
+            b.setAttribute("aria-label", b.title);
+            b.classList.toggle("active", active);
+            b.classList.toggle("spent", st.left <= 0 && !active);
+            var timeEl = b.querySelector(".buff-time"), cdEl = b.querySelector(".buff-cd");
+            if (active && d.id === "coffee") {
+              timeEl.textContent = L("本阶段", "Phase");
+              cdEl.style.width = "100%";
+            } else if (active) {
+              var remain = st.until - now;
+              timeEl.textContent = Math.ceil(remain / 1000) + "s";
+              cdEl.style.width = Math.max(0, Math.min(100, remain / d.dur * 100)) + "%";
+            } else {
+              timeEl.textContent = "";
+              cdEl.style.width = "0%";
+            }
+          });
+          ["left", "right"].forEach(function (side) {
+            var el = $(side === "left" ? "weaponStageL" : "weaponStageR");
+            el.classList.toggle("iodine-tint",
+              buffActive("iodine") && weaponForSide(side).id === "belt");
+          });
+        }
+        function activateBuff(id) {
+          if (!state.inGame || !isBoss() || boss.finished) return;
+          ensureAudio();
+          var d = buffDef(id), st = boss.buffs[id];
+          if (!d || !st) return;
+          if (st.left <= 0) {
+            say(L("「" + d.name + "」用完了！省着点啊！", "No " + d.nameEn + " left! Should've rationed it!"), true);
+            blip(300); return;
+          }
+          if (buffActive(id)) { blip(420); return; }
+          st.left -= 1;
+          st.until = d.id === "coffee" ? Number.MAX_SAFE_INTEGER : performance.now() + d.dur;
+          say(isEn() ? d.lineEn : d.line, true);
+          tone("triangle", 659, 659, 0.12, 0.22);
+          tone("triangle", 880, 880, 0.16, 0.22, 0.1);
+          if (id === "bee") { spawnBee(); tone("sawtooth", 180, 240, 0.4, 0.05); }
+          if (id === "candy") {
+            var now = performance.now();
+            ["single", "left", "right"].forEach(function (ch) {
+              if (boss.cooldownUntil[ch] > now) {
+                boss.cooldownUntil[ch] = now + (boss.cooldownUntil[ch] - now) / 2;
+              }
+            });
+          }
+          if (id === "garlic" || id === "ice") {
+            if (boss.counterUntil) {
+              counterSeq += 1; boss.counterUntil = 0;
+              $("counterMark").classList.remove("on");
+              $("counterLabel").classList.remove("on");
+              butt.classList.remove("tense");
+              boss.counterCooldownUntil = performance.now() + 4000;
+            }
+          }
+          renderBuffBar();
+          checkCombos();
+        }
+        /* ----- hidden combos ----- */
+        function showComboBanner(id, subOverride) {
+          var c = COMBOS[id]; if (!c) return;
+          if (drawerOpen) { pendingComboBanner = { id: id, sub: subOverride }; return; }
+          boss.comboBannerId = id;
+          $("cbK").textContent = L("✦ 隐藏组合技 ✦", "✦ HIDDEN COMBO ✦");
+          $("cbTitle").textContent = isEn() ? c.nameEn : c.name;
+          $("cbSub").textContent = subOverride || (isEn() ? c.subEn : c.sub);
+          $("comboBanner").classList.add("on");
+          bannerSound();
+          clearTimeout(comboBannerTimer);
+          comboBannerTimer = setTimeout(function () {
+            $("comboBanner").classList.remove("on");
+            boss.comboBannerId = null;
+          }, 2100);
+        }
+        function triggerCombo(id, subOverride) {
+          if (!isBoss()) return;
+          if (!boss.combos[id]) {
+            boss.combos[id] = true;
+            showComboBanner(id, subOverride);
+          } else if (subOverride) {
+            showComboBanner(id, subOverride);
+          }
+        }
+        function beltEquipped() {
+          return state.handMode === "double"
+            ? state.weaponL.id === "belt" || state.weaponR.id === "belt"
+            : state.weapon.id === "belt";
+        }
+        function rulerEquipped() {
+          return state.handMode === "double"
+            ? state.weaponL.id === "ruler" || state.weaponR.id === "ruler"
+            : state.weapon.id === "ruler";
+        }
+        function checkCombos() {
+          if (!state.inGame || !isBoss() || boss.finished) return;
+          if (buffActive("chili") && buffActive("candy")) triggerCombo("firepower");
+          if (buffActive("ice") && buffActive("chili")) triggerCombo("icefire");
+          if (buffActive("iodine") && beltEquipped()) triggerCombo("medical");
+          if (motherComboOn()) triggerCombo("mother");
+          if (buffActive("candy") && rulerEquipped()) triggerCombo("cram");
+          renderBuffBar();
+        }
+        /* ----- obstacles ----- */
+        function obstacleIconHtml(kind) {
+          if (kind.id === "durian") {
+            return '<svg viewBox="0 0 100 100"><g stroke="#3a2418" stroke-width="3.5" stroke-linejoin="round">' +
+              '<path d="M50 4 L58 18 L74 10 L76 26 L92 24 L86 40 L100 48 L88 58 L96 74 L80 76 L80 92 L64 84 L54 98 L44 84 L28 92 L26 76 L10 74 L18 60 L4 48 L18 40 L12 24 L28 26 L30 10 L44 18 Z" fill="#7a8b3d"/>' +
+              '<path d="M50 22 C42 40 42 62 50 80 M32 34 C44 46 58 46 70 34 M32 66 C44 56 58 56 70 66" fill="none" stroke="#55662a" stroke-width="3"/>' +
+              '<path d="M50 14 C52 6 58 2 64 2" fill="none" stroke="#5b3a1e" stroke-width="5" stroke-linecap="round"/></g></svg>';
+          }
+          if (kind.id === "glass") {
+            return '<svg viewBox="0 0 100 100"><g stroke="#3a6ea5" stroke-width="3.5" stroke-linejoin="round">' +
+              '<path d="M18 88 L34 30 L48 88 Z" fill="#bfeaf7"/>' +
+              '<path d="M42 90 L62 18 L76 90 Z" fill="#8fd8f2"/>' +
+              '<path d="M64 90 L84 44 L94 90 Z" fill="#d8f3fb"/>' +
+              '<path d="M8 90 L20 58 L30 90 Z" fill="#a5e3f5"/></g></svg>';
+          }
+          return kind.icon;
+        }
+        function obstacleOnSide(side) {
+          var found = null;
+          boss.obstacles.forEach(function (o) {
+            if (o.side === side && o.state === "active") found = o;
+          });
+          return found;
+        }
+        function clearObstacles() {
+          boss.obstacles.forEach(function (o) { if (o.el) o.el.remove(); });
+          boss.obstacles = [];
+        }
+        function scheduleNextObstacle(from) {
+          var base = boss.phase === 1 ? 5200 : boss.phase === 2 ? 4200 : 3200;
+          boss.nextObstacleAt = from + base + Math.random() * 2600;
+        }
+        function spawnObstacle(now) {
+          var occupied = boss.obstacles.map(function (o) { return o.side; });
+          var sides = ["left", "right"].filter(function (s) { return occupied.indexOf(s) < 0; });
+          if (!sides.length) return;
+          var side = sides[Math.floor(Math.random() * sides.length)];
+          var durCap = 4000;
+          if (boss.phase === 2) {
+            var covering = shieldCovering("left") ? "left" : shieldCovering("right") ? "right" : null;
+            if (covering && Math.random() < 0.65) side = covering;
+            else if (covering && side !== covering) durCap = 2200;
+          }
+          if (boss.obstacles.length >= 1) {
+            /* phase 3 second obstacle: both sides blocked at most ~1.4s */
+            var other = boss.obstacles[0];
+            durCap = Math.min(durCap, Math.max(700, other.until - now - 400));
+            if (other.until - now > 1800) durCap = 1400;
+          }
+          var kind = pick(OBSTACLE_KINDS);
+          var el = document.createElement("div");
+          el.className = "obstacle warn";
+          el.style.left = side === "left" ? "23%" : "77%";
+          el.style.top = "54%";
+          el.innerHTML = '<span class="ob-icon">' + obstacleIconHtml(kind) + '</span>' +
+            '<span class="ob-name">' + (isEn() ? kind.nameEn : kind.name) + '</span>';
+          $("hazardLayer").appendChild(el);
+          boss.obstacles.push({
+            side: side, kind: kind, state: "warn", el: el,
+            warnUntil: now + 400,
+            until: now + 400 + Math.min(durCap, 2500 + Math.random() * 1500)
+          });
+          tone("square", 740, 740, 0.07, 0.1);
+        }
+        function removeObstacle(o) {
+          if (o.el) o.el.remove();
+          boss.obstacles = boss.obstacles.filter(function (x) { return x !== o; });
+        }
+        /* ----- bee ----- */
+        function spawnBee() {
+          removeBee();
+          var el = document.createElement("div");
+          el.className = "bee-el";
+          el.textContent = "🐝";
+          $("hazardLayer").appendChild(el);
+          boss.beeEl = el;
+          boss.beeStingAt = performance.now() + 1000;
+        }
+        function removeBee() {
+          if (boss.beeEl) boss.beeEl.remove();
+          boss.beeEl = null;
+        }
+        /* ----- damage over time (bee / frostbite) ----- */
+        function applyDotDamage(amount, label) {
+          if (boss.locked || boss.finished) return;
+          boss.dotAccum += amount;
+          if (boss.phase === 3) {
+            boss.waveMax = Math.max(90, boss.waveMax - amount * 1.6);
+            if (boss.dotAccum >= 8) {
+              boss.dotAccum = 0;
+              boss.score += 72;
+              spawnFx(30, 8, label || L("叮！", "Sting!"), Math.random() < 0.5 ? "left" : "right");
+              renderStats(false);
+            }
+            return;
+          }
+          boss.hp -= amount;
+          if (boss.dotAccum >= 8) {
+            boss.dotAccum = 0;
+            boss.score += 72;
+            state.best = Math.max(state.best, boss.score);
+            spawnFx(30, 8, label || L("叮！", "Sting!"), Math.random() < 0.5 ? "left" : "right");
+            butt.classList.remove("jiggle"); void butt.getBoundingClientRect(); butt.classList.add("jiggle");
+            renderStats(false);
+          }
+          if (boss.hp <= 0) breakLayer("right");
+        }
+        /* ----- rage burst ----- */
+        function rageBurst() {
+          if (!state.inGame || !isBoss() || boss.locked || boss.finished || drawerOpen) return;
+          if (boss.rage < 100) { blip(340); return; }
+          ensureAudio();
+          boss.rage = 0; rageWasFull = false;
+          boss.rageBursts += 1;
+          boss.attacks += 1; state.hits += 1;
+          var now = performance.now();
+          touchCombo(now);
+          boss.maxCombo = Math.max(boss.maxCombo, state.combo);
+          state.bestCombo = Math.max(state.bestCombo, state.combo);
+          if (boss.counterUntil) {
+            counterSeq += 1; boss.counterUntil = 0;
+            $("counterMark").classList.remove("on");
+            $("counterLabel").classList.remove("on");
+            butt.classList.remove("tense");
+          }
+          var w = state.handMode === "double" ? state.weaponR : state.weapon;
+          $("giantUse").setAttribute("href", "#w-" + w.id);
+          var giant = $("giantWeapon");
+          giant.classList.remove("drop"); void giant.offsetWidth;
+          giant.classList.add("drop");
+          setTimeout(function () { giant.classList.remove("drop"); }, 950);
+          boss.crits += 1;
+          var points = 250 * 9;
+          boss.score += points;
+          state.best = Math.max(state.best, boss.score);
+          playHitVisual(100, "right", w, points, L("怒气爆发！！", "RAGE BURST!!"));
+          tone("sine", 160, 40, 0.55, 0.9);
+          noise(0.4, "lowpass", 900, 120, 0.8, 0.7);
+          say(L("这一下是替所有人打的！", "This one's for everybody!"), true);
+          ["single", "left", "right"].forEach(function (ch) { setCooldown(ch); });
+          updateRageUI();
+          if (boss.phase === 3) {
+            if (250 >= boss.waveValue) { renderStats(true); finalKill("right"); return; }
+            boss.waveMax = Math.min(boss.waveMax, 200);
+            renderStats(true);
+            return;
+          }
+          boss.hp -= 250;
+          if (boss.hp <= 0) { renderStats(true); breakLayer("right"); return; }
+          renderStats(true);
+        }
+        $("rageBurstBtn").addEventListener("click", rageBurst);
+        $("rageBurstBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+        buildBuffBar();
+
+        /* ----- boss systems tick: cooldown UI / buffs / obstacles / rage decay / DoT ----- */
+        var lastBossTick = performance.now();
+        setInterval(function () {
+          var now = performance.now();
+          var dt = Math.min(120, now - lastBossTick);
+          lastBossTick = now;
+          /* cooldown sweep UI (buttons + stage halves) */
+          var cdSingle = Math.max(0, boss.cooldownUntil.single - now);
+          var cdL = state.handMode === "double" ? Math.max(0, boss.cooldownUntil.left - now) : cdSingle;
+          var cdR = state.handMode === "double" ? Math.max(0, boss.cooldownUntil.right - now) : cdSingle;
+          var total = cooldownMs();
+          var cdOn = isBoss() && state.inGame;
+          $("chargeBtn").style.setProperty("--cdw", (cdOn ? cdSingle / total * 100 : 0) + "%");
+          $("chargeBtnL").style.setProperty("--cdw", (cdOn ? Math.max(0, boss.cooldownUntil.left - now) / total * 100 : 0) + "%");
+          $("chargeBtnR").style.setProperty("--cdw", (cdOn ? Math.max(0, boss.cooldownUntil.right - now) / total * 100 : 0) + "%");
+          $("cdHalfL").style.height = (isBoss() && state.inGame ? cdL / total * 100 : 0) + "%";
+          $("cdHalfR").style.height = (isBoss() && state.inGame ? cdR / total * 100 : 0) + "%";
+          if (!state.inGame || !isBoss() || boss.finished) return;
+          var paused = drawerOpen || boss.locked;
+          if (paused) {
+            BUFFS.forEach(function (d) {
+              var st = boss.buffs[d.id];
+              if (st && st.until > now && st.until < Number.MAX_SAFE_INTEGER) st.until += dt;
+            });
+            boss.obstacles.forEach(function (o) { o.warnUntil += dt; o.until += dt; });
+            boss.nextObstacleAt += dt;
+            renderBuffBar();
+            return;
+          }
+          /* rage decay once the combo is broken */
+          if (state.combo <= 0 && boss.rage > 0) addRage(-dt * 0.003);
+          /* buff expiry + bee cleanup */
+          var beeWas = !!boss.beeEl;
+          if (beeWas && !buffActive("bee")) removeBee();
+          renderBuffBar();
+          /* bee orbit + sting DoT */
+          if (buffActive("bee")) {
+            if (!boss.beeEl) spawnBee();
+            var t = now / 620;
+            boss.beeEl.style.left = (50 + Math.cos(t) * 33) + "%";
+            boss.beeEl.style.top = (46 + Math.sin(t * 1.7) * 20) + "%";
+            boss.beeEl.style.transform = "translate(-50%,-50%) scaleX(" + (Math.sin(t) > 0 ? -1 : 1) + ")";
+            applyDotDamage(8 * dt / 1000, L("叮！", "Sting!"));
+            if (boss.finished || boss.locked) return;
+          }
+          /* ice + chili frostbite */
+          if (buffActive("ice") && buffActive("chili")) {
+            applyDotDamage(10 * dt / 1000, L("冻伤！", "Frostbite!"));
+            if (boss.finished || boss.locked) return;
+          }
+          /* frozen: wave clock + obstacle clock stand still */
+          if (buffActive("ice")) {
+            boss.waveStart += dt;
+            boss.obstacles.forEach(function (o) { o.warnUntil += dt; o.until += dt; });
+            boss.nextObstacleAt += dt;
+            return;
+          }
+          /* obstacles lifecycle */
+          var changed = false;
+          boss.obstacles.slice().forEach(function (o) {
+            if (o.state === "warn" && now >= o.warnUntil) {
+              o.state = "active";
+              if (o.el) { o.el.classList.remove("warn"); o.el.classList.add("active"); }
+              changed = true;
+            } else if (o.state === "active" && now >= o.until) {
+              removeObstacle(o);
+              changed = true;
+              if (!boss.obstacles.length) scheduleNextObstacle(now);
+            }
+          });
+          var maxObstacles = boss.phase === 3 ? 2 : 1;
+          if (buffActive("garlic") && now >= boss.nextObstacleAt) {
+            boss.nextObstacleAt = now + 1400;
+          }
+          if (!buffActive("garlic") && boss.obstacles.length < maxObstacles &&
+              now >= boss.nextObstacleAt) {
+            spawnObstacle(now);
+            if (boss.phase === 3 && boss.obstacles.length === 1 && Math.random() < 0.4) {
+              boss.nextObstacleAt = now + 900 + Math.random() * 900;
+            } else {
+              boss.nextObstacleAt = now + 999999;
+            }
+          }
+          if (changed) renderStats(false);
+        }, 50);
 
         var lastGraceTick = performance.now();
         setInterval(function () {
@@ -2833,7 +3665,7 @@
             renderStats(false);
             return;
           }
-          fill.style.width = Math.max(0, Math.min(100, remain / COMBO_GRACE_MS * 100)) + "%";
+          fill.style.width = Math.max(0, Math.min(100, remain / graceMs() * 100)) + "%";
           fill.classList.toggle("paused", paused);
         }, 50);
         setInterval(function () {
@@ -2885,8 +3717,8 @@
           setText("note3d", "还有一个不太好看的3D版本。", "There's also a not-very-pretty 3D version.");
           setText("coverBigline", "可以装饰屁股和选择道具！", "Dress up the butt & pick your weapon!");
           $("coverInfo").innerHTML = isEn()
-            ? "How to play: tap the ball at bottom-right to pick weapons and pants — one hand or two. Hold to charge, release to slap. \u201cStart Slapping\u201d is free-form stress relief; \u201cBoss Fight\u201d has 3 phases: dodge counters, break shields, strike at the dip.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
-            : "玩法：点右下角小球选道具、换裤子，单手双手都能打；按住蓄力、松手就扇。「开始抽」是自由解气，「Boss讨伐」要过三阶段：躲反击、破护罩、抓波动低谷。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
+            ? "How to play: tap the ball at bottom-right to pick weapons and pants — one hand or two. Hold to charge, release to slap. \u201cStart Slapping\u201d is free-form stress relief; \u201cBoss Fight\u201d has 3 phases, attack cooldowns, hazards to dodge, rage bursts, buff items and hidden combos.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
+            : "玩法：点右下角小球选道具、换裤子，单手双手都能打；按住蓄力、松手就扇。「开始抽」是自由解气，「Boss讨伐」有三阶段、攻击冷却、障碍物、怒气爆发、增益道具和隐藏组合技。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
           document.querySelectorAll(".brand-label").forEach(function (el) {
             el.textContent = L("坏蛋牌", "BAD GUY");
             el.setAttribute("font-size", isEn() ? "9" : "15");
@@ -2918,6 +3750,27 @@
           setText("bsKCrits", "暴击次数", "Crits");
           setText("bsKShields", "破盾次数", "Shields broken");
           setText("bsKTime", "讨伐用时", "Time");
+          setText("bsKRage", "怒气爆发", "Rage bursts");
+          setText("bsKFriendly", "误伤友军", "Friendly fire");
+          setText("bsKCombos", "触发组合技", "Combos triggered");
+          setText("rageLabel", "🔥 怒气", "🔥 Rage");
+          setText("rageBurstBtn", "怒气爆发！", "RAGE BURST!");
+          setAria("rageRow", "怒气值", "Rage meter");
+          setAria("buffBar", "增益道具栏", "Buff items");
+          renderBuffBar();
+          boss.obstacles.forEach(function (o) {
+            var nameEl = o.el && o.el.querySelector(".ob-name");
+            if (nameEl) nameEl.textContent = isEn() ? o.kind.nameEn : o.kind.name;
+          });
+          $("cbK").textContent = L("✦ 隐藏组合技 ✦", "✦ HIDDEN COMBO ✦");
+          if (boss.comboBannerId && COMBOS[boss.comboBannerId]) {
+            $("cbTitle").textContent = isEn() ? COMBOS[boss.comboBannerId].nameEn : COMBOS[boss.comboBannerId].name;
+            $("cbSub").textContent = isEn() ? COMBOS[boss.comboBannerId].subEn : COMBOS[boss.comboBannerId].sub;
+          }
+          var comboNames2 = Object.keys(boss.combos).map(function (id) {
+            return isEn() ? COMBOS[id].nameEn : COMBOS[id].name;
+          });
+          $("bsCombos").textContent = comboNames2.length ? comboNames2.join(L("、", ", ")) : L("无", "None");
           setText("forgiveBtn", "原谅他", "Fine, I Forgive You.");
           setText("againBtn", "越想越气，再来一次", "Actually, I'm Still Mad.");
           /* aria / titles / alt */
