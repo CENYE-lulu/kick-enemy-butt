@@ -133,7 +133,8 @@
         font-size: clamp(1.35rem, 6vw, 1.8rem); line-height: 1.15; transform: rotate(-.6deg);
         text-shadow: 0 2px 0 #fff, 2px 0 0 #fff, -2px 0 0 #fff;
       }
-      .cover-info { margin: 9px 2px 0; font-size: .8rem; font-weight: 700; color: #7a4a21; line-height: 1.55; }
+      .cover-info { margin: 12px 2px 0; font-size: .92rem; font-weight: 800; color: #7a4a21; line-height: 1.5; text-align: center; }
+      .cover-info small { display: block; margin-top: 6px; font-size: .68rem; font-weight: 600; color: #a97c50; line-height: 1.45; }
       .cover-preview .pv-break { flex-basis: 100%; height: 0; }
       .cover-preview { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
       .cover-preview .pv-label { font-size: .75rem; font-weight: 900; color: #9a6a3f; margin-right: 2px; }
@@ -219,7 +220,6 @@
       .momentum-row { display: flex; align-items: center; gap: 7px; }
 
       .combo-grace { display:flex; align-items:center; gap:6px; height:10px; }
-      .combo-grace .cg-lbl { font-size:.62rem; font-weight:900; color:#9a6a3f; white-space:nowrap; line-height:1; }
       .combo-grace-track { flex:1; height:7px; border:2px solid #3a2418; border-radius:999px; background:#f3e2c7; overflow:hidden; }
       .combo-grace-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg,#e33f2e,#ff8a00 45%,#58c472); }
       .combo-grace-fill.paused { background:repeating-linear-gradient(45deg,#58c472 0 7px,#8fe3a8 7px 14px); }
@@ -261,12 +261,6 @@
       }
       .start3d-btn small { display: block; font-family: "Noto Sans SC", sans-serif; font-size: .68rem; font-weight: 900; letter-spacing: .12em; opacity: .95; }
       .start3d-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(58,36,24,.9); }
-      .stage-hint {
-        position: absolute; left: 50%; top: 9px; transform: translateX(-50%); white-space: nowrap;
-        background: rgba(255,253,244,.92); border: 3px solid #3a2418; border-radius: 999px;
-        padding: 2px 12px; font-weight: 900; font-size: .78rem; pointer-events: none; transition: opacity .4s;
-      }
-      .stage-hint.gone { opacity: 0; }
       .badge {
         position: absolute; top: 9px; background: rgba(255,253,244,.94); border: 3px solid #3a2418;
         border-radius: 14px; padding: 2px 10px 3px; text-align: center; pointer-events: none;
@@ -334,71 +328,20 @@
       .fx-word.weak-word { color: #ff9d00; }
       .fx-word.wall-word { color: #8a5a28; }
 
-      /* ===== 5x5 stage grid: center cell = weak point ===== */
-      .grid-layer {
-        position: absolute; inset: 0; z-index: 5; pointer-events: none;
-        display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr);
-        opacity: 0; transition: opacity .18s ease;
-      }
-      .grid-layer.on { opacity: 1; }
-      .grid-cell {
-        position: relative; border: 1.5px dashed rgba(255,255,255,.5);
-        box-shadow: inset 0 0 0 1px rgba(58,36,24,.16);
-      }
-      .grid-cell.ring-inner { background: rgba(255,210,63,.10); }
-      .grid-cell.ring-outer { background: rgba(58,36,24,.10); }
-      .grid-cell.center {
-        background: radial-gradient(circle at 50% 50%, rgba(255,230,120,.75) 0%, rgba(255,170,0,.35) 55%, rgba(255,140,0,.12) 100%);
-        border: 3px solid rgba(255,217,77,.95);
-        box-shadow: inset 0 0 18px rgba(255,170,0,.65), 0 0 14px rgba(255,190,0,.55);
-        animation: weakPulse .55s ease-in-out infinite alternate;
-      }
-      @keyframes weakPulse {
-        from { box-shadow: inset 0 0 10px rgba(255,170,0,.45), 0 0 8px rgba(255,190,0,.4); }
-        to { box-shadow: inset 0 0 24px rgba(255,170,0,.85), 0 0 20px rgba(255,190,0,.8); }
-      }
-      .grid-cell.center::before {
-        content: ""; position: absolute; inset: 0; pointer-events: none;
-        background: radial-gradient(circle at 50% 50%, rgba(255,240,170,.95) 0%, rgba(255,190,0,.55) 55%, rgba(255,140,0,0) 100%);
-        opacity: var(--weak-glow, .35);
-      }
-      .grid-cell.center .weak-dot { z-index: 1;
-        position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
-        width: 22%; aspect-ratio: 1; border-radius: 50%;
-        background: radial-gradient(circle, #fff3b0 0%, #ffd23f 55%, #ff8a00 100%);
-        border: 2.5px solid #7a2b00; box-shadow: 0 0 10px rgba(255,190,0,.9);
-      }
-      .grid-cell.center .weak-label {
-        position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); z-index: 1;
-        white-space: nowrap; font-weight: 900; font-size: .72rem; line-height: 1.2;
-        color: #7a2b00; background: rgba(255,243,176,.92); border: 2px solid #7a2b00;
-        border-radius: 999px; padding: 0 8px;
-      }
-      .grid-cell.aim { background: rgba(255,255,255,.38); border: 2.5px solid rgba(255,255,255,.95); }
-      .grid-cell.center.aim { background: radial-gradient(circle at 50% 50%, rgba(255,246,180,.95) 0%, rgba(255,190,0,.6) 60%, rgba(255,140,0,.3) 100%); }
-      .grid-cell.flash-weak { background: rgba(255,210,63,.75) !important; }
-      .grid-cell.flash-wall { background: rgba(190,150,110,.65) !important; }
-      .grid-cell.flash-hit { background: rgba(255,255,255,.55) !important; }
+      /* tiny aim dot only — the stage grid stays invisible */
       .aim-dot {
         position: absolute; z-index: 7; pointer-events: none; display: none;
-        width: 34px; height: 34px; transform: translate(-50%,-50%);
-        border: 3px solid rgba(255,255,255,.95); border-radius: 50%;
-        box-shadow: 0 0 0 2px rgba(58,36,24,.55), 0 0 14px rgba(255,190,0,.75);
+        width: 20px; height: 20px; transform: translate(-50%,-50%);
+        border: 2.5px solid rgba(255,255,255,.9); border-radius: 50%;
+        box-shadow: 0 0 0 1.5px rgba(58,36,24,.45);
       }
       .aim-dot.on { display: block; }
       .aim-dot::before {
         content: ""; position: absolute; left: 50%; top: 50%;
-        width: 6px; height: 6px; border-radius: 50%; background: #fff;
-        border: 1.5px solid rgba(58,36,24,.7); transform: translate(-50%,-50%);
-      }
-      .aim-dot .aim-mul {
-        position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%);
-        white-space: nowrap; font-weight: 900; font-size: .72rem; line-height: 1.25;
-        color: #7a2b00; background: rgba(255,243,176,.95); border: 2px solid #7a2b00;
-        border-radius: 999px; padding: 0 7px;
+        width: 4px; height: 4px; border-radius: 50%; background: #fff;
+        border: 1px solid rgba(58,36,24,.6); transform: translate(-50%,-50%);
       }
       @media (prefers-reduced-motion: reduce) {
-        .grid-cell.center { animation: none !important; }
         .shield, .obstacle { transition: opacity .2s !important; }
       }
 
@@ -925,8 +868,6 @@
       html[lang="en"] .momentum-row .lbl { font-size: .7rem; }
       html[lang="en"] .layer-badge { font-size: .64rem; padding: 1px 6px; }
       html[lang="en"] .stat-line { font-size: .74rem; gap: 10px; }
-      html[lang="en"] .combo-grace .cg-lbl { font-size: .58rem; }
-      html[lang="en"] .stage-hint { font-size: .68rem; white-space: normal; text-align: center; width: max-content; max-width: 92%; line-height: 1.3; }
       html[lang="en"] .charge-status { font-size: .92rem; }
       html[lang="en"] .charge-status.t2 { font-size: .98rem; }
       html[lang="en"] .charge-status.t3 { font-size: 1.04rem; }
@@ -1022,13 +963,6 @@
           linear-gradient(-52deg, transparent 44%, rgba(255,255,255,.9) 45%, transparent 47%),
           radial-gradient(circle at 50% 42%, rgba(255,217,77,.3), rgba(245,166,35,.45) 62%, rgba(200,120,10,.6));
       }
-      .king-shield-label {
-        position: absolute; left: 50%; top: 13%; transform: translateX(-50%); z-index: 10;
-        display: none; pointer-events: none; white-space: nowrap;
-        background: #ffd94d; color: #7a2b00; border: 3px solid #3a2418; border-radius: 999px;
-        padding: 2px 14px; font-weight: 900; font-size: .85rem; box-shadow: 0 4px 0 rgba(58,36,24,.85);
-      }
-      .king-shield-label.on { display: block; }
       .shield.elem-fire { filter: drop-shadow(0 0 9px rgba(255,90,40,.95)) hue-rotate(150deg) saturate(1.6); }
       .shield.elem-ice { filter: drop-shadow(0 0 9px rgba(120,220,255,.95)) brightness(1.15); }
       .shield.elem-bolt { filter: drop-shadow(0 0 9px rgba(255,220,60,.95)) hue-rotate(55deg) saturate(1.7); }
@@ -1061,7 +995,6 @@
       .butt-btn .butt-emoji { font-size: 1.9rem; line-height: 1; flex: 0 0 auto; }
       .butt-btn .butt-meta { min-width: 0; }
       .butt-btn .butt-name { display: block; font-weight: 900; font-size: .98rem; line-height: 1.2; }
-      .butt-btn .butt-desc { display: block; font-size: .68rem; font-weight: 700; color: #9a6a3f; line-height: 1.35; }
       .butt-btn[aria-pressed="true"] { background: #ffd23f; transform: translateY(2px); box-shadow: 0 1px 0 rgba(58,36,24,.85); }
       .butt-btn[disabled] { opacity: .5; }
       /* loadout modal */
@@ -1095,7 +1028,6 @@
       .loadout-reveal .lr-emoji { font-size: 2.3rem; line-height: 1; flex: 0 0 auto; }
       .loadout-reveal .lr-k { font-size: .7rem; font-weight: 900; letter-spacing: .14em; color: #5b2ea6; }
       .loadout-reveal .lr-name { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.32rem; line-height: 1.15; color: #3a2418; }
-      .loadout-reveal .lr-desc { font-weight: 800; font-size: .85rem; color: #7a4a21; line-height: 1.45; }
       .loadout-reveal .lr-pants { font-weight: 900; font-size: .76rem; color: #9a6a3f; }
       .loadout-note { margin: 9px 2px 6px; font-weight: 900; color: #7a4a21; font-size: .92rem; text-align: left; }
       .loadout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1309,11 +1241,7 @@
         </div>
       </div>
 
-      <p class="cover-bigline" id="coverBigline">可以装饰屁股和选择道具！</p>
-      <p class="cover-info" id="coverInfo">
-        玩法：点右下角小球选道具、换裤子，单手双手都能打；直接按住墙面蓄力、松手就扇。「开始抽」是自由解气，「Boss讨伐」要过三阶段：躲反击、破护罩、抓波动低谷。<br/>
-        免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。
-      </p>
+      <p class="cover-info" id="coverInfo">按住墙面蓄力，松手抽！点右下角小球换道具和裤子。<small>纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。</small></p>
       <div class="cover-toast" id="coverToast" role="status"></div>
     </main>
 
@@ -1360,13 +1288,12 @@
             <div class="momentum-track" id="momentumTrack"><div class="momentum-fill" id="momentumFill"></div></div>
             <span class="lbl" id="momentumNum">1000</span>
           </div>
-          <div class="butt-info" id="buttInfo">🍑 普通屁股 · 无属性，纯纯挨打</div>
+          <div class="butt-info" id="buttInfo">🍑 普通屁股</div>
           <div class="stat-line">
             <span id="chipScore"><span id="scoreLbl">分数</span> <b id="statScore">0</b></span>
             <span id="chipCombo"><span id="comboLbl">连击</span> <b id="statCombo">×0</b></span>
           </div>
           <div class="combo-grace" aria-hidden="true">
-            <span class="cg-lbl" id="comboGraceLabel">连击宽限</span>
             <div class="combo-grace-track"><div class="combo-grace-fill" id="comboGraceFill"></div></div>
           </div>
         </div>
@@ -1509,10 +1436,8 @@
           </svg>
 
           <div id="glWrap" aria-hidden="true"></div>
-          <div class="grid-layer" id="gridLayer" aria-hidden="true"></div>
-          <div class="aim-dot" id="aimDot0" aria-hidden="true"><span class="aim-mul"></span></div>
-          <div class="aim-dot" id="aimDot1" aria-hidden="true"><span class="aim-mul"></span></div>
-          <div class="stage-hint" id="stageHint">点哪打哪 · 越靠正中心伤害越高，中心×2！</div>
+          <div class="aim-dot" id="aimDot0" aria-hidden="true"></div>
+          <div class="aim-dot" id="aimDot1" aria-hidden="true"></div>
           <div class="weapon-stage side-left hidden-side" id="weaponStageL" aria-hidden="true">
             <svg viewBox="0 0 120 120"><use id="weaponUseL" href="#w-hand"/></svg>
           </div>
@@ -1526,8 +1451,7 @@
         <div class="butt-badge" id="buttBadge" aria-hidden="true">🍑</div>
         <div class="clone-el" id="cloneEl" aria-hidden="true"><span class="clone-icon">🍑</span><span class="clone-name" id="cloneName">残影</span></div>
         <div class="king-shield" id="kingShield" aria-hidden="true"></div>
-        <div class="king-shield-label" id="kingShieldLabel">👑 共享护盾盖住中心3×3 · 蓄满击碎！</div>
-        <div class="frozen-badge" id="frozenBadge">❄️ 道具冻住了！连点轻击解冻</div>
+        <div class="frozen-badge" id="frozenBadge">❄️ 冻住了！</div>
         <div class="attr-toast" id="attrToast" aria-hidden="true"></div>
         <div class="shield-layer" id="shieldLayer" aria-hidden="true"></div>
         <div class="hazard-layer" id="hazardLayer" aria-hidden="true"></div>
@@ -1535,7 +1459,7 @@
           <div class="vuln-ring" id="vulnRing"></div>
           <div class="counter-mark" id="counterMark">!</div>
           <div class="counter-label" id="counterLabel">屁股绷紧了——停手！！</div>
-          <div class="vuln-label" id="vulnLabel">破绽！下一击伤害 ×2</div>
+          <div class="vuln-label" id="vulnLabel">破绽！</div>
           <div class="kill-now" id="killNow">就是现在！！！</div>
           <div class="phase-banner" id="phaseBanner"><div class="pb-title" id="pbTitle"></div><div class="pb-sub" id="pbSub"></div></div>
           <div class="combo-banner" id="comboBanner"><div class="cb-k" id="cbK">隐藏组合技</div><div class="cb-title" id="cbTitle"></div><div class="cb-sub" id="cbSub"></div></div>
@@ -1567,7 +1491,7 @@
           <div class="power-track" id="powerTrack"><div class="power-fill" id="powerFill"></div></div>
         </div>
         <div class="power-labels"><span id="powerLightLabel">轻拍</span><span id="powerMidLabel">使劲</span><span id="powerHeavyLabel">爆表</span></div>
-        <div class="charge-hint" id="chargeHint"><b>按住墙面蓄力，松手抽！</b>点哪打哪，越靠中心越疼</div>
+        <div class="charge-hint" id="chargeHint"><b>按住墙面蓄力，松手抽！</b></div>
       </section>
 
       <!-- floating ball -->
@@ -1607,7 +1531,7 @@
               <span><span class="slot-k" id="slotKR">右手道具</span><span class="slot-v" id="slotNameR">手掌</span></span>
             </button>
           </div>
-          <div class="pane-note"><span id="toolsNote">挑一件顺手的家伙，点选就开抽</span></div>
+          <div class="pane-note"><span id="toolsNote">挑一件顺手的！</span></div>
           <div class="tools-grid" id="toolsGrid"></div>
         </div>
         <div class="drawer-pane" id="panePants" hidden>
@@ -1618,7 +1542,7 @@
           <div class="pants-grid" id="pantsGrid"></div>
         </div>
         <div class="drawer-pane" id="paneButts" hidden>
-          <div class="pane-note"><span id="buttsNote">自由模式任选一款屁股，属性立刻生效</span></div>
+          <div class="pane-note"><span id="buttsNote">挑一颗屁股！</span></div>
           <div class="butts-grid" id="buttsGrid"></div>
         </div>
       </section>
@@ -1661,15 +1585,14 @@
         <div class="loadout-reveal">
           <span class="lr-emoji" id="lrEmoji">🍑</span>
           <span>
-            <span class="lr-k" id="lrK">本局随机屁股</span>
+            <span class="lr-k" id="lrK">本局屁股</span>
             <span class="lr-name" id="lrName">普通屁股</span>
-            <span class="lr-desc" id="lrDesc" style="display:block">无属性，纯纯挨打</span>
             <span class="lr-pants" id="lrPants">自带裤子：蓝牛仔裤</span>
           </span>
         </div>
-        <p class="loadout-note" id="loadoutWeaponNote">选 2 件武器携带入场，局内只能在这 2 件间切换（已选 0/2）</p>
+        <p class="loadout-note" id="loadoutWeaponNote">挑 2 件武器（0/2）</p>
         <div class="loadout-weapons" id="loadoutWeapons"></div>
-        <p class="loadout-note" id="loadoutNote">针对这颗屁股挑 2 件增益携带入场，每件本局可用 2 次（已选 0/2）</p>
+        <p class="loadout-note" id="loadoutNote">挑 2 件增益（0/2）</p>
         <div class="loadout-grid" id="loadoutGrid"></div>
         </div>
         <div class="loadout-btns">
@@ -1730,35 +1653,35 @@
         /* ----- eight butts: regular + seven with powers ----- */
         var BUTTS = [
           { id: "normal",  emoji: "🍑", name: "普通屁股", nameEn: "Regular Butt", pantsId: "floral",
-            desc: "无属性，纯纯挨打", descEn: "No powers. Just a butt.", shortEn: "No powers",
+            desc: "就是一颗屁股", descEn: "Just a butt.",
             lines: ["普通屁股就没人权吗？！", "我没有技能，我只有尊严！", "别看我普通，我很耐打的！"],
             linesEn: ["Do regular butts have no rights?!", "I have no powers, only dignity!", "I may be ordinary, but I'm durable!"] },
           { id: "iron",    emoji: "🛡️", name: "铁腚将军", nameEn: "General Ironcheeks", pantsId: "butt-iron",
-            desc: "轻击弹反，蓄力破甲", descEn: "Light taps bounce off; charged hits crack the armor", shortEn: "Bounce light taps, crack armor",
+            desc: "钢板裤，铛铛响", descEn: "Steel plates. Very clangy.",
             lines: ["铛！本将军的钢板裤岂是轻拍能破的！", "蓄力？！你这是要攻城啊！", "装甲在响，我的心也在响！", "轻点拍，铆钉会疼的！"],
             linesEn: ["CLANG! The General's steel plates laugh at light taps!", "Charging up?! Is this a siege?!", "My armor is ringing. So is my heart!", "Easy — the rivets have feelings too!"] },
           { id: "ninja",   emoji: "🥷", name: "忍者之臀", nameEn: "Ninja Buns", pantsId: "butt-ninja",
-            desc: "左右闪避，制造残影分身", descEn: "Dodges sideways and leaves an afterimage", shortEn: "Afterimage dodge",
+            desc: "神出鬼没", descEn: "Now you see him…",
             lines: ["你打中的，只是我的残影。", "忍者之臀，行踪成谜！", "左边？右边？猜猜看！", "烟雾弹我就不放了，省钱。"],
             linesEn: ["You hit only my afterimage.", "Ninja Buns: location unknown!", "Left? Right? Take a guess!", "I'll skip the smoke bomb. Budget cuts."] },
           { id: "jelly",   emoji: "🪼", name: "弹力牛丸", nameEn: "Bouncy Meatball", pantsId: "butt-jelly",
-            desc: "吸收攻击，积攒弹力后反弹", descEn: "Absorbs hits, stores bounce, then rebounds", shortEn: "Absorb & rebound",
+            desc: "Duang Duang 的", descEn: "Very bouncy.",
             lines: ["Duang~ 力道都被我存起来啦！", "我是牛丸，越打越弹！", "小心，我快弹回去了！", "果冻裤的弹性你不懂！"],
             linesEn: ["Boing~ I'm saving up all that force!", "I'm a meatball — the more you hit, the bouncier I get!", "Careful, I'm about to bounce back!", "You don't understand jelly-pants elasticity!"] },
           { id: "capital", emoji: "💰", name: "资本家之臀", nameEn: "Capitalist Buns", pantsId: "butt-capital",
-            desc: "偷取玩家分数，花钱恢复气势", descEn: "Steals your points and buys back guts", shortEn: "Steals points, buys guts",
+            desc: "金腰带，亮闪闪", descEn: "Shiny gold belt.",
             lines: ["这一下的分数，我先替你保管。", "金腰带不是白戴的！", "挨打也要讲商业模式！", "你的分数，就是我的气势储备金！"],
             linesEn: ["I'll hold onto those points for you.", "This gold belt isn't just for show!", "Even getting slapped needs a business model!", "Your points are my guts reserve fund!"] },
           { id: "magic",   emoji: "🧙", name: "魔法屁股", nameEn: "Magic Butt", pantsId: "butt-magic",
-            desc: "随机交换左右手，召唤元素护盾", descEn: "Swaps your hands and summons elemental shields", shortEn: "Swaps hands, elemental shields",
+            desc: "会变魔术", descEn: "Does magic tricks.",
             lines: ["左右互换，法力无边！", "星空法师裤，护盾自来！", "你以为你在打左边？天真！", "魔法不是免费的，但护盾是！"],
             linesEn: ["Left is right, magic is might!", "Starry wizard pants summon shields on their own!", "You think you're slapping the left? Naive!", "Magic isn't free, but the shield is!"] },
           { id: "frost",   emoji: "🧊", name: "极寒冰臀", nameEn: "Frozen Buns", pantsId: "butt-frost",
-            desc: "冻结道具，需要连续轻击解冻", descEn: "Freezes your weapon; rapid taps thaw it", shortEn: "Freezes weapon, tap to thaw",
+            desc: "凉飕飕的", descEn: "Chilly fellow.",
             lines: ["冷静。你的道具先冷静。", "冰晶装甲，零下十八度！", "冻住！不许打！", "解冻费我就不收了。"],
             linesEn: ["Calm down. Your weapon first.", "Ice-crystal armor: minus eighteen degrees!", "Freeze! No slapping!", "Thawing fee waived. You're welcome."] },
           { id: "king",    emoji: "👑", name: "共享额度之王", nameEn: "King of Shared Quotas", pantsId: "butt-king",
-            desc: "左右两瓣共享护盾，定期重置气势", descEn: "Both cheeks share one shield; guts quota resets", shortEn: "Shared shield, quota resets",
+            desc: "戴皇冠的屁股", descEn: "Wears a crown.",
             lines: ["左右两瓣，额度共享，童叟无欺！", "朕的气势额度，定期重置！", "皇冠在上，护盾在身！", "您的不满额度已与朕合并。"],
             linesEn: ["Both cheeks, one shared quota. Fair and square!", "My guts quota resets on schedule!", "Crown above, shield around!", "Your dissatisfaction quota has been merged with mine."] }
         ];
@@ -1767,7 +1690,6 @@
           return BUTTS[0];
         }
         function buttName(b) { return isEn() ? b.nameEn : b.name; }
-        function buttDesc(b) { return isEn() ? b.descEn : b.desc; }
         function weaponDef(id) {
           for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i];
           return WEAPONS[0];
@@ -1857,8 +1779,8 @@
                  "刚才那一下有点私人恩怨了吧？", "足下留情！足下留情！",
                  "这一脚，踢出了本赛季最佳成绩！"],
           swatter: ["我这么大一只你也下得去手？！", "你看清楚！我没有翅膀！",
-                    "全是格子！全是格子！", "你拍准一点，蚊子在旁边！",
-                    "我屁股上现在有一张Excel表格。"],
+                    "全是印子！全是印子！", "你拍准一点，蚊子在旁边！",
+                    "你这是给我盖章呢？！"],
           hammer: ["这不是儿童玩具吗？！", "谁往里面充的高压气体！",
                    "声音很可爱，伤害很实在。", "你是不是偷偷往里面灌水泥了？",
                    "我刚才好像听见了自己的回音。"],
@@ -1948,8 +1870,8 @@
                  "That one felt personal.", "Mercy! Show some mercy down there!",
                  "And that kick wins Play of the Season!"],
           swatter: ["I'm huge and you still went for it?!", "Look closely! I don't have wings!",
-                    "Grids! Grids everywhere!", "Aim better — the mosquito is over THERE!",
-                    "There's now a spreadsheet printed on my butt."],
+                    "Marks! Marks everywhere!", "Aim better — the mosquito is over THERE!",
+                    "Are you stamping me?!"],
           hammer: ["Isn't that a children's toy?!", "Who filled it with high-pressure gas?!",
                    "It sounds adorable. It does NOT feel adorable.", "Did you secretly fill that with concrete?!",
                    "I think I just heard my own echo."],
@@ -1996,43 +1918,43 @@
         /* ----- boss expansion data: buffs / combos / obstacles ----- */
         var BUFFS = [
           { id: "bee",    icon: "🐝", name: "小蜜蜂", nameEn: "Bee",    uses: 2, dur: 8000,
-            desc: "8秒自动追踪叮咬，每秒8点", descEn: "Auto-stings for 8s, 8 dmg/s",
+            desc: "放蜜蜂叮他！", descEn: "Send the bee!",
             line: "你怎么还叫外援？！", lineEn: "You brought backup?!" },
           { id: "iodine", icon: "🧴", name: "碘伏",   nameEn: "Iodine", uses: 2, dur: 10000,
-            desc: "10秒暴击伤害+100%", descEn: "Crit damage +100% for 10s",
+            desc: "边打边消毒", descEn: "Slap & disinfect",
             line: "你人还怪好的嘞！", lineEn: "How considerate of you!" },
           { id: "candy",  icon: "🍬", name: "跳跳糖", nameEn: "Candy",  uses: 2, dur: 10000,
-            desc: "10秒蓄力+80%，冷却减半", descEn: "Charge +80%, cooldown halved, 10s",
+            desc: "手速拉满！", descEn: "Turbo hands!",
             line: "你手上装马达了？！", lineEn: "Did you install a motor in your hand?!" },
           { id: "chili",  icon: "🌶️", name: "辣椒",   nameEn: "Chili",  uses: 2, dur: 10000,
-            desc: "10秒暴击概率+40%", descEn: "Crit chance +40% for 10s",
+            desc: "火辣辣！", descEn: "Extra spicy!",
             line: "你吃辣椒关我屁股什么事！", lineEn: "You ate the chili — why is MY butt paying?!" },
           { id: "ice",    icon: "🧊", name: "冰块",   nameEn: "Ice",    uses: 2, dur: 5000,
-            desc: "冻结5秒：障碍/反击/护罩/波动全停", descEn: "Freeze 5s: hazards, counters, shields & wave stop",
+            desc: "把他冻住！", descEn: "Freeze him!",
             line: "冷静的是我，为什么是我！", lineEn: "I'm the calm one — why am I frozen?!" },
           { id: "magnet", icon: "🧲", name: "磁铁",   nameEn: "Magnet", uses: 2, dur: 10000,
-            desc: "10秒攻击自动改道到无护盾无障碍的高伤格", descEn: "Slaps auto-aim to the best safe cell, 10s",
+            desc: "自动瞄准！", descEn: "Auto-aim!",
             line: "你开自瞄了吧？！", lineEn: "You turned on aim assist, didn't you?!" },
           { id: "coffee", icon: "☕", name: "浓缩咖啡", nameEn: "Coffee", uses: 2, dur: 0,
-            desc: "本阶段连击宽限延长至5秒", descEn: "Combo grace 5s for this phase",
+            desc: "精神抖擞！", descEn: "Wide awake!",
             line: "你今晚不睡了是吧！", lineEn: "You're not sleeping tonight, are you!" },
           { id: "garlic", icon: "🧄", name: "大蒜",   nameEn: "Garlic", uses: 2, dur: 6000,
-            desc: "沉默6秒：不能反击/护罩/障碍", descEn: "Silence 6s: no counters, shields or hazards",
+            desc: "熏得他闭嘴！", descEn: "Silence him!",
             line: "有话好好说，你别张嘴！", lineEn: "Let's talk — just don't open your mouth!" }
         ];
         var COMBOS = {
           firepower: { name: "火力全开", nameEn: "Full Firepower",
-            sub: "辣椒＋跳跳糖：期间伤害 +30%", subEn: "Chili + Candy: +30% damage while active" },
+            sub: "辣椒＋跳跳糖，辣到飞起！", subEn: "Chili + Candy — spicy turbo!" },
           friendly:  { name: "敌我不分", nameEn: "Friendly Fire",
             sub: "小蜜蜂在场还挥苍蝇拍？！", subEn: "Swatting while your own bee is out?!" },
           icefire:   { name: "冰火两重天", nameEn: "Ice & Fire",
-            sub: "冰块＋辣椒：冻结期间每秒10点冻伤", subEn: "Ice + Chili: 10 frost dmg/s while frozen" },
+            sub: "冰块＋辣椒，冰火两重天！", subEn: "Ice + Chili — hot and cold!" },
           medical:   { name: "医武双全", nameEn: "Doctor & Warrior",
-            sub: "皮带＋碘伏：暴击回怒气 +10", subEn: "Belt + Iodine: crits restore +10 rage" },
+            sub: "皮带＋碘伏，边打边消毒！", subEn: "Belt + Iodine — slap & disinfect!" },
           mother:    { name: "凌晨三点的母爱", nameEn: "3 A.M. Motherly Love",
-            sub: "双持拖鞋＋咖啡：连击宽限再 +2 秒", subEn: "Dual slippers + Coffee: combo grace +2s" },
+            sub: "双拖鞋＋咖啡，妈妈的爱！", subEn: "Dual slippers + Coffee — mom's love!" },
           cram:      { name: "九年义务教育速成班", nameEn: "Cram School Express",
-            sub: "戒尺＋跳跳糖：蓄力再快 50%", subEn: "Ruler + Candy: charge 50% faster" }
+            sub: "戒尺＋跳跳糖，学霸附体！", subEn: "Ruler + Candy — cram mode!" }
         };
         var OBSTACLE_KINDS = [
           { id: "cactus", icon: "🌵", name: "仙人掌", nameEn: "Cactus",
@@ -2147,98 +2069,38 @@
           });
           return found;
         }
-        function weakWord() { return L("弱点！！", "WEAK POINT!!"); }
-        function wallWord() { return L("震荡！", "SHOCKWAVE!"); }
+        function weakWord() { return L("嗷——！！！", "AAAH!!!"); }
+        function wallWord() { return L("咚！", "THUD!"); }
         function weakLine() {
           return pickFresh([
             L("嗷——！！正中心！你往哪儿戳呢！！", "AAAH——!! Dead center! Where are you poking?!"),
-            L("菊花一紧！！弱点被你找到了！！", "Cheeks clenched!! You found the weak point!!"),
+            L("菊花一紧！！你戳哪儿呢！！", "Cheeks clenched!! Watch where you're poking!!"),
             L("这一戳，灵魂都出窍了！！", "That poke knocked my soul loose!!")
           ]);
         }
         function wallLine() {
           return pickFresh([
-            L("打墙上了！震得我屁股发麻……", "You hit the wall! The shock rattled my cheeks..."),
-            L("墙：我招你惹你了？（震荡伤害）", "Wall: what did I do to you? (shockwave damage)"),
-            L("没打中屁股，但震荡也够受的！", "Missed the butt, but the shockwave still stings!")
+            L("打墙上了！屁股都震麻了……", "You hit the wall! My cheeks are rattling..."),
+            L("墙：我招你惹你了？！", "Wall: what did I do to you?!"),
+            L("没打中！但也够他受的！", "Missed! Still stings though!")
           ]);
         }
-        /* grid overlay: hidden normally, shown while charging (+brief
-           hold after release so the landed cell flash is readable) */
-        var gridCells = [], gridHoldUntil = 0, gridHideTimer = 0, gridAimKey = "";
-        (function buildGrid() {
-          var layer = $("gridLayer");
-          if (!layer) return;
-          for (var r = 0; r < GRID_N; r++) {
-            for (var c = 0; c < GRID_N; c++) {
-              var el = document.createElement("div");
-              var d = chebDist(c, r);
-              el.className = "grid-cell " + (d === 0 ? "center" : d === 1 ? "ring-inner" : "ring-outer");
-              if (d === 0) {
-                el.innerHTML = '<span class="weak-dot"></span>' +
-                  '<span class="weak-label" id="gridWeakLabel">弱点 ×2</span>';
-              }
-              layer.appendChild(el);
-              gridCells.push(el);
-            }
-          }
-        })();
-        function gridCellEl(cell) { return gridCells[cell.r * GRID_N + cell.c]; }
-        function refreshGrid() {
-          var layer = $("gridLayer");
-          if (!layer) return;
-          var on = (typeof channels !== "undefined" && channels &&
-                    (channels.single.active || channels.left.active || channels.right.active)) ||
-                   performance.now() < gridHoldUntil;
-          layer.classList.toggle("on", !!on);
-        }
-        function updateGridAim() {
-          var aims = [], glow = 0.3, dots = [null, null];
+        /* aim dots: a small ring at the touch point, nothing else */
+        function updateAimDots() {
+          var dots = [null, null];
           ["single", "left", "right"].forEach(function (name) {
             var ch = channels[name];
-            if (!ch.active) return;
-            var cell = ch.cell || defaultCell(name === "single" ? ch.side : name);
-            aims.push(cell.c + "," + cell.r);
-            if (ch.fromStage && ch.point) {
-              var aim = aimInfo(ch.point, true);
-              glow = Math.max(glow, Math.max(0.3, Math.min(1, 1 - aim.d / 0.9)));
-              dots[name === "right" ? 1 : 0] = aim;
-            }
+            if (!ch.active || !ch.fromStage || !ch.point) return;
+            dots[name === "right" ? 1 : 0] = ch.point;
           });
-          var layer = $("gridLayer");
-          if (layer) layer.style.setProperty("--weak-glow", glow.toFixed(2));
-          dots.forEach(function (aim, i) {
+          dots.forEach(function (point, i) {
             var dot = $("aimDot" + i);
             if (!dot) return;
-            if (!aim) { dot.classList.remove("on"); return; }
+            if (!point) { dot.classList.remove("on"); return; }
             dot.classList.add("on");
-            dot.style.left = aim.point.x * 100 + "%";
-            dot.style.top = aim.point.y * 100 + "%";
-            dot.querySelector(".aim-mul").textContent =
-              "×" + aim.mul.toFixed(2) + (aim.weak ? L(" 弱点", " WEAK") : "");
+            dot.style.left = point.x * 100 + "%";
+            dot.style.top = point.y * 100 + "%";
           });
-          var key = aims.join("|");
-          if (key !== gridAimKey) {
-            gridAimKey = key;
-            gridCells.forEach(function (el) { el.classList.remove("aim"); });
-            aims.forEach(function (k) {
-              var parts = k.split(",");
-              var el = gridCellEl({ c: +parts[0], r: +parts[1] });
-              if (el) el.classList.add("aim");
-            });
-          }
-          refreshGrid();
-        }
-        function flashGridCell(cell, aim) {
-          var el = gridCellEl(cell);
-          if (!el) return;
-          var cls = aim && aim.weak ? "flash-weak" : aim && aim.wall ? "flash-wall" : "flash-hit";
-          el.classList.add(cls);
-          gridHoldUntil = performance.now() + 420;
-          refreshGrid();
-          setTimeout(function () { el.classList.remove(cls); }, 300);
-          clearTimeout(gridHideTimer);
-          gridHideTimer = setTimeout(refreshGrid, 450);
         }
         /* magnet: reroute to the best safe aim point — highest
            falloff multiplier whose cell has no shield / king shield /
@@ -2279,7 +2141,6 @@
         function clearAttrVisuals() {
           $("cloneEl").classList.remove("on");
           $("kingShield").classList.remove("on", "cracked");
-          $("kingShieldLabel").classList.remove("on");
           $("frozenBadge").classList.remove("on");
           $("attrToast").classList.remove("on");
           ["weaponStageL", "weaponStageR"].forEach(function (id) { $(id).classList.remove("frozen"); });
@@ -2358,12 +2219,12 @@
                 ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.remove("frozen"); });
                 showAttrToast(L("🔥 解冻了！", "🔥 Thawed out!"));
                 return attrBlocked(p, side, w, L("解冻！", "THAWED!"),
-                  L("三下轻击解冻成功，继续抽！", "Three quick taps — thawed! Keep slapping!"), cell, aim);
+                  L("解冻了！继续抽！", "Thawed! Keep slapping!"), cell, aim);
               }
-              showAttrToast(L("❄️ 解冻中 " + attr.thawHits + "/3", "❄️ Thawing " + attr.thawHits + "/3"));
+              showAttrToast(L("❄️ 快化了…", "❄️ Almost thawed…"));
             }
             return attrBlocked(p, side, w, L("冻住了！", "FROZEN!"),
-              L("道具冻住了没伤害——连续轻击 3 下解冻！", "Frozen weapon, no damage — land 3 quick taps to thaw!"), cell, aim);
+              L("冻住了！！", "Frozen!!"), cell, aim);
           }
           if (id === "ninja" && cloneCoversCell(cell)) {
             attr.cloneUntil = 0;
@@ -2375,16 +2236,15 @@
             if (tier === "burst") {
               attr.kingShieldUntil = 0;
               $("kingShield").classList.remove("on", "cracked");
-              $("kingShieldLabel").classList.remove("on");
-              if (isBoss()) boss.shieldBreaks += 1;
+                  if (isBoss()) boss.shieldBreaks += 1;
               gate.mul *= 2; gate.crit = true;
               gate.word = L("破盾暴击！！", "SHIELD BREAK!!");
               setTimeout(breakSound, 120);
-              showAttrToast(L("👑 共享护盾击碎！", "👑 Shared shield shattered!"));
+              showAttrToast(L("👑 护盾碎了！", "👑 Shield shattered!"));
             } else {
               if (tier === "mid") $("kingShield").classList.add("cracked");
               return attrBlocked(p, side, w, L("格挡！", "BLOCKED!"),
-                L("共享护盾挡住了中心 3×3——蓄满击碎，或打墙边震荡！", "The shared shield covers the center 3x3 — full-charge to shatter, or shockwave off the wall!"), cell, aim);
+                L("挡住了！蓄满再抽！", "Blocked! Charge up and slap again!"), cell, aim);
             }
           }
           if (!isBoss() && id === "magic") {
@@ -2396,7 +2256,7 @@
                   covering.el.classList.add("shake");
                 }
                 return attrBlocked(p, side, w, L("格挡！", "BLOCKED!"),
-                  L("元素护罩格挡！打没被盖住的格子，或蓄满破盾！", "Elemental shield blocked it — slap an uncovered cell, or full-charge!"), cell, aim);
+                  L("挡住了！换个地方抽！", "Blocked! Slap somewhere else!"), cell, aim);
               } else if (tier === "mid") {
                 gate.mul *= 0.25;
                 covering.cracked = true;
@@ -2437,11 +2297,11 @@
                 attr.layers = 0;
                 attr.armorBrokenUntil = now + 8000;
                 gate.mul *= 1.5;
-                showAttrToast(L("💥 装甲碎裂！8 秒伤害 +50%", "💥 Armor shattered! +50% damage for 8s"));
+                showAttrToast(L("💥 装甲碎了！", "💥 Armor shattered!"));
                 say(buttLine(), true);
                 syncButtUI();
               } else {
-                showAttrToast(L("🛡️ 破甲 " + attr.layers + "/3", "🛡️ Armor crack " + attr.layers + "/3"));
+                showAttrToast(L("🛡️ 咔嚓…", "🛡️ Crack…"));
               }
             }
           }
@@ -2469,8 +2329,7 @@
           }
           if (state.mode === "3d" && s3()) s3().impact(100, 1.6, side);
           spawnFx(100, 0, L("🪼 反弹！！", "🪼 REBOUND!!"), side, { c: 2, r: 2 });
-          showAttrToast(L("🪼 弹力反弹！连击清零，疲软 5 秒伤害 +50%",
-            "🪼 Rebound! Combo reset — wobbly 5s, +50% damage"));
+          showAttrToast(L("🪼 弹回来了！！", "🪼 Rebound!!"));
           say(buttLine(), true);
           syncButtUI();
         }
@@ -2495,7 +2354,7 @@
           syncShieldDerived(sh);
           boss.shields.push(sh);
           createShieldEl(sh);
-          showAttrToast(icons[kind] + L(" 元素护盾占 2×2 格！打没被盖住的格子", " Elemental shield 2x2! Slap uncovered cells"));
+          showAttrToast(icons[kind] + L(" 护盾来了！", " Shield up!"));
           say(buttLine(), true);
         }
         setInterval(function () {
@@ -2523,8 +2382,7 @@
           if (attr.kingShieldUntil && attr.kingShieldUntil <= now) {
             attr.kingShieldUntil = 0;
             $("kingShield").classList.remove("on", "cracked");
-            $("kingShieldLabel").classList.remove("on");
-          }
+            }
           if (attr.frozenUntil && attr.frozenUntil <= now) {
             attr.frozenUntil = 0; attr.thawHits = 0;
             $("frozenBadge").classList.remove("on");
@@ -2560,7 +2418,7 @@
               ce.classList.add("on");
               spawnFx(30, 0, "💨", attr.cloneSide === "left" ? "right" : "left",
                 attr.cloneSide === "left" ? { c: 3, r: 2 } : { c: 1, r: 2 });
-              showAttrToast(L("🥷 残影占了" + (attr.cloneSide === "left" ? "左" : "右") + "侧格子！打本体或正中心", "🥷 Afterimage on the " + attr.cloneSide + "! Slap the body or center"));
+              showAttrToast(L("🥷 残影！别打错了！", "🥷 Afterimage! Don't slap the wrong one!"));
               tone("sine", 700, 1400, 0.14, 0.12);
             }
           }
@@ -2572,7 +2430,7 @@
               showAttrToast(L("🧙 左右手道具被交换了！", "🧙 Your hand weapons got swapped!"));
             } else {
               attr.swapUntil = now + 5000;
-              showAttrToast(L("🧙 左右映射互换 5 秒！点左打右", "🧙 Left/right flipped for 5s! Tap left, hit right"));
+              showAttrToast(L("🧙 左右反了！！", "🧙 Left and right flipped!!"));
               syncButtUI();
             }
             say(buttLine(), true);
@@ -2597,7 +2455,7 @@
               attr.nextFreezeAt = now + 10000;
               $("frozenBadge").classList.add("on");
               ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.add("frozen"); });
-              showAttrToast(L("🧊 道具被冻结了！连点轻击解冻", "🧊 Weapon frozen! Rapid taps to thaw"));
+              showAttrToast(L("🧊 冻住了！！", "🧊 Frozen!!"));
               say(buttLine(), true);
               tone("sine", 1568, 2093, 0.3, 0.14);
             }
@@ -2609,8 +2467,7 @@
               attr.nextKingShieldAt = now + 16000;
               $("kingShield").classList.add("on");
               $("kingShield").classList.remove("cracked");
-              $("kingShieldLabel").classList.add("on");
-              showAttrToast(L("👑 共享护盾盖住中心 3×3！蓄满击碎或打墙震荡", "👑 Shared shield covers center 3x3! Shatter it or hit the wall"));
+              showAttrToast(L("👑 护盾来了！", "👑 Shield up!"));
               say(buttLine(), true);
               tone("triangle", 523, 784, 0.25, 0.18);
             }
@@ -2618,8 +2475,8 @@
           if (id === "king" && now >= attr.nextQuotaAt) {
             attr.nextQuotaAt = now + 20000;
             healAttr(80, true);
-            showAttrToast(L("👑 气势额度重置 +80", "👑 Guts quota reset +80"));
-            say(L("您的气势额度已重置。", "Your guts quota has been reset."), false);
+            showAttrToast(L("👑 又支棱了！", "👑 He's back up!"));
+            say(L("朕又支棱起来了！", "The king rises again!"), false);
           }
           if (id === "capital" && now >= attr.nextCapitalAt) {
             attr.nextCapitalAt = now + 15000;
@@ -2627,8 +2484,8 @@
               var heal = Math.min(80, attr.stolen);
               attr.stolen -= heal;
               healAttr(heal, false);
-              showAttrToast(L("💰 他花钱买回了气势！+" + heal, "💰 He bought back his guts! +" + heal));
-              say(L("他花钱买回了气势！", "He bought back his guts!"), true);
+              showAttrToast(L("💰 他花钱买回了气势！", "💰 He bought back his guts!"));
+              say(L("有钱就是任性！", "Money talks!"), true);
             }
           }
         }, 200);
@@ -2680,7 +2537,7 @@
           b.type = "button"; b.className = "butt-btn"; b.dataset.butt = bt.id;
           b.setAttribute("aria-pressed", bt === state.butt ? "true" : "false");
           b.innerHTML = '<span class="butt-emoji">' + bt.emoji + '</span><span class="butt-meta">' +
-            '<span class="butt-name"></span><span class="butt-desc"></span></span>';
+            '<span class="butt-name"></span></span>';
           b.addEventListener("click", function () {
             if (isBoss()) { blip(300); return; }
             setButt(bt, true); blip(700); closeDrawer();
@@ -2692,7 +2549,7 @@
           b.type = "button"; b.className = "tool-btn"; b.dataset.weapon = w.id;
           b.setAttribute("aria-pressed", w === state.weapon ? "true" : "false");
           b.innerHTML = '<span class="slot-tag"></span><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#w-' + w.id + '"/></svg>' +
-            '<span class="tname">' + wName(w) + '</span><span class="tword">' + wWord(w) + ' · ' + w.base + L('分起', ' pts+') + '</span>';
+            '<span class="tname">' + wName(w) + '</span><span class="tword">' + wWord(w) + '</span>';
           b.addEventListener("click", function () {
             setWeapon(w); blip(660);
             if (state.handMode === "single") closeDrawer();
@@ -2716,7 +2573,7 @@
           var bt = state.butt, bp = buttPantsOf(bt);
           $("buttBadge").textContent = bt.emoji;
           $("stage").dataset.butt = bt.id;
-          var info = bt.emoji + " " + buttName(bt) + " · " + (isEn() ? (bt.shortEn || bt.descEn) : bt.desc);
+          var info = bt.emoji + " " + buttName(bt);
           if (attr.swapUntil > performance.now()) info += L(" · ⇄ 左右交换中！", " · ⇄ hands swapped!");
           if (bt.id === "iron" && attr.armorBrokenUntil > performance.now()) info += L(" · 💥 装甲碎裂中！", " · 💥 armor shattered!");
           if (bt.id === "jelly" && attr.jellyWeakUntil > performance.now()) info += L(" · 🫠 疲软期！", " · 🫠 wobbly phase!");
@@ -2732,16 +2589,14 @@
           document.querySelectorAll(".butt-btn").forEach(function (b) {
             var def = buttDef(b.dataset.butt);
             b.querySelector(".butt-name").textContent = buttName(def);
-            b.querySelector(".butt-desc").textContent = buttDesc(def);
             b.setAttribute("aria-pressed", def.id === bt.id ? "true" : "false");
             b.disabled = isBoss();
           });
           $("buttsNote").textContent = isBoss()
-            ? L("Boss 战的屁股每局随机，自由模式才能任选", "Boss butts are random each run — pick freely in free mode")
-            : L("自由模式任选一款屁股，属性立刻生效", "Pick any butt in free mode — powers apply instantly");
+            ? L("这局就他了！", "This run, it's him!")
+            : L("挑一颗屁股！", "Pick a butt!");
           $("cloneName").textContent = L("残影", "Afterimage");
-          $("kingShieldLabel").textContent = L("👑 共享护盾盖住中心3×3 · 蓄满击碎！", "👑 Shared shield covers center 3x3 · full-charge to shatter!");
-          $("frozenBadge").textContent = L("❄️ 道具冻住了！连点轻击解冻", "❄️ Weapon frozen! Tap fast to thaw");
+          $("frozenBadge").textContent = L("❄️ 冻住了！", "❄️ Frozen!");
         }
         function setButt(bt, announce) {
           state.butt = bt;
@@ -2756,7 +2611,7 @@
           if (s3()) s3().setPants(p.id);
           resetAttr();
           syncButtUI();
-          if (announce) say(bt.emoji + " " + buttName(bt) + L(" 登场！", " has entered! ") + buttDesc(bt), true);
+          if (announce) say(bt.emoji + " " + buttName(bt) + L(" 登场！", " has entered!"), true);
         }
         function syncWeaponSides() {
           ["left", "right"].forEach(function (side) {
@@ -2787,10 +2642,9 @@
           $("slotLeftBtn").setAttribute("aria-pressed", state.activeSlot === "left" ? "true" : "false");
           $("slotRightBtn").setAttribute("aria-pressed", state.activeSlot === "right" ? "true" : "false");
           $("toolsNote").textContent = isBoss()
-            ? (dbl ? L("本局只带了这 2 件武器，左右手从里面装（可以装同一件）", "Only these 2 weapons this run — equip either hand (same one twice is fine)")
-                   : L("本局只带了这 2 件武器，只能在这 2 件间切换", "Only these 2 weapons this run — switch between them"))
-            : dbl ? L("先点左手/右手槽位，再挑道具（左右可以不一样）", "Pick a left/right slot, then a weapon (they can differ)")
-            : L("挑一件顺手的家伙，点选就开抽", "Pick a weapon and start slapping");
+            ? L("就这 2 件，换着抽！", "Just these two — swap away!")
+            : dbl ? L("左手右手，各挑一件", "One for each hand")
+            : L("挑一件顺手的！", "Pick a weapon!");
           var current = dbl ? weaponForSide(state.activeSlot) : state.weapon;
           document.querySelectorAll(".tool-btn").forEach(function (b) {
             b.style.display = isBoss() && state.weaponLoadout.indexOf(b.dataset.weapon) < 0 ? "none" : "";
@@ -2805,10 +2659,8 @@
           });
           $("chargeZone").classList.toggle("double", dbl);
           $("chargeHint").innerHTML = dbl
-            ? L("<b>左手按左半边、右手按右半边，松手双抽！</b>越靠中心越疼", "<b>Left hand on the left half, right hand on the right — release to double-slap!</b> Closer to center hurts more")
-            : L("<b>按住墙面蓄力，松手抽！</b>点哪打哪，越靠中心越疼", "<b>Hold right on the wall to charge, release to slap!</b> Aim anywhere — closer to center hurts more");
-          $("stageHint").textContent = isBoss() ? bossHintText()
-            : dbl ? L("双手各瞄各的 · 越靠正中心伤害越高，中心×2！", "Each hand aims its own spot · closer to center = more damage, dead center x2!") : L("点哪打哪 · 越靠正中心伤害越高，中心×2！", "Tap where you slap · closer to center = more damage, dead center x2!");
+            ? L("<b>双手一起按，松手双抽！</b>", "<b>Both hands down — release to double-slap!</b>")
+            : L("<b>按住墙面蓄力，松手抽！</b>", "<b>Hold the wall to charge, release to slap!</b>");
           if (s3()) s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, state.singleSide);
           syncWeaponSides();
         }
@@ -2963,7 +2815,6 @@
             resetAttr();
             syncButtUI();
             clearCombo();
-            $("stageHint").classList.toggle("gone", state.hits > 0);
           }
           syncWeaponsUI();
           renderStats(false);
@@ -2973,23 +2824,22 @@
         function renderLoadout() {
           var bt = state.butt;
           $("lrEmoji").textContent = bt.emoji;
-          $("lrK").textContent = L("本局随机屁股", "This run's random butt");
+          $("lrK").textContent = L("本局屁股", "This run's butt");
           $("lrName").textContent = buttName(bt);
-          $("lrDesc").textContent = buttDesc(bt);
           $("lrPants").textContent = L("自带裤子：", "Signature pants: ") + pName(buttPantsOf(bt));
           $("loadoutTitle").textContent = L("⚔️ 入场配装", "⚔️ Loadout");
           $("loadoutWeaponNote").textContent = L(
-            "选 2 件武器携带入场，局内只能在这 2 件间切换（已选 " + state.weaponLoadout.length + "/2）",
-            "Pick 2 weapons to bring — in the fight you can only switch between these (" + state.weaponLoadout.length + "/2 picked)");
+            "挑 2 件武器（" + state.weaponLoadout.length + "/2）",
+            "Pick 2 weapons (" + state.weaponLoadout.length + "/2)");
           $("loadoutNote").textContent = L(
-            "针对这颗屁股挑 2 件增益携带入场，每件本局可用 2 次（已选 " + state.loadout.length + "/2）",
-            "Pick 2 buff items to bring against this butt — 2 uses each (" + state.loadout.length + "/2 picked)");
+            "挑 2 件增益（" + state.loadout.length + "/2）",
+            "Pick 2 items (" + state.loadout.length + "/2)");
           $("loadoutBackBtn").textContent = L("返回", "Back");
           $("loadoutRandomBtn").textContent = L("🎲 随机配装", "🎲 Random loadout");
           var ready = state.loadout.length === 2 && state.weaponLoadout.length === 2;
           $("loadoutEnterBtn").textContent = ready
             ? L("入场讨伐！", "Enter the fight!")
-            : L("武器和增益都选满 2 件", "Pick 2 weapons + 2 items");
+            : L("选满再入场", "Pick 2 + 2 first");
           $("loadoutEnterBtn").disabled = !ready;
           var wgrid = $("loadoutWeapons");
           wgrid.innerHTML = "";
@@ -3009,7 +2859,7 @@
               else {
                 blip(300);
                 $("loadoutWeaponNote").textContent = L(
-                  "武器也只能携带 2 件！先取消一件再换。", "Only 2 weapons allowed! Unpick one first.");
+                                      "只能带 2 件！先取消一件。", "Only 2! Unpick one first.");
                 return;
               }
               renderLoadout();
@@ -3035,7 +2885,7 @@
               else {
                 blip(300);
                 $("loadoutNote").textContent = L(
-                  "只能携带 2 件！先取消一件再换。", "Only 2 items allowed! Unpick one first.");
+                                    "只能带 2 件！先取消一件。", "Only 2! Unpick one first.");
                 return;
               }
               renderLoadout();
@@ -3199,11 +3049,6 @@
           $("coverBest").textContent = isEn()
             ? "Best " + state.best + " · Combo ×" + state.bestCombo + " · " + state.hits + " slaps"
             : "最高分 " + state.best + " · 最高连击 ×" + state.bestCombo + " · 挨打 " + state.hits + " 次";
-          var comboBonusPct = Math.round((comboDamageMul() - 1) * 100);
-          var graceLabel = L("连击宽限", "Combo grace");
-          if (isBoss() && graceMs() > COMBO_GRACE_MS) graceLabel += " " + (graceMs() / 1000) + "s";
-          if (comboBonusPct > 0) graceLabel += L(" · 伤害+", " · DMG +") + comboBonusPct + "%";
-          $("comboGraceLabel").textContent = graceLabel;
           updateRageUI();
           var fill = $("momentumFill"), track = $("momentumTrack"), badge = $("layerBadge");
           if (isBoss()) {
@@ -3442,7 +3287,7 @@
             butt.style.transform = "";
           }
           if (state.mode === "3d" && s3()) s3().setCharges(pL, pR);
-          updateGridAim();
+          updateAimDots();
         }
         function chargeTick() {
           chargeRAF = 0;
@@ -3525,8 +3370,6 @@
           }
           var w = state.handMode === "double" ? weaponForSide(name) : state.weapon;
           endChannel(ch);
-          flashGridCell(cell, aim);
-          if (!isBoss()) $("stageHint").classList.add("gone");
           if (name === "single") {
             state.singleSide = side;
             state.nextSide = side === "left" ? "right" : "left";
@@ -3603,7 +3446,7 @@
                   syncWeaponSides();
                 }
               }
-              updateGridAim();
+              updateAimDots();
             });
           }
           el.addEventListener("pointerup", function (e) {
@@ -3912,7 +3755,7 @@
             var bonus = 300;
             state.score += bonus;
             state.best = Math.max(state.best, state.score);
-            say(isEn() ? "I give up! Stop slapping! (Bonus +" + bonus + " pts)" : "我认怂！别抽了！（奖励 +" + bonus + " 分）", true);
+            say(L("我认怂！别抽了！！", "I give up! Stop slapping!!"), true);
             setTimeout(function () {
               if (performance.now() - state.lastHitAt > 1600) say(L("……我又支棱起来了，再来啊！", "...I've recovered. Come at me again!"), false);
             }, 2600);
@@ -3927,11 +3770,6 @@
         }
 
         /* ================= BOSS MODE LOGIC ================= */
-        function bossHintText() {
-          if (boss.phase === 1) return L("嘴硬期：红叹号停手 · 越靠正中心伤害越高！", "All Talk: red ! = stop · closer to center = more damage!");
-          if (boss.phase === 2) return L("动摇期：护罩占2×2格会挪动，打没被盖住的格子！", "Let's Negotiate: shields cover 2x2 cells and slide around — slap uncovered cells!");
-          return L("强撑期：盯住气势低谷，越靠中心打得越狠！", "Last Cheeks Standing: watch the dip — closer to center hits harder!");
-        }
         function sayBossLine(yell) {
           var line = pickFresh(bossLines()[boss.phase]);
           boss.lastLine = line;
@@ -3996,13 +3834,11 @@
           resetAttr();
           syncButtUI();
           clearCombo(); state.lastHitAt = 0;
-          $("stageHint").classList.remove("gone");
-          $("stageHint").textContent = bossHintText();
-          say(state.butt.emoji + " " + buttName(state.butt) + L(" 登场！", " has entered! ") + buttDesc(state.butt), false);
+          say(state.butt.emoji + " " + buttName(state.butt) + L(" 登场！", " has entered!"), false);
           if (withBanner) {
             boss.locked = true;
             showBanner(L("第一阶段——你能奈我何？", "Phase 1 — That All You Got?"),
-              L("嘴硬期 · 小心屁股反击：冒出红色叹号立刻停手，熬过去就有破绽！", "All Talk · Beware the counter: red ! means stop, survive it for an opening!"), 1500);
+              L("嘴硬期 · 红叹号就停手！", "All Talk · Red ! means stop!"), 1500);
             bannerSound();
             bossTimer(function () { boss.locked = false; renderStats(false); }, 1500);
           }
@@ -4072,16 +3908,15 @@
           if (next === 2) {
             spawnShields();
             showBanner(L("第二阶段——咱们可以谈谈！", "Phase 2 — Let's Talk!"),
-              L("动摇期 · 护罩占 2×2 格还会挪动：打没被盖住的格子，或蓄满力击碎护罩！", "Let's Negotiate · Shields cover 2x2 cells and slide around: slap uncovered cells, or full-charge to shatter them!"), 1600);
+              L("动摇期 · 他开始谈条件了！", "Let's Negotiate · He's ready to talk!"), 1600);
           } else {
             $("shieldLayer").innerHTML = ""; boss.shields = [];
             boss.waveMax = WAVE_MAX_START; boss.waveValue = WAVE_MAX_START; boss.wasKillable = false;
             showBanner(L("第三阶段——最后的倔强", "Phase 3 — The Last Stand"),
-              L("强撑期 · 气势像心电图一样波动，抓住低谷一击击破！打不破也会压低波动上限。", "Last Cheeks Standing · His guts swing like a heartbeat — strike at the dip! Every hit lowers the ceiling."), 1600);
+              L("强撑期 · 他快撑不住了！", "Last Cheeks Standing · He's almost done!"), 1600);
           }
           bannerSound();
           sayBossLine(true);
-          $("stageHint").textContent = bossHintText();
           renderStats(true);
           bossTimer(function () {
             boss.locked = false;
@@ -4135,7 +3970,7 @@
             $("vulnLabel").classList.add("on");
             $("vulnRing").classList.add("on");
             tone("sine", 880, 1320, 0.2, 0.22);
-            say(L("它绷累了——破绽！下一击伤害翻倍！", "He's tired of clenching — opening! Next hit deals double!"), true);
+            say(L("破绽！快抽！！", "Opening! Slap now!!"), true);
             bossTimer(function () {
               if (vid !== vulnSeq) return;
               boss.vulnUntil = 0;
@@ -4234,7 +4069,7 @@
             syncShieldDerived(sh);
             sh.cracked = false; sh.alive = true;
             createShieldEl(sh);
-            say(L("护罩又补上了！打没被盖住的格子！", "Shield's back! Slap an uncovered cell!"), false);
+            say(L("护罩又补上了！", "Shield's back!"), false);
           }, 3400 + Math.random() * 1800);
         }
         /* shields slide one cell at a time between inner/outer cells */
@@ -4395,7 +4230,7 @@
             playHit(w.sound, 30);
             clangSound();
             spawnDamageNumber(0, side, 30, false, true, cell, aim);
-            say(L("被弹飞了！红色叹号时要停手——连击清零，怒气 -15！", "Bounced off! Red ! means stop — combo reset, rage -15!"), true);
+            say(L("被弹飞了！！", "Bounced off!!"), true);
             renderStats(true);
             return;
           }
@@ -4409,8 +4244,7 @@
               cell = aim.cell;
               if (cell.c !== 2) side = cell.c < 2 ? "left" : "right";
               if (state.handMode === "single") state.singleSide = side;
-              flashGridCell(cell, aim);
-              spawnFx(40, 0, L("🧲 改道！", "🧲 Rerouted!"), side, cell, aim);
+                  spawnFx(40, 0, L("🧲 改道！", "🧲 Rerouted!"), side, cell, aim);
               tone("sine", 520, 1040, 0.16, 0.18);
             }
           }
@@ -4462,7 +4296,7 @@
               covering.el.classList.add("shake");
             }
             clangSound();
-            say(L("护罩格挡！轻拍打不穿——打没被盖住的格子，或蓄满破盾！", "Shield blocked it! Light taps won't break through — slap an uncovered cell, or full-charge!"), true);
+            say(L("挡住了！蓄满再抽！", "Blocked! Charge up and slap again!"), true);
             renderStats(false);
             return;
           }
@@ -4487,14 +4321,14 @@
             $("vulnLabel").classList.remove("on");
             $("vulnRing").classList.remove("on");
             word = L("破绽暴击！！", "OPENING CRIT!!");
-            special = L("破绽命中！伤害翻倍，疼得他直哆嗦！", "Opening hit! Double damage — he's trembling!");
+            special = L("疼得他直哆嗦！！", "He's trembling!!");
           }
           if (covering && tier === "mid") {
             dmg *= 0.25;
             covering.cracked = true;
             if (covering.el) covering.el.classList.add("cracked");
             word = L("裂纹！", "CRACKED!");
-            special = L("护罩裂了！只吃到 25% 伤害——蓄满能直接击碎！", "Shield cracked! Only 25% damage got through — full charge shatters it!");
+            special = L("护罩裂了！！", "Shield cracked!!");
           } else if (covering && tier === "burst") {
             dmg *= critMul;
             critHit = true;
@@ -4509,7 +4343,7 @@
               }
             } else scheduleShieldRespawn(covering);
             word = L("破盾暴击！！", "SHIELD BREAK!!");
-            special = L("护罩击碎！200% 暴击伤害，漂亮！", "Shield shattered! 200% crit damage, beautiful!");
+            special = L("护罩击碎！漂亮！！", "Shield shattered! Beautiful!!");
             setTimeout(breakSound, 120);
           }
 
@@ -4577,7 +4411,7 @@
             boss.waveMax = boss.waveMax > 300 ? 300 : boss.waveMax > 200 ? 200 : 120;
             if (special) say(special, true);
             else if (boss.phaseHits % 2 === 0) {
-              say(isEn() ? "Not broken yet, but the ceiling is down to " + boss.waveMax + "! The dip is getting easier to catch!" : "没击破，但波动上限压到 " + boss.waveMax + " 了！低谷越来越好抓！", true);
+              say(L("他快撑不住了！！", "He's almost done!!"), true);
             } else sayOrdinary({ weapon: w, crit: critHit || p >= 83, heavy: p > 66, side: side });
             renderStats(true);
             return;
@@ -4664,7 +4498,7 @@
             ], { duration: 320, easing: "ease-out" });
           }
           if (state.mode === "3d" && s3()) s3().swing(w.id, 24, 220, side);
-          spawnFx(18, 0, L("挥空！冷却中…", "Whiff! Cooling down…"), side, defaultCell(side));
+          spawnFx(18, 0, L("挥空！！", "Whiff!!"), side, defaultCell(side));
         }
         /* ----- buff bar ----- */
         function buildBuffBar() {
@@ -4691,7 +4525,7 @@
             var active = now < st.until;
             b.querySelector(".buff-name").textContent = isEn() ? d.nameEn : d.name;
             b.querySelector(".buff-count").textContent = "×" + st.left;
-            b.title = (isEn() ? d.nameEn : d.name) + "：" + (isEn() ? d.descEn : d.desc);
+            b.title = isEn() ? d.nameEn : d.name;
             b.setAttribute("aria-label", b.title);
             b.classList.toggle("active", active);
             b.classList.toggle("spent", st.left <= 0 && !active);
@@ -5139,14 +4973,13 @@
           setText("coverSub", "讨厌的人卡墙里了！快来扇他的屁股解恨！", "That person you hate is stuck in a wall! Come slap that butt!");
           setText("startBtn", "开始抽！", "Start Slapping!");
           setText("bossBtnText", "Boss讨伐", "Boss Fight");
-          setText("bossBtnSmall", "随机屁股 · 2武器+2增益", "Random butt · 2 weapons + 2 items");
+          setText("bossBtnSmall", "抽到他认怂！", "Slap him silly!");
           setText("noteUpload", "上传一张照片！", "Upload a photo!");
           setText("noteName", "取一个名字！", "Give him a name!");
           setText("note3d", "还有一个不太好看的3D版本。", "There's also a not-very-pretty 3D version.");
-          setText("coverBigline", "可以装饰屁股和选择道具！", "Dress up the butt & pick your weapon!");
           $("coverInfo").innerHTML = isEn()
-            ? "How to play: tap the ball at bottom-right to pick weapons, pants and butts — one hand or two. Hold right on the wall to charge, release to slap — aim anywhere: damage falls off smoothly with distance from the butt's center — dead center is the weak point (200%, always crit), near center ~150%, the butt's edge 100%, and the far wall only 35% shockwave. A 5x5 grid governs occupancy: shields cover 2x2 cells and slide around, hazards occupy 1 cell. \u201cStart Slapping\u201d is free-form (pick any of 8 butts, powers included); \u201cBoss Fight\u201d reveals a random butt, you bring exactly 2 weapons and 2 buff items (2 uses each), then fight through 3 phases.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
-            : "玩法：点右下角小球选道具、换裤子、换屁股，单手双手都能打。直接按住墙面蓄力、松手就扇，点哪打哪；伤害按离屁股中心的距离连续衰减：正中心是弱点（200% 必暴击），近中心约 150%，屁股边缘 100%，墙边只有 35% 震荡。舞台另有 5×5 格子管占位：护罩占 2×2 格还会挪动，障碍物占 1 格。「开始抽」是自由解气（8 款屁股任选，属性生效），「Boss讨伐」先揭晓随机屁股、只能携带 2 件武器和 2 件增益（每件用 2 次），再过三阶段。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
+            ? "Hold the wall to charge, release to slap! Tap the ball at bottom-right for weapons and pants.<small>A purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere.</small>"
+            : "按住墙面蓄力，松手抽！点右下角小球换道具和裤子。<small>纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。</small>";
           document.querySelectorAll(".brand-label").forEach(function (el) {
             el.textContent = L("坏蛋牌", "BAD GUY");
             el.setAttribute("font-size", isEn() ? "9" : "15");
@@ -5157,9 +4990,8 @@
           setText("scoreLbl", "分数", "Score");
           setText("comboLbl", "连击", "Combo");
           setText("counterLabel", "屁股绷紧了——停手！！", "Cheeks clenched — STOP!!");
-          setText("vulnLabel", "破绽！下一击伤害 ×2", "Opening! Next hit ×2 damage");
+          setText("vulnLabel", "破绽！", "Opening!");
           setText("killNow", "就是现在！！！", "NOW!!!");
-          setText("gridWeakLabel", "弱点 ×2", "WEAK ×2");
           setText("powerLightLabel", "轻拍", "Tap");
           setText("powerMidLabel", "使劲", "Hard");
           setText("powerHeavyLabel", "爆表", "MAX");
@@ -5171,7 +5003,7 @@
           setText("tabButts", "屁股", "Butts");
           setText("slotKL", "左手道具", "Left weapon");
           setText("slotKR", "右手道具", "Right weapon");
-          setText("pantsNote", "装饰裤子覆盖自带花纹，徽章和属性保留", "Decoration pants cover the pattern; badge & powers stay");
+          setText("pantsNote", "给屁股换条裤子！", "New pants for the butt!");
           setText("randomPantsBtn", "随机换一条", "Random pair");
           setText("bossCardTitle", "彻底认怂！", "Total Surrender!");
           setText("bsKScore", "总分", "Total score");
@@ -5222,7 +5054,7 @@
           setAria("enemyBar", "讨厌的人信息", "Info about that person");
           setAria("avatarFrame", "点击更换头像", "Tap to change avatar");
           setAria("enemyName", "他的名字", "His name");
-          setAria("stage", "主舞台：点哪打哪，越靠正中心伤害越高，正中心是弱点，按住蓄力松手抽打", "Main stage: tap where you slap, closer to center deals more damage, dead center is the weak point, hold to charge and release");
+          setAria("stage", "主舞台：按住蓄力，松手抽打", "Main stage: hold to charge, release to slap");
           setAria("fab", "打开道具和裤子菜单", "Open weapons and pants menu");
           setAria("drawer", "道具和裤子菜单", "Weapons and pants menu");
           setAria("handToggle", "单手打还是双手打", "One hand or two hands");
@@ -5245,7 +5077,7 @@
             var w = WEAPONS.filter(function (x) { return x.id === b.dataset.weapon; })[0];
             if (!w) return;
             b.querySelector(".tname").textContent = wName(w);
-            b.querySelector(".tword").textContent = wWord(w) + " · " + w.base + L("分起", " pts+");
+            b.querySelector(".tword").textContent = wWord(w);
           });
           /* dynamic labels + stateful text */
           statusKey = "";
@@ -5257,9 +5089,9 @@
           if (!boss.settleSecs) $("bsTime").textContent = "0" + L("秒", "s");
           if ($("phaseBanner").classList.contains("on")) {
             var banners = {
-              1: [L("第一阶段——你能奈我何？", "Phase 1 — That All You Got?"), L("嘴硬期 · 小心屁股反击：冒出红色叹号立刻停手，熬过去就有破绽！", "All Talk · Beware the counter: red ! means stop, survive it for an opening!")],
-              2: [L("第二阶段——咱们可以谈谈！", "Phase 2 — Let's Talk!"), L("动摇期 · 护罩占 2×2 格还会挪动：打没被盖住的格子，或蓄满力击碎护罩！", "Let's Negotiate · Shields cover 2x2 cells and slide around: slap uncovered cells, or full-charge to shatter them!")],
-              3: [L("第三阶段——最后的倔强", "Phase 3 — The Last Stand"), L("强撑期 · 气势像心电图一样波动，抓住低谷一击击破！打不破也会压低波动上限。", "Last Cheeks Standing · His guts swing like a heartbeat — strike at the dip! Every hit lowers the ceiling.")]
+              1: [L("第一阶段——你能奈我何？", "Phase 1 — That All You Got?"), L("嘴硬期 · 红叹号就停手！", "All Talk · Red ! means stop!")],
+              2: [L("第二阶段——咱们可以谈谈！", "Phase 2 — Let's Talk!"), L("动摇期 · 他开始谈条件了！", "Let's Negotiate · He's ready to talk!")],
+              3: [L("第三阶段——最后的倔强", "Phase 3 — The Last Stand"), L("强撑期 · 他快撑不住了！", "Last Cheeks Standing · He's almost done!")]
             };
             $("pbTitle").textContent = banners[boss.phase][0];
             $("pbSub").textContent = banners[boss.phase][1];
