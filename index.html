@@ -167,6 +167,33 @@
       .tb-btn.muted { color: #b9a48c; text-decoration: line-through; }
       .tb-btn.tb-mode { font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1rem; }
       .tb-btn.tb-mode.is-3d { background: #7fd8d2; }
+      .tb-btn.tb-praise {
+        width: auto; border-radius: 999px; padding: 0 12px; gap: 3px;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(180deg,#ffd3e2,#ffabc7); color: #a12b57;
+        font-family: "ZCOOL KuaiLe", sans-serif; font-size: .92rem;
+        animation: praiseBreatheSoft 2.6s ease-in-out infinite;
+      }
+      @keyframes praiseBreatheSoft {
+        0%,100% { transform: scale(1); box-shadow: 0 3px 0 rgba(58,36,24,.8), 0 0 0 0 rgba(231,84,140,.45); }
+        50% { transform: scale(1.06); box-shadow: 0 4px 0 rgba(58,36,24,.8), 0 0 0 9px rgba(231,84,140,0); }
+      }
+      .game-praise-panel {
+        position: absolute; top: 58px; right: 10px; z-index: 55;
+        width: min(320px, calc(100% - 20px)); text-align: center;
+        background: #fff0f5; border: 3px dashed #e7548c; border-radius: 18px;
+        box-shadow: 0 8px 0 rgba(58,36,24,.55); padding: 16px 16px 13px;
+        animation: cardPop .3s cubic-bezier(.2,1.5,.4,1);
+      }
+      .game-praise-panel[hidden] { display: none; }
+      .gpp-close {
+        position: absolute; top: 4px; right: 8px; border: 0; background: none;
+        font-size: 1.35rem; font-weight: 900; color: #a12b57; line-height: 1; padding: 4px 6px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .tb-btn.tb-praise { animation: none !important; }
+        .game-praise-panel { animation: none !important; }
+      }
       .enemy-bar {
         flex: 0 0 auto; height: 124px; display: flex; gap: 10px; align-items: stretch; background: #fffdf4;
         border: 3px solid #3a2418; border-radius: 18px; box-shadow: 0 4px 0 rgba(58,36,24,.85); padding: 8px 10px;
@@ -674,6 +701,41 @@
       .boss-btns button:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(58,36,24,.9); }
       #forgiveBtn { background:linear-gradient(180deg,#8fe3a8,#58c472); color:#173d22; }
       #againBtn { background:linear-gradient(180deg,#ff6b4a,#e33f2e); color:#fff; text-shadow:0 2px 0 rgba(58,36,24,.35); }
+      .boss-share { margin:16px 0 6px; display:flex; flex-direction:column; align-items:center; gap:13px; }
+      #saveCardBtn {
+        width:100%; border:3.5px solid #3a2418; border-radius:18px; padding:11px 6px;
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.18rem; color:#5b3200;
+        background:linear-gradient(180deg,#ffe066,#f5b90d); box-shadow:0 5px 0 rgba(58,36,24,.9);
+      }
+      #saveCardBtn:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(58,36,24,.9); }
+      #saveCardBtn:disabled { opacity:.65; }
+      .praise-btn {
+        border:3.5px solid #3a2418; border-radius:999px; padding:8px 26px;
+        font-family:"ZCOOL KuaiLe",sans-serif; font-size:1.12rem; color:#fff;
+        background:linear-gradient(180deg,#ff8fb5,#e7548c);
+        text-shadow:0 2px 0 rgba(58,36,24,.35);
+        animation:praiseBreathe 2.2s ease-in-out infinite;
+      }
+      @keyframes praiseBreathe {
+        0%,100% { transform:scale(1); box-shadow:0 4px 0 rgba(58,36,24,.9), 0 0 0 0 rgba(231,84,140,.5); }
+        50% { transform:scale(1.08); box-shadow:0 6px 0 rgba(58,36,24,.9), 0 0 0 13px rgba(231,84,140,0); }
+      }
+      .praise-btn:active { transform:scale(.97); }
+      .praise-box {
+        width:100%; background:#fff0f5; border:3px dashed #e7548c; border-radius:18px;
+        padding:14px 14px 12px; animation:cardPop .3s cubic-bezier(.2,1.5,.4,1);
+      }
+      .praise-link {
+        display:inline-block; background:#14171a; color:#fff; text-decoration:none;
+        border:3px solid #3a2418; border-radius:999px; padding:9px 22px;
+        font-weight:900; font-size:1rem; box-shadow:0 4px 0 rgba(58,36,24,.9);
+      }
+      .praise-link:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(58,36,24,.9); }
+      .praise-line { margin:12px 2px 2px; font-weight:700; color:#7a2b4d; line-height:1.65; font-size:.98rem; }
+      @media (prefers-reduced-motion: reduce) {
+        .praise-btn { animation:none !important; }
+        .praise-box { animation:none !important; }
+      }
       @media (prefers-reduced-motion: reduce) {
         .shield,.counter-mark,.vuln-label,.kill-now,.avatar-frame .sweat i { animation:none !important; }
         .soul-wrap.rising { animation-duration:.01s; }
@@ -849,6 +911,7 @@
       html[lang="en"] .cover-title, html[lang="en"] .start-btn, html[lang="en"] .boss-btn,
       html[lang="en"] .cover-bigline, html[lang="en"] .bubble, html[lang="en"] .charge-status,
       html[lang="en"] .boss-card h2, html[lang="en"] .boss-btns button, html[lang="en"] .kill-now,
+      html[lang="en"] #saveCardBtn, html[lang="en"] .praise-btn, html[lang="en"] .tb-praise,
       html[lang="en"] .fx-word, html[lang="en"] .fx-score, html[lang="en"] .badge .v,
       html[lang="en"] .mode-toggle .mode-now, html[lang="en"] .phase-banner .pb-title,
       html[lang="en"] .vuln-label, html[lang="en"] .stat-line b, html[lang="en"] .boss-stats .v {
@@ -1251,10 +1314,16 @@
         <button type="button" class="tb-btn" id="backBtn" aria-label="返回封面" title="返回封面">‹</button>
         <div class="tb-right">
           <button type="button" class="lang-btn tb-lang" id="gameLangBtn" aria-label="切换语言 / Switch language"><span id="gameLangZh">中文</span> / <span id="gameLangEn">EN</span></button>
+          <button type="button" class="tb-btn tb-praise" id="gamePraiseBtn" aria-label="夸夸作者" aria-expanded="false" aria-controls="gamePraisePanel" title="夸夸作者">♡<span id="gamePraiseLbl">夸夸</span></button>
           <button type="button" class="tb-btn tb-mode" id="gameModeBtn" aria-label="切换到3D舞台，当前2D" aria-pressed="false" title="2D / 3D 舞台切换">2D</button>
           <button type="button" class="tb-btn" id="muteBtn" aria-label="音效开关" aria-pressed="false" title="音效开关">♪</button>
           <button type="button" class="tb-btn" id="resetBtn" aria-label="重置分数" title="重置分数">↺</button>
         </div>
+      </div>
+      <div class="game-praise-panel" id="gamePraisePanel" hidden role="dialog" aria-label="夸夸作者">
+        <button type="button" class="gpp-close" id="gamePraiseClose" aria-label="关闭">×</button>
+        <a class="praise-link" id="gamePraiseLink" href="https://x.com/cenye_lulu/status/2133613793146179887" target="_blank" rel="noopener noreferrer">💬 去推特帖子夸夸 →</a>
+        <p class="praise-line" id="gamePraiseLine"></p>
       </div>
       <section class="enemy-bar" id="enemyBar" aria-label="讨厌的人信息">
         <div class="enemy-id">
@@ -1566,6 +1635,14 @@
             <div class="wide"><span class="k" id="bsKCombos">触发组合技</span><span class="v combo-list" id="bsCombos">无</span></div>
           </div>
           <p class="boss-rating" id="bossRating"></p>
+          <div class="boss-share">
+            <button type="button" id="saveCardBtn">📸 保存成绩单图片</button>
+            <button type="button" class="praise-btn" id="praiseBtn" aria-expanded="false" aria-controls="praiseBox">💗 夸夸作者！</button>
+            <div class="praise-box" id="praiseBox" hidden>
+              <a class="praise-link" id="praiseLink" href="https://x.com/cenye_lulu/status/2133613793146179887" target="_blank" rel="noopener noreferrer">💬 去推特帖子夸夸 →</a>
+              <p class="praise-line" id="praiseLine"></p>
+            </div>
+          </div>
           </div>
           <div class="boss-btns">
             <button type="button" id="forgiveBtn">原谅他</button>
@@ -4133,6 +4210,7 @@
           boss.settleSecs = Math.max(1, Math.round((performance.now() - boss.startedAt) / 1000));
           $("bsTime").textContent = boss.settleSecs + L("秒", "s");
           $("bossRating").textContent = bossRating();
+          pickPraise();
           $("bossModal").classList.add("on");
           $("bossScroll").scrollTop = 0;
           bannerSound();
@@ -4193,6 +4271,385 @@
           ensureAudio(); blip(660);
           $("bossModal").classList.remove("on");
           openLoadout();
+        });
+
+        /* ----- praise the author (random line each settlement) ----- */
+        var PRAISE_LINES = [
+          "如果你被逗笑了,回推特点个小心心就是对我最大的赞赏 ♡",
+          "觉得好玩或者有想加的机制,来推特留言,我每条都看!",
+          "作者是个被破事气到的赌气小咪,谢谢你替我多抽几下。将它转发，让大家一起泄愤！"
+        ];
+        var PRAISE_LINES_EN = [
+          "If this made you laugh, a little heart on the original post is the best compliment ♡",
+          "Having fun, or got an idea for a new mechanic? Leave a comment on X — I read every single one!",
+          "The author is a sulky little kitty who got mad at life's nonsense — thanks for slapping a few extra times for me. Repost it and let everyone vent together!"
+        ];
+        var praiseIdx = 0;
+        var praisePanelOpen = false;
+        function renderPraiseLine() {
+          var line = (isEn() ? PRAISE_LINES_EN : PRAISE_LINES)[praiseIdx];
+          $("praiseLine").textContent = line;
+          $("gamePraiseLine").textContent = line;
+        }
+        function pickPraise() {
+          praiseIdx = Math.floor(Math.random() * PRAISE_LINES.length);
+          renderPraiseLine();
+          $("praiseBox").hidden = true;
+          $("praiseBtn").setAttribute("aria-expanded", "false");
+        }
+        $("praiseBtn").addEventListener("click", function () {
+          ensureAudio(); blip(990);
+          var box = $("praiseBox");
+          box.hidden = !box.hidden;
+          $("praiseBtn").setAttribute("aria-expanded", box.hidden ? "false" : "true");
+          if (!box.hidden) {
+            box.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+          }
+        });
+        /* same panel from the in-game toolbar (combo timer pauses while open) */
+        function setGamePraise(open) {
+          praisePanelOpen = open;
+          $("gamePraisePanel").hidden = !open;
+          $("gamePraiseBtn").setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        $("gamePraiseBtn").addEventListener("click", function (e) {
+          e.stopPropagation();
+          ensureAudio(); blip(990);
+          if (praisePanelOpen) { setGamePraise(false); return; }
+          cancelAllCharges();
+          praiseIdx = Math.floor(Math.random() * PRAISE_LINES.length);
+          renderPraiseLine();
+          setGamePraise(true);
+        });
+        $("gamePraiseBtn").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+        $("gamePraisePanel").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+        $("gamePraiseClose").addEventListener("click", function () { blip(660); setGamePraise(false); });
+        document.addEventListener("pointerdown", function (e) {
+          if (praisePanelOpen && !$("gamePraisePanel").contains(e.target) &&
+              !$("gamePraiseBtn").contains(e.target)) setGamePraise(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && praisePanelOpen) setGamePraise(false);
+        });
+
+        /* ----- shareable report card (canvas poster, 1080x1350) ----- */
+        function rr(ctx, x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+        function wrapLines(ctx, text, maxWidth, maxLines) {
+          function greedy(width) {
+            var lines = [], cur = "";
+            var tokens = isEn() ? text.split(/(\s+)/) : text.split("");
+            for (var i = 0; i < tokens.length; i++) {
+              var t = tokens[i];
+              if (ctx.measureText(cur + t).width > width && cur.trim()) {
+                lines.push(cur.trim()); cur = t.trim() ? t : "";
+                if (lines.length === maxLines) break;
+              } else cur += t;
+            }
+            if (lines.length < maxLines && cur.trim()) lines.push(cur.trim());
+            return lines;
+          }
+          var lines = greedy(maxWidth);
+          /* balance a lopsided two-liner (e.g. second line is just "。") */
+          if (lines.length === 2 && lines[1].length < lines[0].length * 0.45) {
+            var balanced = greedy(maxWidth * 0.72);
+            if (balanced.length === 2 &&
+                balanced.join("").length >= lines.join("").length) lines = balanced;
+          }
+          if (lines.length === maxLines) {
+            var joined = lines.join(isEn() ? " " : "");
+            if (joined.length < text.replace(/\s+/g, isEn() ? " " : "").length) {
+              lines[maxLines - 1] = lines[maxLines - 1].replace(/[，。,.、\s]*$/, "") + "…";
+            }
+          }
+          return lines;
+        }
+        function fitFont(ctx, text, weight, size, family, maxWidth) {
+          var s = size;
+          ctx.font = weight + " " + s + "px " + family;
+          while (ctx.measureText(text).width > maxWidth && s > 20) {
+            s -= 2; ctx.font = weight + " " + s + "px " + family;
+          }
+          return s;
+        }
+        function drawReportCard() {
+          var W = 1080, H = 1350;
+          var cv = document.createElement("canvas");
+          cv.width = W; cv.height = H;
+          var ctx = cv.getContext("2d");
+          var INK = "#3a2418", RED = "#e33f2e", BROWN = "#7a4a21";
+          var DISPLAY = isEn() ? '"Fredoka","Noto Sans SC",sans-serif' : '"ZCOOL KuaiLe","Noto Sans SC",sans-serif';
+          var BODY = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+
+          /* background: sky-to-cream + faint grid, like the game */
+          var bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, "#8fd8f2"); bg.addColorStop(0.34, "#bfeaf7");
+          bg.addColorStop(0.76, "#ffe9b8"); bg.addColorStop(1, "#ffd98a");
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = "rgba(122,59,34,.10)"; ctx.lineWidth = 3;
+          for (var gx = 92; gx < W; gx += 92) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+          for (var gy = 46; gy < H; gy += 46) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+          ctx.strokeStyle = INK; ctx.lineWidth = 10; rr(ctx, 22, 22, W - 44, H - 44, 44); ctx.stroke();
+
+          /* header */
+          ctx.fillStyle = BROWN; ctx.font = "900 34px " + BODY;
+          if ("letterSpacing" in ctx) ctx.letterSpacing = isEn() ? "5px" : "14px";
+          ctx.fillText(L("卡墙解气小游戏", "WALL-STUCK STRESS RELIEF"), W / 2, 72);
+          if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+          ctx.save();
+          ctx.translate(W / 2, 168); ctx.rotate(-0.024);
+          var title = L("扇屁股模拟器", "Butt Slap Simulator");
+          fitFont(ctx, title, isEn() ? "700" : "400", isEn() ? 96 : 118, DISPLAY, 940);
+          var tw = ctx.measureText(title).width;
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 18; ctx.strokeText(title, 0, 0);
+          ctx.fillStyle = RED; ctx.fillText(title, 0, 0);
+          ctx.fillStyle = "#f5a623"; ctx.font = "400 52px " + DISPLAY;
+          ctx.fillText("★", -tw / 2 - 56, -6); ctx.fillText("★", tw / 2 + 56, -6);
+          ctx.restore();
+          var sub = L("Boss 讨伐成绩单 · 彻底认怂！", "Boss Fight Report Card · Total Surrender!");
+          ctx.font = "900 40px " + BODY;
+          var subW = Math.min(920, ctx.measureText(sub).width + 72);
+          ctx.fillStyle = "#fffdf4"; rr(ctx, W / 2 - subW / 2, 224, subW, 62, 31); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+          ctx.fillStyle = BROWN; fitFont(ctx, sub, "900", 40, BODY, subW - 56);
+          ctx.fillText(sub, W / 2, 256);
+
+          /* brick panel with the floral-pants butt */
+          var px = 70, py = 312, pw = W - 140, ph = 322;
+          ctx.save();
+          rr(ctx, px, py, pw, ph, 36); ctx.clip();
+          ctx.fillStyle = "#a8432c"; ctx.fillRect(px, py, pw, ph);
+          var brickCols = ["#cf6242", "#c65638", "#d96c48", "#c95f3d"];
+          for (var row = 0, by = py - 10; by < py + ph; row++, by += 62) {
+            for (var bx = px - 80 + (row % 2) * 80; bx < px + pw; bx += 160) {
+              ctx.fillStyle = brickCols[(row * 3 + Math.round(bx / 160)) & 3];
+              rr(ctx, bx + 5, by + 5, 150, 52, 9); ctx.fill();
+            }
+          }
+          /* legs + shoes */
+          [[W / 2 - 322, "#e33f2e"], [W / 2 + 322, "#1f9e9a"]].forEach(function (leg) {
+            ctx.fillStyle = "#c73a50"; ctx.strokeStyle = INK; ctx.lineWidth = 8;
+            rr(ctx, leg[0] - 46, py + ph - 86, 92, 64, 24); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = leg[1]; rr(ctx, leg[0] - 60, py + ph - 34, 120, 38, 19); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(leg[0] - 28, py + ph - 26); ctx.lineTo(leg[0] - 11, py + ph - 9); ctx.stroke();
+          });
+          /* cheeks in floral pants */
+          var cy = py + ph / 2 + 14;
+          [-140, 140].forEach(function (off) {
+            ctx.beginPath();
+            ctx.ellipse(W / 2 + off, cy, 238, 142, off < 0 ? 0.1 : -0.1, 0, Math.PI * 2);
+            ctx.fillStyle = "#d93a4e"; ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.stroke();
+          });
+          ctx.save();
+          ctx.beginPath();
+          ctx.ellipse(W / 2 - 140, cy, 238, 142, 0.1, 0, Math.PI * 2);
+          ctx.ellipse(W / 2 + 140, cy, 238, 142, -0.1, 0, Math.PI * 2);
+          ctx.clip();
+          var flowers = [[-285, -45], [-185, 45], [-85, -80], [-35, 80], [65, -55], [145, 65], [250, -30], [305, 55], [-315, 65], [25, 5]];
+          flowers.forEach(function (f, i) {
+            var fx = W / 2 + f[0], fy = cy + f[1];
+            ctx.fillStyle = "#3e9e4f";
+            ctx.beginPath(); ctx.ellipse(fx + 34, fy + 26, 30, 14, 0.7, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            for (var p = 0; p < 5; p++) {
+              var a = p / 5 * Math.PI * 2 + i;
+              ctx.beginPath();
+              ctx.ellipse(fx + Math.cos(a) * 24, fy + Math.sin(a) * 24, 22, 16, a, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = "#ffd23f";
+            ctx.beginPath(); ctx.arc(fx, fy, 13, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+          /* waistband + seam + pockets */
+          ctx.fillStyle = "#c73a50"; ctx.strokeStyle = INK; ctx.lineWidth = 8;
+          rr(ctx, W / 2 - 348, cy - 156, 696, 62, 30); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#8f2438";
+          [-245, -85, 85, 245].forEach(function (off) { rr(ctx, W / 2 + off - 16, cy - 149, 32, 48, 10); ctx.fill(); });
+          var tag = ($("enemyName").value || L("坏蛋", "Bad Guy")) + L("牌", "");
+          ctx.font = "900 32px " + BODY;
+          var tagW = ctx.measureText(tag).width + 38;
+          ctx.fillStyle = "#f2d492"; rr(ctx, W / 2 + 140, cy - 148, tagW, 46, 12); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+          ctx.fillStyle = "#7a4a21"; ctx.fillText(tag, W / 2 + 140 + tagW / 2, cy - 124);
+          ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 6; ctx.setLineDash([16, 13]);
+          ctx.beginPath(); ctx.moveTo(W / 2, cy - 88); ctx.lineTo(W / 2, cy + 122); ctx.stroke();
+          [-1, 1].forEach(function (s) {
+            ctx.beginPath();
+            ctx.arc(W / 2 + s * 200, cy - 80, 78, s < 0 ? 0.15 : Math.PI - 1.35, s < 0 ? 1.35 : Math.PI - 0.15, s > 0);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          ctx.restore();
+          ctx.strokeStyle = INK; ctx.lineWidth = 8; rr(ctx, px, py, pw, ph, 36); ctx.stroke();
+
+          /* avatar (uploaded photo or default angry face) + name */
+          var ax = px + 96, ay = py + 84, ar = 80;
+          ctx.save();
+          ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.clip();
+          var img = $("avatarImg");
+          if (img.getAttribute("src") && img.complete && img.naturalWidth > 0) {
+            var sc = Math.max(ar * 2 / img.naturalWidth, ar * 2 / img.naturalHeight);
+            ctx.drawImage(img, ax - img.naturalWidth * sc / 2, ay - img.naturalHeight * sc / 2,
+              img.naturalWidth * sc, img.naturalHeight * sc);
+          } else {
+            ctx.fillStyle = "#ffe3c2"; ctx.fillRect(ax - ar, ay - ar, ar * 2, ar * 2);
+            ctx.fillStyle = "#3a2418";
+            ctx.beginPath(); ctx.arc(ax, ay - ar * 0.52, ar * 0.78, Math.PI, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(ax - 46, ay - 26); ctx.lineTo(ax - 14, ay - 8); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(ax + 46, ay - 26); ctx.lineTo(ax + 14, ay - 8); ctx.stroke();
+            ctx.fillStyle = INK;
+            ctx.beginPath(); ctx.arc(ax - 28, ay + 10, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ax + 28, ay + 10, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.arc(ax, ay + 58, 26, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke();
+            ctx.fillStyle = "rgba(255,140,160,.75)";
+            ctx.beginPath(); ctx.ellipse(ax - 52, ay + 34, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(ax + 52, ay + 34, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#57b7e8";
+            ctx.beginPath();
+            ctx.moveTo(ax + 62, ay - 52);
+            ctx.quadraticCurveTo(ax + 80, ay - 22, ax + 62, ay - 12);
+            ctx.quadraticCurveTo(ax + 44, ay - 22, ax + 62, ay - 52);
+            ctx.fill();
+          }
+          ctx.restore();
+          ctx.strokeStyle = INK; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.stroke();
+          var eName = $("enemyName").value || L("坏蛋", "Bad Guy");
+          ctx.font = "900 36px " + BODY;
+          var nameW = Math.min(300, ctx.measureText(eName).width + 44);
+          ctx.fillStyle = "#fff3d6"; rr(ctx, ax - nameW / 2, ay + ar + 8, nameW, 54, 27); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+          ctx.fillStyle = INK; fitFont(ctx, eName, "900", 36, BODY, nameW - 30);
+          ctx.fillText(eName, ax, ay + ar + 36);
+
+          /* butt name pill overlapping panel bottom */
+          var buttLabel = state.butt.emoji + " " + buttName(state.butt) + " · " + pName(buttPantsOf(state.butt));
+          ctx.font = "900 40px " + BODY;
+          var buttW = Math.min(900, ctx.measureText(buttLabel).width + 64);
+          ctx.fillStyle = "#fffdf4"; rr(ctx, W / 2 - buttW / 2, py + ph - 32, buttW, 64, 32); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
+          ctx.fillStyle = "#7a2b00"; fitFont(ctx, buttLabel, "900", 40, BODY, buttW - 48);
+          ctx.fillText(buttLabel, W / 2, py + ph + 1);
+
+          /* stats grid 4 x 2 */
+          var secs = boss.settleSecs || Math.max(1, Math.round((performance.now() - boss.startedAt) / 1000));
+          var stats = [
+            [L("总分", "Score"), String(boss.score)],
+            [L("攻击次数", "Slaps"), String(boss.attacks)],
+            [L("最高连击", "Best combo"), "×" + boss.maxCombo],
+            [L("暴击次数", "Crits"), String(boss.crits)],
+            [L("破盾次数", "Shields broken"), String(boss.shieldBreaks)],
+            [L("讨伐用时", "Time"), secs + L("秒", "s")],
+            [L("怒气爆发", "Rage bursts"), String(boss.rageBursts)],
+            [L("误伤友军", "Friendly fire"), String(boss.friendlyFire)]
+          ];
+          var sx = 70, sy = 680, sw = (W - 140 - 48) / 4, sh = 94;
+          stats.forEach(function (st, i) {
+            var x = sx + (i % 4) * (sw + 16), y = sy + Math.floor(i / 4) * (sh + 14);
+            ctx.fillStyle = "#fff3d6"; rr(ctx, x, y, sw, sh, 22); ctx.fill();
+            ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+            ctx.fillStyle = "#9a6a3f"; fitFont(ctx, st[0], "900", 27, BODY, sw - 18);
+            ctx.fillText(st[0], x + sw / 2, y + 26);
+            ctx.fillStyle = INK; fitFont(ctx, st[1], isEn() ? "700" : "400", 50, DISPLAY, sw - 18);
+            ctx.fillText(st[1], x + sw / 2, y + 66);
+          });
+
+          /* loadout lines */
+          var wnames = state.weaponLoadout.map(function (id) { return wName(weaponDef(id)); });
+          var bnames = state.loadout.map(function (id) {
+            var d = buffDef(id);
+            return d ? d.icon + " " + (isEn() ? d.nameEn : d.name) : id;
+          });
+          var cnames = Object.keys(boss.combos).map(function (id) {
+            return isEn() ? COMBOS[id].nameEn : COMBOS[id].name;
+          });
+          var joiner = L("、", ", "), none = L("无", "None");
+          var loadLines = [
+            L("携带武器：", "Weapons: ") + (wnames.length ? wnames.join(joiner) : none),
+            L("携带增益：", "Buffs: ") + (bnames.length ? bnames.join(joiner) : none),
+            L("触发组合技：", "Combos: ") + (cnames.length ? cnames.join(joiner) : none)
+          ];
+          ctx.fillStyle = "#5b3a1e";
+          loadLines.forEach(function (line, i) {
+            fitFont(ctx, line, "900", 37, BODY, 920);
+            ctx.fillText(line, W / 2, 922 + i * 44);
+          });
+
+          /* soul insight + rating */
+          var quote = L("「", "\u201c") + insights()[typeof boss.quoteIdx === "number" ? boss.quoteIdx : 0] + L("」", "\u201d");
+          ctx.fillStyle = "#5b3a1e"; ctx.font = "700 36px " + BODY;
+          var qLines = wrapLines(ctx, quote, 880, 2);
+          qLines.forEach(function (line, i) { ctx.fillText(line, W / 2, 1064 + i * 42); });
+          ctx.fillStyle = "#7a2b00"; ctx.font = "900 36px " + BODY;
+          var rLines = wrapLines(ctx, bossRating(), 920, 2);
+          rLines.forEach(function (line, i) { ctx.fillText(line, W / 2, 1064 + qLines.length * 42 + 10 + i * 44); });
+
+          /* footer link pill */
+          var foot = "cenye-lulu.github.io/kick-enemy-butt";
+          ctx.font = "700 38px " + BODY;
+          var footW = ctx.measureText(foot).width + 84;
+          ctx.fillStyle = INK; rr(ctx, W / 2 - footW / 2, H - 108, footW, 66, 33); ctx.fill();
+          ctx.fillStyle = "#ffd98a"; ctx.fillText("👉 " + foot, W / 2, H - 74);
+          return cv;
+        }
+        function downloadCard(blob) {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = "butt-slap-report-card.png";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        }
+        $("saveCardBtn").addEventListener("click", function () {
+          ensureAudio(); blip(880);
+          var btn = $("saveCardBtn"), label = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = L("生成中…", "Making your card…");
+          var done = function () { btn.disabled = false; btn.textContent = label; };
+          var fontsReady = (document.fonts && document.fonts.load)
+            ? Promise.race([
+                Promise.all([
+                  document.fonts.load('118px "ZCOOL KuaiLe"', "扇屁股模拟器"),
+                  document.fonts.load('700 96px "Fredoka"', "Butt Slap"),
+                  document.fonts.load('900 40px "Noto Sans SC"', "成绩单")
+                ]),
+                new Promise(function (res) { setTimeout(res, 1200); })
+              ])
+            : Promise.resolve();
+          fontsReady.then(function () {
+            var cv;
+            try { cv = drawReportCard(); } catch (err) { done(); return; }
+            cv.toBlob(function (blob) {
+              if (!blob) { done(); return; }
+              var file = null;
+              try { file = new File([blob], "butt-slap-report-card.png", { type: "image/png" }); } catch (err) {}
+              if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                navigator.share({
+                  files: [file],
+                  title: L("扇屁股模拟器 · Boss 讨伐成绩单", "Butt Slap Simulator · Boss Fight Report Card"),
+                  text: L("我在《扇屁股模拟器》把 Boss 抽认怂了！", "I slapped the boss into surrender in Butt Slap Simulator!"),
+                  url: "https://cenye-lulu.github.io/kick-enemy-butt/"
+                }).then(done, function (err) {
+                  if (err && err.name === "AbortError") { done(); return; }
+                  downloadCard(blob); done();
+                });
+              } else {
+                downloadCard(blob); done();
+              }
+            }, "image/png");
+          }, done);
         });
 
         /* ----- boss hit resolution ----- */
@@ -4915,7 +5372,7 @@
             fill.classList.remove("paused");
             return;
           }
-          var paused = anyCharging() || drawerOpen ||
+          var paused = anyCharging() || drawerOpen || praisePanelOpen ||
             (isBoss() && (boss.locked || boss.finished));
           if (paused) comboExpiresAt += dt;
           var remain = comboExpiresAt - now;
@@ -5042,6 +5499,15 @@
           $("bsCombos").textContent = comboNames2.length ? comboNames2.join(L("、", ", ")) : L("无", "None");
           setText("forgiveBtn", "原谅他", "Fine, I Forgive You.");
           setText("againBtn", "越想越气，再来一次", "Actually, I'm Still Mad.");
+          setText("saveCardBtn", "📸 保存成绩单图片", "📸 Save Report Card");
+          setText("praiseBtn", "💗 夸夸作者！", "💗 Praise the Author!");
+          setText("praiseLink", "💬 去推特帖子夸夸 →", "💬 Open the post on X →");
+          setText("gamePraiseLbl", "夸夸", "Praise");
+          setText("gamePraiseLink", "💬 去推特帖子夸夸 →", "💬 Open the post on X →");
+          setAria("gamePraiseBtn", "夸夸作者", "Praise the author");
+          setAria("gamePraisePanel", "夸夸作者", "Praise the author");
+          setAria("gamePraiseClose", "关闭", "Close");
+          renderPraiseLine();
           /* aria / titles / alt */
           setAria("coverScreen", "游戏封面", "Game cover");
           setAria("coverAvatarFrame", "点击上传一张照片", "Tap to upload a photo");
