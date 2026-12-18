@@ -518,6 +518,28 @@
       .sw-pink { background: radial-gradient(circle at 30% 40%, #fff 3px, transparent 4px), radial-gradient(circle at 68% 68%, #e7548c 4px, transparent 5px), #ff9ec4; }
 
 
+      /* selection annotations: one small trait line under each name */
+      .tool-btn .tnote { display: block; font-size: .64rem; font-weight: 700; color: #9a6a3f; line-height: 1.25; padding: 0 2px; }
+      html[lang="en"] .tool-btn .tnote { font-size: .55rem; }
+      .tool-btn[aria-pressed="true"] .tnote,
+      .butt-btn[aria-pressed="true"] .butt-note,
+      .pants-btn[aria-pressed="true"] .pnote,
+      .loadout-weapon-btn[aria-pressed="true"] .lw-note,
+      .loadout-btn[aria-pressed="true"] .lo-desc { color: #7a4a21; }
+      .butt-btn .butt-note { display: block; font-size: .68rem; font-weight: 700; color: #9a6a3f; line-height: 1.25; }
+      html[lang="en"] .butt-btn .butt-note { font-size: .6rem; }
+      .pants-btn .pname { display: block; line-height: 1.2; }
+      .pants-btn .pnote { display: block; font-size: .62rem; font-weight: 700; color: #9a6a3f; line-height: 1.25; }
+      html[lang="en"] .pants-btn .pnote { font-size: .54rem; }
+      .loadout-weapon-btn .lw-note { display: block; font-size: .62rem; font-weight: 700; color: #9a6a3f; line-height: 1.25; padding: 0 2px; }
+      html[lang="en"] .loadout-weapon-btn .lw-note { font-size: .54rem; }
+      .loadout-reveal .lr-k, .loadout-reveal .lr-name,
+      .loadout-reveal .lr-note, .loadout-reveal .lr-pants { display: block; }
+      .loadout-reveal .lr-note { font-size: .74rem; font-weight: 900; color: #7a4a21; line-height: 1.3; }
+      .buff-btn .buff-note { font-size: .64rem; font-weight: 700; color: #9a6a3f; line-height: 1.2; text-align: left; pointer-events: none; }
+      html[lang="en"] .buff-btn .buff-note { font-size: .58rem; }
+      .buff-btn.active .buff-note { color: #7a4a21; }
+
       /* ================= BOSS MODE ================= */
       .cover-start-row { display:flex; gap:10px; margin-top:12px; align-items:stretch; }
       .cover-start-row .start-btn { margin-top:0; flex:1.22; width:auto; }
@@ -1662,6 +1684,7 @@
           <span>
             <span class="lr-k" id="lrK">本局屁股</span>
             <span class="lr-name" id="lrName">普通屁股</span>
+            <span class="lr-note" id="lrNote">纯纯挨打</span>
             <span class="lr-pants" id="lrPants">自带裤子：蓝牛仔裤</span>
           </span>
         </div>
@@ -1708,6 +1731,8 @@
         function L(zh, en) { return isEn() ? en : zh; }
         function wName(w) { return isEn() ? w.nameEn : w.name; }
         function wWord(w) { return isEn() ? w.wordEn : w.word; }
+        function wNote(w) { return isEn() ? w.noteEn : w.note; }
+        function buttNote(b) { return isEn() ? b.descEn : b.desc; }
         function pName(pn) { return isEn() ? pn.nameEn : pn.name; }
         function phaseName(n) { return isEn() ? PHASE_NAMES_EN[n] : PHASE_NAMES[n]; }
         function bossLines() { return isEn() ? BOSS_LINES_EN : BOSS_LINES; }
@@ -1718,14 +1743,14 @@
         function insights() { return isEn() ? BOSS_INSIGHTS_EN : BOSS_INSIGHTS; }
 
         var PANTS = [
-          { id: "denim-blue",  name: "蓝牛仔裤", nameEn: "Blue Jeans", waist: "#2f5d8a", stitch: "#f2b04a", shorts: false },
-          { id: "denim-black", name: "黑牛仔裤", nameEn: "Black Jeans", waist: "#1f2126", stitch: "#c8ccd4", shorts: false },
-          { id: "sweat-grey",  name: "灰运动裤", nameEn: "Grey Sweats", waist: "#7d848e", stitch: "#ffffff", shorts: false },
-          { id: "floral",      name: "花裤衩", nameEn: "Floral Shorts",   waist: "#c73a50", stitch: "#ffd23f", shorts: true },
-          { id: "pajama",      name: "条纹睡裤", nameEn: "Striped PJs", waist: "#4aa3c7", stitch: "#ffffff", shorts: false },
-          { id: "camo",        name: "迷彩裤", nameEn: "Camo Pants",   waist: "#4c5b36", stitch: "#d8e0b8", shorts: false },
-          { id: "leather",     name: "皮裤", nameEn: "Leather Pants",     waist: "#1c1224", stitch: "#c9a6e0", shorts: false },
-          { id: "pink",        name: "粉色短裤", nameEn: "Pink Shorts", waist: "#e7548c", stitch: "#ffffff", shorts: true },
+          { id: "denim-blue",  name: "蓝牛仔裤", nameEn: "Blue Jeans", waist: "#2f5d8a", stitch: "#f2b04a", shorts: false, note: "经典耐抽", noteEn: "Classic & sturdy" },
+          { id: "denim-black", name: "黑牛仔裤", nameEn: "Black Jeans", waist: "#1f2126", stitch: "#c8ccd4", shorts: false, note: "低调抗揍", noteEn: "Stealthy, slap-proof" },
+          { id: "sweat-grey",  name: "灰运动裤", nameEn: "Grey Sweats", waist: "#7d848e", stitch: "#ffffff", shorts: false, note: "居家挨打", noteEn: "Cozy home beating" },
+          { id: "floral",      name: "花裤衩", nameEn: "Floral Shorts",   waist: "#c73a50", stitch: "#ffd23f", shorts: true, note: "屁股本命裤", noteEn: "His signature look" },
+          { id: "pajama",      name: "条纹睡裤", nameEn: "Striped PJs", waist: "#4aa3c7", stitch: "#ffffff", shorts: false, note: "睡梦中挨抽", noteEn: "Slapped in his sleep" },
+          { id: "camo",        name: "迷彩裤", nameEn: "Camo Pants",   waist: "#4c5b36", stitch: "#d8e0b8", shorts: false, note: "藏也藏不住", noteEn: "Can't hide in camo" },
+          { id: "leather",     name: "皮裤", nameEn: "Leather Pants",     waist: "#1c1224", stitch: "#c9a6e0", shorts: false, note: "抽起来带响", noteEn: "Cracks when slapped" },
+          { id: "pink",        name: "粉色短裤", nameEn: "Pink Shorts", waist: "#e7548c", stitch: "#ffffff", shorts: true, note: "粉嫩嫩的", noteEn: "Pretty in pink" },
           { id: "butt-iron",    name: "铆钉钢板裤", nameEn: "Riveted Steel-Plate Pants", waist: "#5a6068", stitch: "#ffd23f", shorts: false, butt: true },
           { id: "butt-ninja",   name: "黑色忍者裤", nameEn: "Black Ninja Pants", waist: "#16161c", stitch: "#8b5cf6", shorts: false, butt: true },
           { id: "butt-jelly",   name: "果冻质感裤", nameEn: "Jelly Pants", waist: "#f95d9b", stitch: "#ffffff", shorts: false, butt: true },
@@ -1737,35 +1762,35 @@
         /* ----- eight butts: regular + seven with powers ----- */
         var BUTTS = [
           { id: "normal",  emoji: "🍑", name: "普通屁股", nameEn: "Regular Butt", pantsId: "floral",
-            desc: "就是一颗屁股", descEn: "Just a butt.",
+            desc: "纯纯挨打", descEn: "Just takes it",
             lines: ["普通屁股就没人权吗？！", "我没有技能，我只有尊严！", "别看我普通，我很耐打的！"],
             linesEn: ["Do regular butts have no rights?!", "I have no powers, only dignity!", "I may be ordinary, but I'm durable!"] },
           { id: "iron",    emoji: "🛡️", name: "铁腚将军", nameEn: "General Ironcheeks", pantsId: "butt-iron",
-            desc: "钢板裤，铛铛响", descEn: "Steel plates. Very clangy.",
+            desc: "钢板护体", descEn: "Steel-plate armor",
             lines: ["铛！本将军的钢板裤岂是轻拍能破的！", "蓄力？！你这是要攻城啊！", "装甲在响，我的心也在响！", "轻点拍，铆钉会疼的！"],
             linesEn: ["CLANG! The General's steel plates laugh at light taps!", "Charging up?! Is this a siege?!", "My armor is ringing. So is my heart!", "Easy — the rivets have feelings too!"] },
           { id: "ninja",   emoji: "🥷", name: "忍者之臀", nameEn: "Ninja Buns", pantsId: "butt-ninja",
-            desc: "神出鬼没", descEn: "Now you see him…",
+            desc: "残影闪避", descEn: "Afterimage dodges",
             lines: ["你打中的，只是我的残影。", "忍者之臀，行踪成谜！", "左边？右边？猜猜看！", "烟雾弹我就不放了，省钱。"],
             linesEn: ["You hit only my afterimage.", "Ninja Buns: location unknown!", "Left? Right? Take a guess!", "I'll skip the smoke bomb. Budget cuts."] },
           { id: "jelly",   emoji: "🪼", name: "弹力牛丸", nameEn: "Bouncy Meatball", pantsId: "butt-jelly",
-            desc: "Duang Duang 的", descEn: "Very bouncy.",
+            desc: "越打越弹", descEn: "Bouncier when hit",
             lines: ["Duang~ 力道都被我存起来啦！", "我是牛丸，越打越弹！", "小心，我快弹回去了！", "果冻裤的弹性你不懂！"],
             linesEn: ["Boing~ I'm saving up all that force!", "I'm a meatball — the more you hit, the bouncier I get!", "Careful, I'm about to bounce back!", "You don't understand jelly-pants elasticity!"] },
           { id: "capital", emoji: "💰", name: "资本家之臀", nameEn: "Capitalist Buns", pantsId: "butt-capital",
-            desc: "金腰带，亮闪闪", descEn: "Shiny gold belt.",
+            desc: "偷钱数钱", descEn: "Pickpocket accountant",
             lines: ["这一下的分数，我先替你保管。", "金腰带不是白戴的！", "挨打也要讲商业模式！", "你的分数，就是我的气势储备金！"],
             linesEn: ["I'll hold onto those points for you.", "This gold belt isn't just for show!", "Even getting slapped needs a business model!", "Your points are my guts reserve fund!"] },
           { id: "magic",   emoji: "🧙", name: "魔法屁股", nameEn: "Magic Butt", pantsId: "butt-magic",
-            desc: "会变魔术", descEn: "Does magic tricks.",
+            desc: "元素护盾", descEn: "Elemental shields",
             lines: ["左右互换，法力无边！", "星空法师裤，护盾自来！", "你以为你在打左边？天真！", "魔法不是免费的，但护盾是！"],
             linesEn: ["Left is right, magic is might!", "Starry wizard pants summon shields on their own!", "You think you're slapping the left? Naive!", "Magic isn't free, but the shield is!"] },
           { id: "frost",   emoji: "🧊", name: "极寒冰臀", nameEn: "Frozen Buns", pantsId: "butt-frost",
-            desc: "凉飕飕的", descEn: "Chilly fellow.",
+            desc: "冻手警告", descEn: "Frostbite warning",
             lines: ["冷静。你的道具先冷静。", "冰晶装甲，零下十八度！", "冻住！不许打！", "解冻费我就不收了。"],
             linesEn: ["Calm down. Your weapon first.", "Ice-crystal armor: minus eighteen degrees!", "Freeze! No slapping!", "Thawing fee waived. You're welcome."] },
           { id: "king",    emoji: "👑", name: "共享额度之王", nameEn: "King of Shared Quotas", pantsId: "butt-king",
-            desc: "戴皇冠的屁股", descEn: "Wears a crown.",
+            desc: "额度重置", descEn: "Quota resets",
             lines: ["左右两瓣，额度共享，童叟无欺！", "朕的气势额度，定期重置！", "皇冠在上，护盾在身！", "您的不满额度已与朕合并。"],
             linesEn: ["Both cheeks, one shared quota. Fair and square!", "My guts quota resets on schedule!", "Crown above, shield around!", "Your dissatisfaction quota has been merged with mine."] }
         ];
@@ -1783,15 +1808,15 @@
           return PANTS[0];
         }
         var WEAPONS = [
-          { id: "hand",    name: "手掌", nameEn: "Palm", word: "啪！", wordEn: "Whap!",   base: 12, cd: 300, squash: 1.0,  swing: 300, sound: "slap" },
-          { id: "slipper", name: "拖鞋", nameEn: "Slipper", word: "啪叽！", wordEn: "Thwap!", base: 14, cd: 360, squash: 1.15, swing: 320, sound: "slipper" },
-          { id: "whip",    name: "皮鞭", nameEn: "Whip", word: "嗖——啪！", wordEn: "Whoosh—Whap!", base: 16, cd: 450, squash: 0.85, swing: 210, sound: "whip" },
-          { id: "pole",    name: "晾衣杆", nameEn: "Laundry Pole", word: "咚！", wordEn: "Bonk!",   base: 15, cd: 400, squash: 0.9,  swing: 300, sound: "knock" },
-          { id: "ruler",   name: "戒尺", nameEn: "Ruler", word: "啪嚓！", wordEn: "Crack!", base: 13, cd: 350, squash: 0.8,  swing: 240, sound: "tick" },
-          { id: "foot",    name: "脚丫", nameEn: "Foot", word: "踹！", wordEn: "Boot!",   base: 20, cd: 540, squash: 1.35, swing: 360, sound: "thud" },
-          { id: "swatter", name: "苍蝇拍", nameEn: "Fly Swatter", word: "啪——！", wordEn: "Splat—!", base: 12, cd: 320, squash: 1.05, swing: 260, sound: "swat" },
-          { id: "hammer",  name: "充气锤", nameEn: "Inflatable Hammer", word: "砰！", wordEn: "Boing!",   base: 18, cd: 480, squash: 1.5,  swing: 380, sound: "boing" },
-          { id: "belt",    name: "皮带", nameEn: "Belt", word: "啪！", wordEn: "Snap!",   base: 17, cd: 450, squash: 1.1,  swing: 300, sound: "belt" }
+          { id: "hand",    name: "手掌", nameEn: "Palm", word: "啪！", wordEn: "Whap!",   base: 12, cd: 300, squash: 1.0,  swing: 300, sound: "slap", note: "连拍越拍越响", noteEn: "Slap fast, slap loud" },
+          { id: "slipper", name: "拖鞋", nameEn: "Slipper", word: "啪叽！", wordEn: "Thwap!", base: 14, cd: 360, squash: 1.15, swing: 320, sound: "slipper", note: "蓄力快", noteEn: "Quick to charge" },
+          { id: "whip",    name: "皮鞭", nameEn: "Whip", word: "嗖——啪！", wordEn: "Whoosh—Whap!", base: 16, cd: 450, squash: 0.85, swing: 210, sound: "whip", note: "回鞭补一响", noteEn: "Bonus back-crack" },
+          { id: "pole",    name: "晾衣杆", nameEn: "Laundry Pole", word: "咚！", wordEn: "Bonk!",   base: 15, cd: 400, squash: 0.9,  swing: 300, sound: "knock", note: "专拆护盾", noteEn: "Shield poker" },
+          { id: "ruler",   name: "戒尺", nameEn: "Ruler", word: "啪嚓！", wordEn: "Crack!", base: 13, cd: 350, squash: 0.8,  swing: 240, sound: "tick", note: "打得准", noteEn: "Dead-on aim" },
+          { id: "foot",    name: "脚丫", nameEn: "Foot", word: "踹！", wordEn: "Boot!",   base: 20, cd: 540, squash: 1.35, swing: 360, sound: "thud", note: "单下最疼", noteEn: "Hardest single hit" },
+          { id: "swatter", name: "苍蝇拍", nameEn: "Fly Swatter", word: "啪——！", wordEn: "Splat—!", base: 12, cd: 320, squash: 1.05, swing: 260, sound: "swat", note: "能拍碎障碍", noteEn: "Smashes hazards" },
+          { id: "hammer",  name: "充气锤", nameEn: "Inflatable Hammer", word: "砰！", wordEn: "Boing!",   base: 18, cd: 480, squash: 1.5,  swing: 380, sound: "boing", note: "砸成饼", noteEn: "Flattens him" },
+          { id: "belt",    name: "皮带", nameEn: "Belt", word: "啪！", wordEn: "Snap!",   base: 17, cd: 450, squash: 1.1,  swing: 300, sound: "belt", note: "抽准攒怒气", noteEn: "Aim true, get mad" }
         ];
         var LINES = {
           light: ["哎哟！", "挠痒痒呢？", "轻点轻点！", "就这点劲儿？"],
@@ -2026,28 +2051,28 @@
         /* ----- boss expansion data: buffs / combos / obstacles ----- */
         var BUFFS = [
           { id: "bee",    icon: "🐝", name: "小蜜蜂", nameEn: "Bee",    uses: 2, dur: 8000,
-            desc: "放蜜蜂叮他！", descEn: "Send the bee!",
+            desc: "叫外援蛰他", descEn: "Calls in a stinger",
             line: "你怎么还叫外援？！", lineEn: "You brought backup?!" },
           { id: "iodine", icon: "🧴", name: "碘伏",   nameEn: "Iodine", uses: 2, dur: 8000,
-            desc: "边打边消毒", descEn: "Slap & disinfect",
+            desc: "暴击更疼", descEn: "Crits hurt more",
             line: "你人还怪好的嘞！", lineEn: "How considerate of you!" },
           { id: "candy",  icon: "🍬", name: "跳跳糖", nameEn: "Candy",  uses: 2, dur: 10000,
-            desc: "手速拉满！", descEn: "Turbo hands!",
+            desc: "手速拉满", descEn: "Turbo hands",
             line: "你手上装马达了？！", lineEn: "Did you install a motor in your hand?!" },
           { id: "chili",  icon: "🌶️", name: "辣椒",   nameEn: "Chili",  uses: 2, dur: 10000,
-            desc: "火辣辣！", descEn: "Extra spicy!",
+            desc: "更容易暴击", descEn: "Crits come easier",
             line: "你吃辣椒关我屁股什么事！", lineEn: "You ate the chili — why is MY butt paying?!" },
           { id: "ice",    icon: "🧊", name: "冰块",   nameEn: "Ice",    uses: 2, dur: 5000,
-            desc: "把他冻住！", descEn: "Freeze him!",
+            desc: "冻住威胁", descEn: "Freezes the threat",
             line: "冷静的是我，为什么是我！", lineEn: "I'm the calm one — why am I frozen?!" },
           { id: "magnet", icon: "🧲", name: "磁铁",   nameEn: "Magnet", uses: 2, dur: 8000,
-            desc: "自动瞄准！", descEn: "Auto-aim!",
+            desc: "自动瞄准", descEn: "Auto-aim assist",
             line: "你开自瞄了吧？！", lineEn: "You turned on aim assist, didn't you?!" },
           { id: "coffee", icon: "☕", name: "浓缩咖啡", nameEn: "Coffee", uses: 2, dur: 0,
-            desc: "精神抖擞！", descEn: "Wide awake!",
+            desc: "连击不断", descEn: "Combo won't drop",
             line: "你今晚不睡了是吧！", lineEn: "You're not sleeping tonight, are you!" },
           { id: "garlic", icon: "🧄", name: "大蒜",   nameEn: "Garlic", uses: 2, dur: 5000,
-            desc: "熏得他闭嘴！", descEn: "Silence him!",
+            desc: "让他闭嘴", descEn: "Shuts him up",
             line: "有话好好说，你别张嘴！", lineEn: "Let's talk — just don't open your mouth!" }
         ];
         var COMBOS = {
@@ -2740,7 +2765,7 @@
         var defaultPantsBtn = document.createElement("button");
         defaultPantsBtn.type = "button"; defaultPantsBtn.className = "pants-btn";
         defaultPantsBtn.dataset.pants = "__default";
-        defaultPantsBtn.innerHTML = '<span class="swatch sw-floral"></span><span class="pname"></span>';
+        defaultPantsBtn.innerHTML = '<span class="swatch sw-floral"></span><span class="pname"></span><span class="pnote"></span>';
         defaultPantsBtn.addEventListener("click", function () {
           setPants(buttPantsOf(state.butt), true); blip(520); closeDrawer();
         });
@@ -2749,7 +2774,7 @@
           var b = document.createElement("button");
           b.type = "button"; b.className = "pants-btn"; b.dataset.pants = p.id;
           b.setAttribute("aria-pressed", "false");
-          b.innerHTML = '<span class="swatch sw-' + p.id + '"></span><span class="pname">' + pName(p) + '</span>';
+          b.innerHTML = '<span class="swatch sw-' + p.id + '"></span><span class="pname">' + pName(p) + '</span><span class="pnote"></span>';
           b.addEventListener("click", function () { setPants(p, false); blip(520); closeDrawer(); });
           pantsGrid.appendChild(b);
         });
@@ -2758,7 +2783,7 @@
           b.type = "button"; b.className = "butt-btn"; b.dataset.butt = bt.id;
           b.setAttribute("aria-pressed", bt === state.butt ? "true" : "false");
           b.innerHTML = '<span class="butt-emoji">' + bt.emoji + '</span><span class="butt-meta">' +
-            '<span class="butt-name"></span></span>';
+            '<span class="butt-name"></span><span class="butt-note"></span></span>';
           b.addEventListener("click", function () {
             if (isBoss()) { blip(300); return; }
             setButt(bt, true); blip(700); closeDrawer();
@@ -2770,7 +2795,7 @@
           b.type = "button"; b.className = "tool-btn"; b.dataset.weapon = w.id;
           b.setAttribute("aria-pressed", w === state.weapon ? "true" : "false");
           b.innerHTML = '<span class="slot-tag"></span><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#w-' + w.id + '"/></svg>' +
-            '<span class="tname">' + wName(w) + '</span><span class="tword">' + wWord(w) + '</span>';
+            '<span class="tname">' + wName(w) + '</span><span class="tnote">' + wNote(w) + '</span>';
           b.addEventListener("click", function () {
             setWeapon(w); blip(660);
             if (state.handMode === "single") closeDrawer();
@@ -2803,6 +2828,7 @@
           $("buttInfo").title = info;
           defaultPantsBtn.querySelector(".swatch").className = "swatch sw-" + bp.id;
           defaultPantsBtn.querySelector(".pname").textContent = L("默认·", "Default · ") + pName(bp);
+          defaultPantsBtn.querySelector(".pnote").textContent = L("他自带的", "His own pair");
           document.querySelectorAll(".pants-btn").forEach(function (b) {
             var on = b.dataset.pants === "__default" ? !state.pantsOverride
               : state.pantsOverride && b.dataset.pants === state.pants.id;
@@ -2811,6 +2837,8 @@
           document.querySelectorAll(".butt-btn").forEach(function (b) {
             var def = buttDef(b.dataset.butt);
             b.querySelector(".butt-name").textContent = buttName(def);
+            b.querySelector(".butt-note").textContent = buttNote(def);
+            b.setAttribute("aria-label", buttName(def) + L("，", ", ") + buttNote(def));
             b.setAttribute("aria-pressed", def.id === bt.id ? "true" : "false");
             b.disabled = isBoss();
           });
@@ -3056,6 +3084,7 @@
           $("lrEmoji").textContent = bt.emoji;
           $("lrK").textContent = L("本局屁股", "This run's butt");
           $("lrName").textContent = buttName(bt);
+          $("lrNote").textContent = buttNote(bt);
           $("lrPants").textContent = L("自带裤子：", "Signature pants: ") + pName(buttPantsOf(bt));
           $("loadoutTitle").textContent = L("⚔️ 入场配装", "⚔️ Loadout");
           $("loadoutWeaponNote").textContent = L(
@@ -3079,8 +3108,10 @@
             b.setAttribute("aria-pressed", state.weaponLoadout.indexOf(w.id) >= 0 ? "true" : "false");
             b.innerHTML = '<span class="lo-check">✓</span>' +
               '<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#w-' + w.id + '"/></svg>' +
-              '<span class="lw-name"></span>';
+              '<span class="lw-name"></span><span class="lw-note"></span>';
             b.querySelector(".lw-name").textContent = wName(w);
+            b.querySelector(".lw-note").textContent = wNote(w);
+            b.setAttribute("aria-label", wName(w) + L("，", ", ") + wNote(w));
             b.addEventListener("click", function () {
               ensureAudio();
               var i = state.weaponLoadout.indexOf(w.id);
@@ -3107,6 +3138,7 @@
             b.querySelector(".lo-name").textContent =
               (isEn() ? d.nameEn : d.name) + " ×2";
             b.querySelector(".lo-desc").textContent = isEn() ? d.descEn : d.desc;
+            b.setAttribute("aria-label", (isEn() ? d.nameEn : d.name) + L("，", ", ") + (isEn() ? d.descEn : d.desc));
             b.addEventListener("click", function () {
               ensureAudio();
               var i = state.loadout.indexOf(d.id);
@@ -5578,7 +5610,7 @@
             b.type = "button"; b.className = "buff-btn"; b.dataset.buff = d.id;
             b.innerHTML = '<span class="buff-time"></span><span class="buff-count"></span>' +
               '<span class="buff-icon">' + d.icon + '</span>' +
-              '<span class="buff-name"></span><span class="buff-cd"></span>';
+              '<span class="buff-name"></span><span class="buff-note"></span><span class="buff-cd"></span>';
             b.addEventListener("click", function () { activateBuff(d.id); });
             b.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
             bar.appendChild(b);
@@ -5593,8 +5625,9 @@
             b.style.display = state.loadout.indexOf(d.id) >= 0 ? "" : "none";
             var active = now < st.until;
             b.querySelector(".buff-name").textContent = isEn() ? d.nameEn : d.name;
+            b.querySelector(".buff-note").textContent = isEn() ? d.descEn : d.desc;
             b.querySelector(".buff-count").textContent = "×" + st.left;
-            b.title = isEn() ? d.nameEn : d.name;
+            b.title = (isEn() ? d.nameEn : d.name) + L("，", ", ") + (isEn() ? d.descEn : d.desc);
             b.setAttribute("aria-label", b.title);
             b.classList.toggle("active", active);
             b.classList.toggle("spent", st.left <= 0 && !active);
@@ -6174,12 +6207,14 @@
           document.querySelectorAll(".pants-btn").forEach(function (b) {
             var pn = PANTS.filter(function (x) { return x.id === b.dataset.pants; })[0];
             var el = b.querySelector(".pname"); if (pn && el) el.textContent = pName(pn);
+            var nel = b.querySelector(".pnote"); if (pn && nel) nel.textContent = isEn() ? pn.noteEn : pn.note;
           });
           document.querySelectorAll(".tool-btn").forEach(function (b) {
             var w = WEAPONS.filter(function (x) { return x.id === b.dataset.weapon; })[0];
             if (!w) return;
             b.querySelector(".tname").textContent = wName(w);
-            b.querySelector(".tword").textContent = wWord(w);
+            b.querySelector(".tnote").textContent = wNote(w);
+            b.setAttribute("aria-label", wName(w) + L("，", ", ") + wNote(w));
           });
           /* dynamic labels + stateful text */
           statusKey = "";
