@@ -623,6 +623,8 @@
       .vuln-ring.on { display:block; }
       @keyframes vulnSpin { to{transform:translate(-50%,-50%) rotate(360deg)} }
       #buttGroup.tense { animation:buttTense .09s linear infinite; }
+      #stage[data-waist-loose="1"] #waistband { transform:translateY(7px) rotate(-1.6deg); transform-origin:320px 160px; }
+      @media (prefers-reduced-motion: reduce) { #buttGroup.tense { animation:none; } }
       @keyframes buttTense { 25%{transform:scale(1.045,.94) translateX(-2px)} 75%{transform:scale(1.045,.94) translateX(2px)} }
       .kill-now {
         position:absolute; left:50%; top:36%; transform:translate(-50%,-50%) rotate(-4deg); display:none;
@@ -1679,6 +1681,15 @@
     <input type="file" id="fileInput" accept="image/*" hidden />
 
     <script>
+      /* Butt Slap Simulator — 2026-12-18 final feel pass (three batches):
+         1) Free mode never punishes (no cooldown, no blocked slaps); boss
+            mode uses per-weapon cooldowns, tier rage and precise release.
+         2) Judgement order: magnet reroute -> counter/obstacle -> shield
+            -> butt power -> damage -> phase-3 tier finish. Eight butts
+            have separate boss/free reactions; phase 3 stops defenses.
+         3) Behaviour titles on the report card, split free/boss best
+            scores (old save kept), reduced-motion kills shake/hit-stop.
+         No grids, multipliers or rule text are shown to the player. */
       (function () {
         "use strict";
         var $ = function (id) { return document.getElementById(id); };
@@ -1772,15 +1783,15 @@
           return PANTS[0];
         }
         var WEAPONS = [
-          { id: "hand",    name: "手掌", nameEn: "Palm", word: "啪！", wordEn: "Whap!",   base: 10, squash: 1.0,  swing: 300, sound: "slap" },
-          { id: "slipper", name: "拖鞋", nameEn: "Slipper", word: "啪叽！", wordEn: "Thwap!", base: 14, squash: 1.15, swing: 320, sound: "slipper" },
-          { id: "whip",    name: "皮鞭", nameEn: "Whip", word: "嗖——啪！", wordEn: "Whoosh—Whap!", base: 18, squash: 0.85, swing: 210, sound: "whip" },
-          { id: "pole",    name: "晾衣杆", nameEn: "Laundry Pole", word: "咚！", wordEn: "Bonk!",   base: 15, squash: 0.9,  swing: 300, sound: "knock" },
-          { id: "ruler",   name: "戒尺", nameEn: "Ruler", word: "啪嚓！", wordEn: "Crack!", base: 13, squash: 0.8,  swing: 240, sound: "tick" },
-          { id: "foot",    name: "脚丫", nameEn: "Foot", word: "踹！", wordEn: "Boot!",   base: 20, squash: 1.35, swing: 360, sound: "thud" },
-          { id: "swatter", name: "苍蝇拍", nameEn: "Fly Swatter", word: "啪——！", wordEn: "Splat—!", base: 12, squash: 1.05, swing: 260, sound: "swat" },
-          { id: "hammer",  name: "充气锤", nameEn: "Inflatable Hammer", word: "砰！", wordEn: "Boing!",   base: 16, squash: 1.5,  swing: 380, sound: "boing" },
-          { id: "belt",    name: "皮带", nameEn: "Belt", word: "啪！", wordEn: "Snap!",   base: 17, squash: 1.1,  swing: 300, sound: "belt" }
+          { id: "hand",    name: "手掌", nameEn: "Palm", word: "啪！", wordEn: "Whap!",   base: 12, cd: 300, squash: 1.0,  swing: 300, sound: "slap" },
+          { id: "slipper", name: "拖鞋", nameEn: "Slipper", word: "啪叽！", wordEn: "Thwap!", base: 14, cd: 360, squash: 1.15, swing: 320, sound: "slipper" },
+          { id: "whip",    name: "皮鞭", nameEn: "Whip", word: "嗖——啪！", wordEn: "Whoosh—Whap!", base: 16, cd: 450, squash: 0.85, swing: 210, sound: "whip" },
+          { id: "pole",    name: "晾衣杆", nameEn: "Laundry Pole", word: "咚！", wordEn: "Bonk!",   base: 15, cd: 400, squash: 0.9,  swing: 300, sound: "knock" },
+          { id: "ruler",   name: "戒尺", nameEn: "Ruler", word: "啪嚓！", wordEn: "Crack!", base: 13, cd: 350, squash: 0.8,  swing: 240, sound: "tick" },
+          { id: "foot",    name: "脚丫", nameEn: "Foot", word: "踹！", wordEn: "Boot!",   base: 20, cd: 540, squash: 1.35, swing: 360, sound: "thud" },
+          { id: "swatter", name: "苍蝇拍", nameEn: "Fly Swatter", word: "啪——！", wordEn: "Splat—!", base: 12, cd: 320, squash: 1.05, swing: 260, sound: "swat" },
+          { id: "hammer",  name: "充气锤", nameEn: "Inflatable Hammer", word: "砰！", wordEn: "Boing!",   base: 18, cd: 480, squash: 1.5,  swing: 380, sound: "boing" },
+          { id: "belt",    name: "皮带", nameEn: "Belt", word: "啪！", wordEn: "Snap!",   base: 17, cd: 450, squash: 1.1,  swing: 300, sound: "belt" }
         ];
         var LINES = {
           light: ["哎哟！", "挠痒痒呢？", "轻点轻点！", "就这点劲儿？"],
@@ -1801,8 +1812,29 @@
         function comboDamageMul() {
           return 1 + Math.min(1, Math.floor(state.combo / 10) * 0.1);
         }
+        var savedBest = { free: 0, boss: 0, combo: 0, hits: 0 };
+        try {
+          var rawSave = window.localStorage.getItem("butt-slap-save-v1");
+          if (rawSave) {
+            var parsedSave = JSON.parse(rawSave);
+            savedBest.free = parsedSave.free || parsedSave.best || 0;
+            savedBest.boss = parsedSave.boss || 0;
+            savedBest.combo = parsedSave.combo || 0;
+            savedBest.hits = parsedSave.hits || 0;
+          }
+        } catch (err) {}
+        function saveBest() {
+          savedBest.free = Math.max(savedBest.free, state.score);
+          if (isBoss()) savedBest.boss = Math.max(savedBest.boss, boss.score);
+          savedBest.combo = Math.max(savedBest.combo, state.bestCombo);
+          savedBest.hits = Math.max(savedBest.hits, state.hits);
+          try {
+            window.localStorage.setItem("butt-slap-save-v1", JSON.stringify(savedBest));
+          } catch (err) {}
+        }
         var state = {
-          score: 0, combo: 0, bestCombo: 0, hits: 0, best: 0,
+          score: 0, combo: 0, bestCombo: savedBest.combo, hits: savedBest.hits,
+          best: Math.max(savedBest.free, savedBest.boss),
           momentum: MOMENTUM_MAX, lastHitAt: 0, surrenders: 0,
           pants: PANTS[0], weapon: WEAPONS[0], weaponL: WEAPONS[0], weaponR: WEAPONS[0],
           handMode: "single", activeSlot: "left", nextSide: "right", singleSide: "right",
@@ -1986,14 +2018,17 @@
           timers: [],
           rage: 0, rageBursts: 0, friendlyFire: 0, combos: {}, comboBannerId: null,
           cooldownUntil: { single: 0, left: 0, right: 0 },
-          buffs: {}, obstacles: [], nextObstacleAt: 0, dotAccum: 0, beeEl: null, beeStingAt: 0
+          cdTotal: { single: 450, left: 450, right: 450 },
+          wavePhase: 0, waveTickAt: 0, waveHits: 0,
+          stats: null,
+          buffs: {}, obstacles: [], nextObstacleAt: 0, dotAccum: 0, dotScoreAccum: 0, beeEl: null, beeStingAt: 0, beeSpawnAt: 0
         };
         /* ----- boss expansion data: buffs / combos / obstacles ----- */
         var BUFFS = [
           { id: "bee",    icon: "🐝", name: "小蜜蜂", nameEn: "Bee",    uses: 2, dur: 8000,
             desc: "放蜜蜂叮他！", descEn: "Send the bee!",
             line: "你怎么还叫外援？！", lineEn: "You brought backup?!" },
-          { id: "iodine", icon: "🧴", name: "碘伏",   nameEn: "Iodine", uses: 2, dur: 10000,
+          { id: "iodine", icon: "🧴", name: "碘伏",   nameEn: "Iodine", uses: 2, dur: 8000,
             desc: "边打边消毒", descEn: "Slap & disinfect",
             line: "你人还怪好的嘞！", lineEn: "How considerate of you!" },
           { id: "candy",  icon: "🍬", name: "跳跳糖", nameEn: "Candy",  uses: 2, dur: 10000,
@@ -2005,13 +2040,13 @@
           { id: "ice",    icon: "🧊", name: "冰块",   nameEn: "Ice",    uses: 2, dur: 5000,
             desc: "把他冻住！", descEn: "Freeze him!",
             line: "冷静的是我，为什么是我！", lineEn: "I'm the calm one — why am I frozen?!" },
-          { id: "magnet", icon: "🧲", name: "磁铁",   nameEn: "Magnet", uses: 2, dur: 10000,
+          { id: "magnet", icon: "🧲", name: "磁铁",   nameEn: "Magnet", uses: 2, dur: 8000,
             desc: "自动瞄准！", descEn: "Auto-aim!",
             line: "你开自瞄了吧？！", lineEn: "You turned on aim assist, didn't you?!" },
           { id: "coffee", icon: "☕", name: "浓缩咖啡", nameEn: "Coffee", uses: 2, dur: 0,
             desc: "精神抖擞！", descEn: "Wide awake!",
             line: "你今晚不睡了是吧！", lineEn: "You're not sleeping tonight, are you!" },
-          { id: "garlic", icon: "🧄", name: "大蒜",   nameEn: "Garlic", uses: 2, dur: 6000,
+          { id: "garlic", icon: "🧄", name: "大蒜",   nameEn: "Garlic", uses: 2, dur: 5000,
             desc: "熏得他闭嘴！", descEn: "Silence him!",
             line: "有话好好说，你别张嘴！", lineEn: "Let's talk — just don't open your mouth!" }
         ];
@@ -2184,25 +2219,30 @@
           function cellBad(cl) {
             if (obstacleAtCell(cl)) return true;
             if (cloneCoversCell(cl)) return true;
-            if (shieldAtCell(cl) && tier !== "burst") return true;
-            if (kingOn && kingCoversCell(cl) && tier !== "burst") return true;
+            if (shieldAtCell(cl)) return true;
+            if (kingOn && kingCoversCell(cl)) return true;
             return false;
           }
-          var bad = cellBad(aim.cell);
-          if (!bad && aim.mul >= 1) return aim;
-          var best = null, bestScore = -1;
+          if (!cellBad(aim.cell)) return aim; /* only reroute out of trouble */
+          var best = null, bestDist = 99, bestMul = -1;
           for (var r = 0; r < GRID_N; r++) {
             for (var c = 0; c < GRID_N; c++) {
+              if (c === 2 && r === 2) continue; /* reroute never lands on weak point */
               var cl = { c: c, r: r };
               if (cellBad(cl)) continue;
               var pt = { x: (c + 0.5) / GRID_N, y: (r + 0.5) / GRID_N };
               var dist = Math.abs(c - aim.cell.c) + Math.abs(r - aim.cell.r);
-              var score = damageMulAt(pt) * 100 - dist;
-              if (score > bestScore) { bestScore = score; best = aimInfo(pt, true); }
+              var mul = Math.min(1.5, damageMulAt(pt));
+              if (dist < bestDist || (dist === bestDist && mul > bestMul)) {
+                bestDist = dist; bestMul = mul; best = aimInfo(pt, true);
+              }
             }
           }
-          if (!best) return aim;
-          return (bad || best.mul > aim.mul) ? best : aim;
+          if (!best) return aim; /* no safe cell: no reroute */
+          best.mul = Math.min(1.5, best.mul);
+          best.weak = false;
+          best.wall = best.d >= 0.8;
+          return best;
         }
 
         /* ================= ATTRIBUTE BUTT SYSTEM =================
@@ -2221,14 +2261,19 @@
         function resetAttr() {
           var now = performance.now();
           attr = {
-            layers: 0, armorBrokenUntil: 0,
+            layers: 0, armorBrokenUntil: 0, rivets: 0,
             nextDodgeAt: now + 4000, cloneSide: null, cloneUntil: 0,
+            smokeSide: null, smokeUntil: 0,
             jelly: 0, jellyWeakUntil: 0,
-            stolen: 0, nextCapitalAt: now + 12000,
-            nextMagicAt: now + 8000, swapUntil: 0,
+            stolen: 0, nextCapitalAt: now + 12000, countingUntil: 0,
+            refundStreak: 0, noStealUntil: 0,
+            swapUntil: 0,
             elemIdx: 0, nextElemAt: now + 6000,
-            frozenUntil: 0, thawHits: 0, nextFreezeAt: now + 6000, iceImmuneArmed: false,
-            kingShieldUntil: 0, nextKingShieldAt: now + 7000, nextQuotaAt: now + 18000
+            frozenUntil: 0, frozenSide: null, thawHits: 0, nextFreezeAt: now + 6000, iceImmuneArmed: false,
+            kingShieldUntil: 0, nextKingShieldAt: now + 7000,
+            busyUntil: 0, busyStartAt: 0, busyDone: { 1: false, 2: false }, busyPending: false,
+            freeHits: 0, freeElemIdx: 0, palmCount: 0, hammerMarkUntil: 0,
+            lastBeltRageAt: 0, ironFreeUntil: 0
           };
           clearAttrVisuals();
         }
@@ -2277,143 +2322,238 @@
           }
           renderStats(false);
         }
+        /* iron armor breaks -> floral shorts pop out (boss + free) */
+        function revealFloral() {
+          if (state.pantsOverride) return;
+          var floral = null;
+          PANTS.forEach(function (x) { if (x.id === "floral") floral = x; });
+          if (!floral) return;
+          document.querySelectorAll(".pants-fill").forEach(function (el) { el.setAttribute("fill", "url(#pat-floral)"); });
+          document.querySelectorAll(".pants-stroke").forEach(function (el) { el.setAttribute("stroke", "url(#pat-floral)"); });
+          document.querySelectorAll(".stitch").forEach(function (el) { el.setAttribute("stroke", floral.stitch); });
+          $("waistband").setAttribute("fill", floral.waist);
+          document.querySelectorAll(".shorts-skin").forEach(function (el) { el.style.display = ""; });
+          if (s3()) s3().setPants("floral");
+        }
+        function restoreButtPants() {
+          if (state.pantsOverride) return;
+          var bp = buttPantsOf(state.butt);
+          document.querySelectorAll(".pants-fill").forEach(function (el) { el.setAttribute("fill", "url(#pat-" + bp.id + ")"); });
+          document.querySelectorAll(".pants-stroke").forEach(function (el) { el.setAttribute("stroke", "url(#pat-" + bp.id + ")"); });
+          document.querySelectorAll(".stitch").forEach(function (el) { el.setAttribute("stroke", bp.stitch); });
+          $("waistband").setAttribute("fill", bp.waist);
+          document.querySelectorAll(".shorts-skin").forEach(function (el) { el.style.display = bp.shorts ? "" : "none"; });
+          if (s3()) s3().setPants(bp.id);
+        }
+        function smokeCoversCell(cell) {
+          if (!(attr.smokeUntil > performance.now()) || !attr.smokeSide) return false;
+          if (cell.r < 1 || cell.r > 3) return false;
+          return attr.smokeSide === "left" ? cell.c <= 1 : cell.c >= 3;
+        }
+        function leaveSmoke(side) {
+          attr.smokeSide = side;
+          attr.smokeUntil = performance.now() + 1200;
+          spawnFx(34, 0, "💨", side === "left" ? "right" : "left",
+            side === "left" ? { c: 1, r: 2 } : { c: 3, r: 2 });
+        }
+        /* capitalist: interrupt counting -> refund everything in the bag */
+        function interruptCounting(byGarlic) {
+          if (!attr.countingUntil) return false;
+          attr.countingUntil = 0;
+          var refund = attr.stolen;
+          attr.stolen = 0;
+          if (refund > 0) { boss.score += refund; state.best = Math.max(state.best, boss.score); }
+          spawnFx(60, refund, L("💰 退钱了！！", "💰 Refund!!"), "right", { c: 3, r: 2 });
+          tone("triangle", 1318, 1760, 0.18, 0.2); tone("triangle", 1568, 2093, 0.2, 0.18, 0.1);
+          if (!byGarlic) {
+            attr.refundStreak += 1;
+            if (boss.stats) boss.stats.refundStreak = Math.max(boss.stats.refundStreak, attr.refundStreak);
+            if (attr.refundStreak >= 3) {
+              attr.refundStreak = 0;
+              attr.noStealUntil = performance.now() + 5000;
+              say(L("仅退款？！钱退了，刚才那几下能退吗？",
+                    "You got your money back. Can I get my dignity back?"), true);
+              showAttrToast(L("💸 仅退款！他不敢偷了", "💸 Refund only! He stopped stealing"));
+              return true;
+            }
+          }
+          say(L("别打别打！钱还你！！", "Stop stop! Here's your money back!!"), true);
+          return true;
+        }
+        /* king busy-lines: lit cheek x1.3, dark cheek x0.7 */
+        function busyMul(side, now) {
+          if (!attr.busyUntil || now >= attr.busyUntil || now < attr.busyStartAt) return 1;
+          var elapsed = now - attr.busyStartAt;
+          var slot = Math.floor(elapsed / 1000);
+          if (slot > 3) return 1;
+          var lit = (slot % 2 === 0) ? attr.busyFirstSide : (attr.busyFirstSide === "left" ? "right" : "left");
+          var intoSlot = elapsed - slot * 1000;
+          if (intoSlot < 120 || intoSlot > 880) return 1.3; /* switch grace: both lit */
+          return side === lit ? 1.3 : 0.7;
+        }
+        function startBusy(now) {
+          attr.busyPending = false;
+          attr.busyFirstSide = Math.random() < 0.5 ? "left" : "right";
+          attr.busyStartAt = now + 1000; /* 1s busy tone first */
+          attr.busyUntil = attr.busyStartAt + 4000;
+          tone("square", 440, 440, 0.22, 0.14); tone("square", 440, 440, 0.22, 0.14, 0.34);
+          tone("square", 440, 440, 0.22, 0.14, 0.68);
+          showAttrToast(L("👑 左右占线中…", "👑 Both cheeks busy…"));
+          say(L("左右都占线，请稍候！", "Both cheeks are busy. Please hold."), true);
+        }
+        function maybeStartBusy() {
+          if (!isBoss() || state.butt.id !== "king") return;
+          if (boss.phase > 2 || boss.locked || boss.finished) return;
+          if (attr.busyDone[boss.phase] || attr.busyUntil > performance.now()) return;
+          if (boss.hp > BOSS_LAYER_HP / 2) return;
+          attr.busyDone[boss.phase] = true;
+          if (attr.kingShieldUntil > performance.now() || buffActive("garlic") || buffActive("ice")) {
+            attr.busyPending = true; return;
+          }
+          startBusy(performance.now());
+        }
         /* Gate every landed slap through the butt's power.
            Returns {blocked} or {mul, word, crit} to apply to damage. */
         function attrGate(p, side, w, cell, aim) {
           cell = cell || defaultCell(side);
           var now = performance.now(), tier = tierOf(p), id = state.butt.id;
           var gate = { blocked: false, mul: 1, word: null, crit: false };
-          if (attr.frozenUntil > now) {
-            if (tier === "light") {
-              attr.thawHits += 1;
-              if (attr.thawHits >= 3) {
-                attr.frozenUntil = 0; attr.thawHits = 0;
-                $("frozenBadge").classList.remove("on");
-                ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.remove("frozen"); });
-                showAttrToast(L("🔥 解冻了！", "🔥 Thawed out!"));
-                return attrBlocked(p, side, w, L("解冻！", "THAWED!"),
-                  L("解冻了！继续抽！", "Thawed! Keep slapping!"), cell, aim);
-              }
-              showAttrToast(L("❄️ 快化了…", "❄️ Almost thawed…"));
+          var wall = !!(aim && aim.wall);
+          /* free mode: nobody gets benched — every slap lands */
+          if (!isBoss()) {
+            if (id === "ninja" && cloneCoversCell(cell)) {
+              attr.cloneUntil = 0;
+              $("cloneEl").classList.remove("on");
+              spawnFx(30, 0, "💨", side, cell);
+              gate.word = L("残影也挨打！", "Even the afterimage gets slapped!");
+              say(L("别扇了！烟都让你扇散了！", "Stop! You're fanning my smoke away!"), true);
             }
-            return attrBlocked(p, side, w, L("冻住了！", "FROZEN!"),
-              L("冻住了！！", "Frozen!!"), cell, aim);
+            return gate;
           }
-          if (id === "ninja" && cloneCoversCell(cell)) {
+          var phase3 = boss.phase === 3;
+          /* frost: frozen hand still slaps at 60%, two light taps thaw */
+          if (!phase3 && attr.frozenUntil > now) {
+            var frozenApplies = state.handMode !== "double" ||
+              !attr.frozenSide || attr.frozenSide === side;
+            if (frozenApplies) {
+              if (tier === "light") {
+                attr.thawHits += 1;
+                if (attr.thawHits >= 2) {
+                  attr.frozenUntil = 0; attr.thawHits = 0; attr.frozenSide = null;
+                  $("frozenBadge").classList.remove("on");
+                  ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.remove("frozen"); });
+                  spawnFx(50, 0, "🧊💥", side, cell);
+                  breakSound();
+                  showAttrToast(L("🔥 解冻了！", "🔥 Thawed out!"));
+                  gate.word = L("碎冰！", "ICE SHATTERED!");
+                  return gate; /* thawing slap lands at full power */
+                }
+                showAttrToast(L("❄️ 快化了…", "❄️ Almost thawed…"));
+              }
+              gate.mul *= 0.6;
+              if (!gate.word) gate.word = L("冻手！", "FROZEN HAND!");
+            }
+          }
+          /* ninja afterimage: whiff, keep combo, smoke marks the spot */
+          if (!phase3 && id === "ninja" && cloneCoversCell(cell)) {
+            var cs = attr.cloneSide;
             attr.cloneUntil = 0;
             $("cloneEl").classList.remove("on");
-            spawnFx(30, 0, "💨", side, cell);
+            leaveSmoke(cs);
             return attrBlocked(p, side, w, L("打中了残影！", "AFTERIMAGE!"), buttLine(), cell, aim);
           }
-          if (id === "king" && attr.kingShieldUntil > now && kingCoversCell(cell)) {
+          if (!phase3 && id === "ninja" && smokeCoversCell(cell) && !wall) {
+            attr.smokeUntil = 0; attr.smokeSide = null;
+            gate.mul *= 1.5;
+            gate.word = L("抓到你了！", "GOTCHA!");
+          }
+          /* king shield: burst breaks it, sides bypass it */
+          if (!phase3 && id === "king" && attr.kingShieldUntil > now && kingCoversCell(cell)) {
             if (tier === "burst") {
               attr.kingShieldUntil = 0;
               $("kingShield").classList.remove("on", "cracked");
-                  if (isBoss()) boss.shieldBreaks += 1;
-              gate.mul *= 2; gate.crit = true;
+              boss.shieldBreaks += 1;
+              gate.mul *= 2; gate.crit = true; gate.shieldBreak = true;
               gate.word = L("破盾暴击！！", "SHIELD BREAK!!");
               setTimeout(breakSound, 120);
               showAttrToast(L("👑 护盾碎了！", "👑 Shield shattered!"));
             } else {
               if (tier === "mid") $("kingShield").classList.add("cracked");
+              clangSound();
               return attrBlocked(p, side, w, L("格挡！", "BLOCKED!"),
-                L("挡住了！蓄满再抽！", "Blocked! Charge up and slap again!"), cell, aim);
+                L("挡住了！绕到侧面抽！", "Blocked! Go around the side!"), cell, aim);
             }
           }
-          if (!isBoss() && id === "magic") {
-            var covering = shieldAtCell(cell);
-            if (covering) {
-              if (tier === "light") {
-                if (covering.el) {
-                  covering.el.classList.remove("shake"); void covering.el.offsetWidth;
-                  covering.el.classList.add("shake");
-                }
-                return attrBlocked(p, side, w, L("格挡！", "BLOCKED!"),
-                  L("挡住了！换个地方抽！", "Blocked! Slap somewhere else!"), cell, aim);
-              } else if (tier === "mid") {
-                gate.mul *= 0.25;
-                covering.cracked = true;
-                if (covering.el) covering.el.classList.add("cracked");
-                gate.word = L("裂纹！", "CRACKED!");
-              } else {
-                covering.alive = false;
-                if (covering.el) {
-                  covering.el.classList.add("broken");
-                  (function (el) { setTimeout(function () { el.remove(); }, 380); })(covering.el);
-                  covering.el = null;
-                }
-                gate.mul *= 2; gate.crit = true;
-                gate.word = L("破盾暴击！！", "SHIELD BREAK!!");
-                setTimeout(breakSound, 120);
-              }
-            }
-          }
-          if (id === "iron" && !(aim && aim.wall)) {
+          /* king busy-lines multiplier */
+          if (id === "king" && !wall) gate.mul *= busyMul(side, now);
+          /* iron general: light taps keep 35% and loosen rivets */
+          if (id === "iron" && !wall) {
             if (attr.armorBrokenUntil > now) {
               gate.mul *= 1.5;
-            } else if (tier === "light") {
-              var sg = sideSign(side);
-              var wsEl = $(side === "left" ? "weaponStageL" : "weaponStageR");
-              swingUntil[side] = now + 560;
-              setTimeout(syncWeaponSides, 580);
-              if (wsEl.animate && !reduced) {
-                wsEl.animate([
-                  { transform: "rotate(" + sg * -34 + "deg) translate(" + sg * -24 + "px,12px)", opacity: 1 },
-                  { transform: "rotate(" + sg * 120 + "deg) translate(" + sg * 90 + "px,-110px)", opacity: 0, offset: 0.55 },
-                  { transform: "rotate(0deg)", opacity: 1 }
-                ], { duration: 540, easing: "ease-out" });
+            } else if (!phase3) {
+              attr.layers += tier === "light" ? 1 : 3;
+              if (tier === "light") gate.mul *= 0.35;
+              while (attr.layers >= 3 && attr.rivets < 3) {
+                attr.layers -= 3; attr.rivets += 1;
+                spawnFx(46, 0, "🔩", side, cell);
+                clangSound();
+                if (attr.rivets < 3) showAttrToast(L("🔩 铆钉松了！", "🔩 A rivet popped loose!"));
               }
-              return attrBlocked(p, side, w, L("铛！", "CLANG!"), buttLine(), cell, aim);
-            } else {
-              attr.layers += 1;
-              if (attr.layers >= 3) {
-                attr.layers = 0;
+              if (attr.rivets >= 3) {
+                attr.rivets = 0; attr.layers = 0;
                 attr.armorBrokenUntil = now + 8000;
                 gate.mul *= 1.5;
+                revealFloral();
                 showAttrToast(L("💥 装甲碎了！", "💥 Armor shattered!"));
-                say(buttLine(), true);
+                say(L("我的好裤子啊！！", "Those were my good pants!"), true);
                 syncButtUI();
-              } else {
-                showAttrToast(L("🛡️ 咔嚓…", "🛡️ Crack…"));
               }
             }
           }
-          if (id === "jelly") {
-            gate.mul *= attr.jellyWeakUntil > now ? 1.5 : 0.5;
+          /* bouncy meatball: absorbs the shaved-off 25% */
+          if (id === "jelly" && !wall && !phase3) {
+            gate.mul *= attr.jellyWeakUntil > now ? 1.5 : 0.75;
           }
           return gate;
         }
         function attrPostHit(gate, rawDmg, side) {
           var now = performance.now();
-          if (state.butt.id !== "jelly" || attr.jellyWeakUntil > now) return;
-          attr.jelly += rawDmg * 0.5;
-          if (attr.jelly < 110) return;
+          if (!isBoss() || state.butt.id !== "jelly" || attr.jellyWeakUntil > now) return;
+          if (boss.phase === 3) return;
+          attr.jelly += rawDmg * 0.25; /* the absorbed quarter */
+          if (attr.jelly < 60) return;
           attr.jelly = 0;
-          attr.jellyWeakUntil = now + 5000;
-          clearCombo();
-          if (isBoss()) addRage(-20);
+          attr.jellyWeakUntil = now + 4000;
           if (butt.animate && !reduced) {
             butt.animate([
               { transform: "translateY(0) scale(1,1)" },
-              { transform: "translateY(-52px) scale(.92,1.12) rotate(-4deg)", offset: 0.35 },
-              { transform: "translateY(6px) scale(1.1,.88)", offset: 0.7 },
+              { transform: "translateY(-46px) scale(.94,1.1) rotate(-3deg)", offset: 0.4 },
+              { transform: "translateY(0) scale(1.08,.92)", offset: 0.8 },
               { transform: "translateY(0) scale(1,1)" }
-            ], { duration: 720, easing: "cubic-bezier(.2,1.4,.4,1)" });
+            ], { duration: 300, easing: "cubic-bezier(.2,1.4,.4,1)" });
           }
           if (state.mode === "3d" && s3()) s3().impact(100, 1.6, side);
-          spawnFx(100, 0, L("🪼 反弹！！", "🪼 REBOUND!!"), side, { c: 2, r: 2 });
-          showAttrToast(L("🪼 弹回来了！！", "🪼 Rebound!!"));
+          spawnFx(100, 0, L("🪼 弹飞啦！！", "🪼 BOUNCED OFF!!"), side, { c: 2, r: 2 });
+          showAttrToast(L("🪼 落地了！趁现在！", "🪼 He landed! Now's your chance!"));
           say(buttLine(), true);
           syncButtUI();
         }
         function attrSteal(side) {
-          if (state.butt.id !== "capital") return;
-          var total = isBoss() ? boss.score : state.score;
-          var steal = Math.min(total, 20);
+          if (state.butt.id !== "capital" || !isBoss()) return;
+          if (boss.phase === 3 || performance.now() < attr.noStealUntil) return;
+          var steal = Math.min(boss.score, 20);
           if (steal <= 0) return;
-          if (isBoss()) boss.score -= steal; else state.score -= steal;
+          boss.score -= steal;
           attr.stolen += steal;
           spawnFx(26, 0, "💰 -" + steal, side, defaultCell(side));
+        }
+        function elementBreakFx(kind, side, cell) {
+          if (kind === "fire") spawnFx(60, 0, "🔥💨", side, cell);
+          else if (kind === "ice") spawnFx(60, 0, "❄️💥", side, cell);
+          else if (kind === "bolt") {
+            spawnFx(60, 0, "⚡😱", side, cell);
+            say(L("头发都炸起来了！！", "My hair is standing on end!!"), true);
+          }
         }
         function spawnElementShield(now) {
           var kinds = ["fire", "ice", "bolt"];
@@ -2440,38 +2580,58 @@
             (isBoss() && buffActive("garlic")) ||
             (isBoss() && buffActive("ice") && state.butt.id !== "frost");
           if (paused) {
-            ["nextDodgeAt", "cloneUntil", "jellyWeakUntil", "nextCapitalAt", "nextMagicAt",
-             "swapUntil", "nextElemAt", "frozenUntil", "nextFreezeAt", "kingShieldUntil",
-             "nextKingShieldAt", "nextQuotaAt", "armorBrokenUntil"].forEach(function (k) {
+            ["nextDodgeAt", "cloneUntil", "smokeUntil", "jellyWeakUntil", "nextCapitalAt",
+             "countingUntil", "nextElemAt", "frozenUntil", "nextFreezeAt", "kingShieldUntil",
+             "nextKingShieldAt", "armorBrokenUntil", "busyUntil", "busyStartAt"].forEach(function (k) {
               if (attr[k] > 0) attr[k] += dt;
             });
             boss.shields.forEach(function (sh) { if (sh.expiresAt) sh.expiresAt += dt; });
             return;
           }
+          var phase3 = isBoss() && boss.phase === 3;
           /* expiries */
           if (attr.cloneUntil && attr.cloneUntil <= now) {
+            var cs = attr.cloneSide;
             attr.cloneUntil = 0; $("cloneEl").classList.remove("on");
+            if (isBoss() && !phase3) leaveSmoke(cs);
           }
           if (attr.kingShieldUntil && attr.kingShieldUntil <= now) {
             attr.kingShieldUntil = 0;
             $("kingShield").classList.remove("on", "cracked");
-            }
+          }
           if (attr.frozenUntil && attr.frozenUntil <= now) {
-            attr.frozenUntil = 0; attr.thawHits = 0;
+            attr.frozenUntil = 0; attr.thawHits = 0; attr.frozenSide = null;
             $("frozenBadge").classList.remove("on");
             ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.remove("frozen"); });
             showAttrToast(L("🔥 解冻了！", "🔥 Thawed out!"));
           }
           if (attr.armorBrokenUntil && attr.armorBrokenUntil <= now) {
-            attr.armorBrokenUntil = 0; syncButtUI();
+            attr.armorBrokenUntil = 0; attr.layers = 0; attr.rivets = 0;
+            restoreButtPants(); syncButtUI();
             showAttrToast(L("🛡️ 装甲恢复了！", "🛡️ Armor restored!"));
+          }
+          if (attr.ironFreeUntil && attr.ironFreeUntil <= now) {
+            attr.ironFreeUntil = 0; restoreButtPants();
           }
           if (attr.jellyWeakUntil && attr.jellyWeakUntil <= now) {
             attr.jellyWeakUntil = 0; syncButtUI();
           }
-          if (attr.swapUntil && attr.swapUntil <= now) {
-            attr.swapUntil = 0; syncButtUI();
-            showAttrToast(L("⇄ 左右恢复正常", "⇄ Left and right are normal again"));
+          if (attr.busyUntil && attr.busyUntil <= now) attr.busyUntil = 0;
+          if (attr.busyPending && !attr.kingShieldUntil && !buffActive("garlic") && !buffActive("ice")) {
+            startBusy(now);
+          }
+          /* capitalist finished counting: spend up to 80, keep the rest */
+          if (attr.countingUntil && attr.countingUntil <= now) {
+            attr.countingUntil = 0;
+            attr.refundStreak = 0;
+            var heal = Math.min(80, attr.stolen);
+            if (heal > 0 && isBoss() && boss.phase < 3) {
+              attr.stolen -= heal;
+              boss.hp = Math.min(BOSS_LAYER_HP, boss.hp + heal);
+              showAttrToast(L("💰 他花钱买回了气势！", "💰 He bought back his guts!"));
+              say(L("有钱就是任性！", "Money talks!"), true);
+              renderStats(false);
+            }
           }
           boss.shields.slice().forEach(function (sh) {
             if (sh.element && sh.alive && sh.expiresAt && now >= sh.expiresAt) {
@@ -2481,7 +2641,7 @@
           });
           var id = state.butt.id, strong = strongControlActive(now);
           if (id === "ninja" && now >= attr.nextDodgeAt) {
-            if (strong) { attr.nextDodgeAt = now + 1200; }
+            if (strong || phase3) { attr.nextDodgeAt = now + 1200; }
             else {
               attr.cloneSide = Math.random() < 0.5 ? "left" : "right";
               attr.cloneUntil = now + 1500;
@@ -2491,26 +2651,13 @@
               ce.classList.add("on");
               spawnFx(30, 0, "💨", attr.cloneSide === "left" ? "right" : "left",
                 attr.cloneSide === "left" ? { c: 3, r: 2 } : { c: 1, r: 2 });
-              showAttrToast(L("🥷 残影！别打错了！", "🥷 Afterimage! Don't slap the wrong one!"));
+              showAttrToast(L("🥷 残影！", "🥷 Afterimage!"));
               tone("sine", 700, 1400, 0.14, 0.12);
             }
           }
-          if (id === "magic" && now >= attr.nextMagicAt) {
-            attr.nextMagicAt = now + 12000;
-            if (state.handMode === "double") {
-              var tmp = state.weaponL; state.weaponL = state.weaponR; state.weaponR = tmp;
-              syncWeaponsUI(); checkCombos();
-              showAttrToast(L("🧙 左右手道具被交换了！", "🧙 Your hand weapons got swapped!"));
-            } else {
-              attr.swapUntil = now + 5000;
-              showAttrToast(L("🧙 左右反了！！", "🧙 Left and right flipped!!"));
-              syncButtUI();
-            }
-            say(buttLine(), true);
-            tone("sine", 880, 440, 0.22, 0.16);
-          }
+          if (!isBoss() || phase3) return; /* free mode + phase 3: no more defenses */
           if (id === "magic" && now >= attr.nextElemAt) {
-            var phaseShield = isBoss() && boss.phase === 2 &&
+            var phaseShield = boss.phase === 2 &&
               boss.shields.some(function (sh) { return sh.alive && sh.inner && !sh.element; });
             if (strong || phaseShield) { attr.nextElemAt = now + 2000; }
             else { attr.nextElemAt = now + 14000; spawnElementShield(now); }
@@ -2520,21 +2667,27 @@
             else if (attr.iceImmuneArmed) {
               attr.iceImmuneArmed = false;
               attr.nextFreezeAt = now + 10000;
-              showAttrToast(L("🧊 冰块免疫了这次冻结！", "🧊 Your ice item blocked the freeze!"));
-              say(L("什么？！我的冻结被你的冰块挡下了！", "What?! Your ice blocked my freeze!"), true);
+              showAttrToast(L("🧊 冰块免疫了这次冻手！", "🧊 Your ice blocked the frozen hand!"));
+              say(L("什么？！我的冻手被你的冰块挡下了！", "What?! Your ice blocked my freeze!"), true);
             } else {
               attr.frozenUntil = now + 3000;
               attr.thawHits = 0;
+              attr.frozenSide = state.handMode === "double"
+                ? (Math.random() < 0.5 ? "left" : "right") : null;
               attr.nextFreezeAt = now + 10000;
               $("frozenBadge").classList.add("on");
-              ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.add("frozen"); });
-              showAttrToast(L("🧊 冻住了！！", "🧊 Frozen!!"));
+              if (attr.frozenSide) {
+                $(attr.frozenSide === "left" ? "weaponStageL" : "weaponStageR").classList.add("frozen");
+              } else {
+                ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.add("frozen"); });
+              }
+              showAttrToast(L("🧊 冻手了！轻拍两下解冻", "🧊 Frozen hand! Two light taps to thaw"));
               say(buttLine(), true);
               tone("sine", 1568, 2093, 0.3, 0.14);
             }
           }
           if (id === "king" && now >= attr.nextKingShieldAt) {
-            if (strong) { attr.nextKingShieldAt = now + 1500; }
+            if (strong || attr.busyUntil > now) { attr.nextKingShieldAt = now + 1500; }
             else {
               attr.kingShieldUntil = now + 5000;
               attr.nextKingShieldAt = now + 16000;
@@ -2545,20 +2698,15 @@
               tone("triangle", 523, 784, 0.25, 0.18);
             }
           }
-          if (id === "king" && now >= attr.nextQuotaAt) {
-            attr.nextQuotaAt = now + 20000;
-            healAttr(80, true);
-            showAttrToast(L("👑 又支棱了！", "👑 He's back up!"));
-            say(L("朕又支棱起来了！", "The king rises again!"), false);
-          }
           if (id === "capital" && now >= attr.nextCapitalAt) {
             attr.nextCapitalAt = now + 15000;
-            if (attr.stolen >= 30) {
-              var heal = Math.min(80, attr.stolen);
-              attr.stolen -= heal;
-              healAttr(heal, false);
-              showAttrToast(L("💰 他花钱买回了气势！", "💰 He bought back his guts!"));
-              say(L("有钱就是任性！", "Money talks!"), true);
+            if (attr.stolen >= 30 && !attr.countingUntil) {
+              attr.countingUntil = now + 1600;
+              tone("triangle", 1568, 2093, 0.12, 0.16);
+              tone("triangle", 1760, 2349, 0.12, 0.16, 0.14);
+              tone("triangle", 2093, 2637, 0.14, 0.16, 0.28);
+              showAttrToast(L("💰 他在数钱…", "💰 He's counting the money…"));
+              say(L("让我数数今天赚了多少…", "Let me count today's earnings…"), false);
             }
           }
         }, 200);
@@ -2578,7 +2726,7 @@
           comboExpiresAt = now + graceMs();
           state.lastHitAt = now;
         }
-        function clearCombo() { state.combo = 0; comboExpiresAt = 0; }
+        function clearCombo() { state.combo = 0; comboExpiresAt = 0; if (attr) attr.palmCount = 0; }
         function sideSign(side) { return side === "left" ? -1 : 1; }
         function weaponForSide(side) {
           if (state.handMode === "double") return side === "left" ? state.weaponL : state.weaponR;
@@ -2647,7 +2795,8 @@
           $("buttBadge").textContent = bt.emoji;
           $("stage").dataset.butt = bt.id;
           var info = bt.emoji + " " + buttName(bt);
-          if (attr.swapUntil > performance.now()) info += L(" · ⇄ 左右交换中！", " · ⇄ hands swapped!");
+          if (attr.countingUntil > performance.now()) info += L(" · 💰 数钱中…", " · 💰 counting money…");
+          if (attr.busyUntil > performance.now()) info += L(" · 📞 占线中", " · 📞 line busy");
           if (bt.id === "iron" && attr.armorBrokenUntil > performance.now()) info += L(" · 💥 装甲碎裂中！", " · 💥 armor shattered!");
           if (bt.id === "jelly" && attr.jellyWeakUntil > performance.now()) info += L(" · 🫠 疲软期！", " · 🫠 wobbly phase!");
           $("buttInfo").textContent = info;
@@ -2803,6 +2952,14 @@
         function setHandMode(mode) {
           if (state.handMode === mode) return;
           cancelAllCharges();
+          if (isBoss()) {
+            var nowCd = performance.now();
+            var longest = Math.max(0, boss.cooldownUntil.single - nowCd,
+              boss.cooldownUntil.left - nowCd, boss.cooldownUntil.right - nowCd);
+            ["single", "left", "right"].forEach(function (n) {
+              boss.cooldownUntil[n] = nowCd + longest;
+            });
+          }
           state.handMode = mode;
           $("handSingleBtn").setAttribute("aria-pressed", mode === "single" ? "true" : "false");
           $("handDoubleBtn").setAttribute("aria-pressed", mode === "double" ? "true" : "false");
@@ -3042,11 +3199,25 @@
 
         /* ---------- speech + stats ---------- */
         var speechEl = $("speech");
-        function say(text, yell) {
+        var lastSayAt = 0, pendingSay = null, pendingSayTimer = 0;
+        function sayNow(text, yell) {
+          lastSayAt = performance.now();
           speechEl.textContent = text;
           speechEl.classList.toggle("yell", !!yell);
           speechEl.classList.remove("pop"); void speechEl.offsetWidth;
           speechEl.classList.add("pop");
+        }
+        function say(text, yell) {
+          var now = performance.now();
+          if (yell || now - lastSayAt >= 1200) {
+            pendingSay = null; clearTimeout(pendingSayTimer);
+            sayNow(text, yell); return;
+          }
+          pendingSay = { text: text, yell: yell };
+          clearTimeout(pendingSayTimer);
+          pendingSayTimer = setTimeout(function () {
+            if (pendingSay) { var q = pendingSay; pendingSay = null; sayNow(q.text, q.yell); }
+          }, 1200 - (now - lastSayAt));
         }
         function recordLine(line) {
           recentLines.push(line);
@@ -3120,8 +3291,10 @@
           $("statCombo").textContent = "×" + state.combo;
           $("chipCombo").classList.toggle("combo-hot", state.combo >= 5);
           $("coverBest").textContent = isEn()
-            ? "Best " + state.best + " · Combo ×" + state.bestCombo + " · " + state.hits + " slaps"
-            : "最高分 " + state.best + " · 最高连击 ×" + state.bestCombo + " · 挨打 " + state.hits + " 次";
+            ? "Free best " + Math.max(savedBest.free, state.score) + " · Boss best " +
+              Math.max(savedBest.boss, isBoss() ? boss.score : 0) + " · Combo ×" + state.bestCombo
+            : "自由最高 " + Math.max(savedBest.free, state.score) + " · 讨伐最高 " +
+              Math.max(savedBest.boss, isBoss() ? boss.score : 0) + " · 最高连击 ×" + state.bestCombo;
           updateRageUI();
           var fill = $("momentumFill"), track = $("momentumTrack"), badge = $("layerBadge");
           if (isBoss()) {
@@ -3408,7 +3581,7 @@
         }
         function mkChannel(name) {
           return { name: name, active: false, pointerId: null, start: 0, power: 0, lastTick: 0,
-                   fullDinged: false, side: name === "left" ? "left" : "right",
+                   fullDinged: false, fullAt: 0, side: name === "left" ? "left" : "right",
                    cell: null, point: null, fromStage: false };
         }
         var channels = { single: mkChannel("single"), left: mkChannel("left"), right: mkChannel("right") };
@@ -3496,6 +3669,33 @@
           if (state.mode === "3d" && s3()) s3().setCharges(pL, pR);
           updateAimDots();
         }
+        function chargeSpeedMul(name, ch) {
+          if (!isBoss()) return 1;
+          var mul = 1;
+          var chWeapon = name === "single" ? state.weapon : weaponForSide(name);
+          if (chWeapon.id === "slipper") mul *= 1.25; /* fast charge */
+          if (buffActive("candy")) {
+            mul *= 1.5;
+            if (chWeapon.id === "ruler") mul *= 1.25; /* cram school */
+          }
+          return mul;
+        }
+        function advanceCharge(name, ch, nowMs) {
+          var dtMs = Math.max(0, nowMs - (ch.lastTick || nowMs));
+          ch.lastTick = nowMs;
+          if (ch.power >= 100) return;
+          var gain = dtMs / CHARGE_MS * 100 * chargeSpeedMul(name, ch);
+          if (ch.power + gain >= 100) {
+            var needMs = (100 - ch.power) / (100 * chargeSpeedMul(name, ch)) * CHARGE_MS;
+            ch.fullAt = nowMs - Math.max(0, dtMs - needMs);
+            ch.power = 100;
+          } else {
+            ch.power += gain;
+          }
+          if (ch.power >= 100 && !ch.fullDinged) {
+            ch.fullDinged = true; tone("sine", 1180, 1560, 0.16, 0.2);
+          }
+        }
         function chargeTick() {
           chargeRAF = 0;
           var any = false;
@@ -3503,22 +3703,15 @@
             var ch = channels[name];
             if (!ch.active) return;
             any = true;
-            var nowMs = performance.now();
-            var dtMs = Math.min(80, nowMs - (ch.lastTick || nowMs));
-            ch.lastTick = nowMs;
-            var speedMul = 1;
-            if (isBoss() && buffActive("candy")) {
-              speedMul = 1.8;
-              var chWeapon = name === "single" ? weaponForSide(ch.side) : weaponForSide(name);
-              if (chWeapon.id === "ruler") speedMul *= 1.5;
-            }
-            ch.power = Math.min(100, ch.power + dtMs / CHARGE_MS * 100 * speedMul);
-            if (ch.power >= 100 && !ch.fullDinged) {
-              ch.fullDinged = true; tone("sine", 1180, 1560, 0.16, 0.2);
-            }
+            advanceCharge(name, ch, performance.now());
           });
           setPowerUI();
           if (any) chargeRAF = requestAnimationFrame(chargeTick);
+        }
+        /* input buffer: pressed within 80ms of cooldown end is kept */
+        var bufferedInput = null;
+        function clearBufferedInput() {
+          if (bufferedInput) { clearTimeout(bufferedInput.timer); bufferedInput = null; }
         }
         function startCharge(name, pointerId, e, side, point) {
           if (drawerOpen || !state.inGame) return;
@@ -3532,6 +3725,31 @@
           if (ch.active) return;
           if (isBoss() && performance.now() < boss.cooldownUntil[name]) {
             if (e && e.cancelable) e.preventDefault();
+            var remainCd = boss.cooldownUntil[name] - performance.now();
+            if (remainCd <= 80) {
+              clearBufferedInput();
+              var buf = { name: name, pointerId: pointerId, side: side, point: point || null,
+                          released: false, timer: 0 };
+              buf.timer = setTimeout(function () {
+                if (bufferedInput !== buf) return;
+                bufferedInput = null;
+                if (!state.inGame || !isBoss() || boss.locked || boss.finished) return;
+                if (!buf.released) {
+                  startCharge(buf.name, buf.pointerId, null, buf.side, buf.point);
+                } else {
+                  var bSide = buf.name === "single"
+                    ? ((buf.side === "left" || buf.side === "right") ? buf.side : state.nextSide)
+                    : buf.name;
+                  var bAim = buf.point ? aimInfo(buf.point, true) : defaultAim(bSide);
+                  if (buf.point && bAim.cell.c !== 2) bSide = bAim.cell.c < 2 ? "left" : "right";
+                  var bW = state.handMode === "double" ? weaponForSide(buf.name) : state.weapon;
+                  hit(10, bSide, bW, buf.name, bAim); /* buffered light tap */
+                  syncWeaponSides();
+                }
+              }, Math.max(0, remainCd));
+              bufferedInput = buf;
+              return;
+            }
             var whiffSide = name === "single"
               ? ((side === "left" || side === "right") ? side : state.nextSide) : name;
             state.singleSide = whiffSide;
@@ -3541,7 +3759,7 @@
           }
           if (e && e.cancelable) e.preventDefault();
           ensureAudio();
-          ch.active = true; ch.pointerId = pointerId; ch.fullDinged = false; ch.power = 0;
+          ch.active = true; ch.pointerId = pointerId; ch.fullDinged = false; ch.fullAt = 0; ch.power = 0;
           ch.start = performance.now(); ch.lastTick = ch.start;
           ch.point = point || null;
           ch.cell = point ? aimInfo(point, true).cell : null;
@@ -3564,7 +3782,9 @@
           var ch = channels[name];
           if (!ch.active) return;
           if (pointerId !== undefined && ch.pointerId !== pointerId) return;
+          advanceCharge(name, ch, performance.now());
           var p = Math.max(10, ch.power);
+          var precise = !!(ch.fullAt && performance.now() - ch.fullAt <= 180);
           /* aim: stage touches use their exact point (continuous
              falloff); buttons/keyboard land center-adjacent at 100% */
           var aim = ch.fromStage && ch.point ? aimInfo(ch.point, true)
@@ -3572,16 +3792,13 @@
           var cell = aim.cell;
           var side = ch.side;
           if (ch.fromStage && cell.c !== 2) side = cell.c < 2 ? "left" : "right";
-          if (name === "single" && attr.swapUntil > performance.now()) {
-            side = side === "left" ? "right" : "left";
-          }
           var w = state.handMode === "double" ? weaponForSide(name) : state.weapon;
           endChannel(ch);
           if (name === "single") {
             state.singleSide = side;
             state.nextSide = side === "left" ? "right" : "left";
           }
-          hit(p, side, w, name, aim);
+          hit(p, side, w, name, aim, precise);
           syncWeaponSides();
         }
         function cancelCharge(name, pointerId) {
@@ -3592,6 +3809,7 @@
           syncWeaponSides();
         }
         function cancelAllCharges() {
+          clearBufferedInput();
           ["single", "left", "right"].forEach(function (n) { cancelCharge(n); });
           if (chargeRAF) { cancelAnimationFrame(chargeRAF); chargeRAF = 0; }
           setPowerUI();
@@ -3657,6 +3875,10 @@
             });
           }
           el.addEventListener("pointerup", function (e) {
+            if (bufferedInput && bufferedInput.pointerId === e.pointerId) {
+              bufferedInput.released = true;
+              if (isStage) bufferedInput.point = pointFromEvent(e, stageRect());
+            }
             var name = channelForPointer(e.pointerId);
             if (name && isStage && channels[name].fromStage) {
               channels[name].point = pointFromEvent(e, stageRect());
@@ -3665,6 +3887,7 @@
             if (name) releaseCharge(name, e.pointerId);
           });
           el.addEventListener("pointercancel", function (e) {
+            if (bufferedInput && bufferedInput.pointerId === e.pointerId) clearBufferedInput();
             var name = channelForPointer(e.pointerId);
             if (name) cancelCharge(name, e.pointerId);
           });
@@ -3695,9 +3918,15 @@
           var name = KEY_CHANNEL[e.code];
           if (!name) return;
           e.preventDefault();
+          if (bufferedInput && bufferedInput.pointerId === "key:" + e.code) {
+            bufferedInput.released = true;
+          }
           releaseCharge(name, "key:" + e.code);
         });
         window.addEventListener("blur", cancelAllCharges);
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) cancelAllCharges();
+        });
         /* Block page scroll / pull-to-refresh during play, but let the
            loadout, settlement and drawer panels scroll vertically. */
         document.addEventListener("touchmove", function (e) {
@@ -3920,11 +4149,70 @@
           }, impactDelay);
 
         }
-        function hit(p, side, w, channel, aim) {
+        /* free mode: pure theatre, never a punishment */
+        function freeReact(side, cell, wall) {
+          attr.freeHits += 1;
+          var n = attr.freeHits, id = state.butt.id;
+          if (id === "normal") {
+            if (state.combo > 0 && state.combo % 10 === 0) {
+              spawnFx(70, 0, L("📄 投诉单！", "📄 Complaint form!"), side, cell);
+              say(L("裤腰都让你打松了！投诉！", "You loosened my waistband! I'm filing a complaint!"), true);
+            }
+          } else if (id === "iron") {
+            if (n % 3 === 0 && !attr.ironFreeUntil) {
+              spawnFx(60, 0, "🔩", side, cell); clangSound();
+              if (n % 9 === 0) {
+                attr.ironFreeUntil = performance.now() + 8000;
+                revealFloral();
+                say(L("我的好裤子啊！！", "Those were my good pants!"), true);
+              } else {
+                showAttrToast(L("🔩 铆钉飞了！", "🔩 Rivet popped!"));
+              }
+            }
+          } else if (id === "jelly") {
+            if (n % 6 === 0) {
+              if (butt.animate && !reduced) {
+                butt.animate([
+                  { transform: "translateY(0) scale(1.12,.9)" },
+                  { transform: "translateY(-64px) scale(.92,1.14) rotate(4deg)", offset: 0.45 },
+                  { transform: "translateY(0) scale(1.08,.94)", offset: 0.8 },
+                  { transform: "translateY(0) scale(1,1)" }
+                ], { duration: 520, easing: "cubic-bezier(.2,1.4,.4,1)" });
+              }
+              spawnFx(90, 0, L("🪼 弹墙上了！", "🪼 Bounced off the wall!"), side, { c: 2, r: 2 });
+              say(buttLine(), true);
+            }
+          } else if (id === "capital") {
+            spawnFx(30, 0, "🪙", side, cell);
+            if (n % 10 === 0) {
+              spawnFx(80, 0, L("🪙🪙 喷回来了！", "🪙🪙 Coins sprayed back!"), side, cell);
+              say(L("钱袋满了！都喷回来了！", "The bag burst! Coins everywhere!"), true);
+            }
+          } else if (id === "magic") {
+            if (n % 3 === 0) {
+              var kinds = ["fire", "ice", "bolt"];
+              var icons = { fire: "🔥", ice: "❄️", bolt: "⚡" };
+              var kind = kinds[attr.freeElemIdx % 3]; attr.freeElemIdx += 1;
+              spawnFx(70, 0, icons[kind], side, cell);
+              say(buttLine(), false);
+            }
+          } else if (id === "frost") {
+            spawnFx(30, 0, "❄️", side, cell);
+            if (n % 3 === 0) {
+              spawnFx(80, 0, L("❄️🌸 冰花开了！", "❄️🌸 Ice flower!"), side, cell);
+              say(L("冰花都让你拍出来了！", "You slapped an ice flower into bloom!"), true);
+            }
+          } else if (id === "king") {
+            spawnFx(50, 0, side === "left" ? L("🔴 左瓣已收到", "🔴 Left cheek received")
+              : L("🔴 右瓣已收到", "🔴 Right cheek received"), side, cell);
+            if (n % 4 === 0) say(L("已收到，已收到，别催！", "Received, received — stop rushing me!"), false);
+          }
+        }
+        function hit(p, side, w, channel, aim, precise) {
           side = side || "right"; w = w || weaponForSide(side);
           aim = aim || defaultAim(side);
           var cell = aim.cell;
-          if (isBoss()) { bossHit(p, side, w, channel, aim); return; }
+          if (isBoss()) { bossHit(p, side, w, channel, aim, precise); return; }
           var gate = attrGate(p, side, w, cell, aim);
           if (gate.blocked) return;
           var now = performance.now();
@@ -3937,14 +4225,15 @@
           if (p >= 98) points = Math.round(points * 1.5);
           points = Math.max(1, Math.round(points * gate.mul * gMul));
           state.score += points;
-          attrSteal(side);
+          freeReact(side, cell, wall);
           state.best = Math.max(state.best, state.score);
+          saveBest();
           var rawDmg = (3 + p / 7 + w.base / 6) * comboDamageMul() * gMul;
           state.momentum -= rawDmg * gate.mul;
           var word = gate.word || (weak ? weakWord() : wall ? wallWord() : null);
           playHitVisual(p, side, w, points, word,
             { dmg: rawDmg * gate.mul, crit: !!gate.crit || weak || p >= 98, cell: cell, aim: aim });
-          attrPostHit(gate, rawDmg * 6, side);
+
           var surrendered = false;
           if (state.momentum <= 0) {
             surrendered = true;
@@ -3975,8 +4264,10 @@
           return line;
         }
         function tierOf(p) { return p >= 83 ? "burst" : p >= 34 ? "mid" : "light"; }
+        function tierMulOf(p) { return p >= 83 ? 1.40 : p >= 34 ? 1.20 : 1.00; }
         function bossDamage(p, w) {
-          return w.base * (0.35 + p / 70) * (1 + Math.min(state.combo, 12) * 0.015) * comboDamageMul();
+          return w.base * (0.35 + p / 70) * tierMulOf(p) *
+            (1 + Math.min(state.combo, 12) * 0.015) * comboDamageMul();
         }
         function warnSound() { tone("square", 980, 980, 0.09, 0.16); tone("square", 980, 980, 0.09, 0.16, 0.13); }
         function clangSound() { tone("triangle", 720, 380, 0.16, 0.35); noise(0.08, "bandpass", 2600, 1800, 0.3, 4); }
@@ -4026,6 +4317,8 @@
           boss.phaseHits = 0; boss.lastLine = ""; boss.saidRequired = false;
           boss.locked = false; boss.finished = false; boss.finishedAt = 0;
           boss.counterCooldownUntil = 0; boss.waveMax = WAVE_MAX_START; boss.waveValue = WAVE_MAX_START;
+          boss.wavePhase = 0; boss.waveHits = 0; boss.waveTickAt = performance.now();
+          boss.stats = { wallHits: 0, precise: 0, refundStreak: 0, weapons: {} };
           boss.wasKillable = false; boss.startedAt = performance.now();
           $("gameScreen").classList.add("boss-mode");
           resetBuffState();
@@ -4086,6 +4379,8 @@
           if (state.mode === "3d" && s3()) s3().impact(92, 1.25, side || "right");
         }
         function breakLayer(side) {
+          if (boss.locked && boss.phase > 1) return; /* double-hand: break once */
+          clearBufferedInput();
           var oldPhase = boss.phase;
           var next = oldPhase + 1;
           boss.locked = true;
@@ -4110,6 +4405,20 @@
           } else {
             $("shieldLayer").innerHTML = ""; boss.shields = [];
             boss.waveMax = WAVE_MAX_START; boss.waveValue = WAVE_MAX_START; boss.wasKillable = false;
+            boss.wavePhase = 0; boss.waveHits = 0; boss.waveTickAt = performance.now();
+            /* phase 3: defenses stop, residuals cleared, bag refunded */
+            attr.cloneUntil = 0; $("cloneEl").classList.remove("on");
+            attr.kingShieldUntil = 0; $("kingShield").classList.remove("on", "cracked");
+            attr.frozenUntil = 0; attr.frozenSide = null;
+            $("frozenBadge").classList.remove("on");
+            ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.remove("frozen"); });
+            attr.busyUntil = 0; attr.busyPending = false;
+            attr.jelly = 0;
+            if (attr.countingUntil) interruptCounting(true);
+            if (attr.stolen > 0) {
+              boss.score += attr.stolen; attr.stolen = 0;
+              spawnFx(60, 0, L("💰 余款退还！", "💰 Remainder refunded!"), "right", { c: 3, r: 2 });
+            }
             showBanner(L("第三阶段——最后的倔强", "Phase 3 — The Last Stand"),
               L("强撑期 · 他快撑不住了！", "Last Cheeks Standing · He's almost done!"), 1600);
           }
@@ -4140,6 +4449,7 @@
           if (boss.attacks <= 3) return;
           if (performance.now() < boss.counterCooldownUntil) return;
           if (boss.counterUntil || boss.vulnUntil) return;
+          if (attr.countingUntil > performance.now()) return;
           if (strongControlActive(performance.now())) return;
           if (Math.random() >= 0.18) return;
           bossTimer(function () {
@@ -4149,6 +4459,7 @@
           }, 300);
         }
         function triggerCounter() {
+          clearBufferedInput();
           var id = ++counterSeq;
           boss.counterUntil = performance.now() + 650;
           $("counterMark").classList.add("on");
@@ -4295,22 +4606,64 @@
 
         /* ----- phase 3: wave ----- */
         setInterval(function () {
-          if (!state.inGame || !isBoss() || boss.phase !== 3 || boss.finished || boss.locked) return;
-          if (buffActive("ice")) return;
-          var t = (performance.now() - boss.waveStart) / 2800 * Math.PI * 2;
-          boss.waveValue = WAVE_MIN + (boss.waveMax - WAVE_MIN) * (0.5 + 0.5 * Math.cos(t));
+          if (!state.inGame || !isBoss() || boss.phase !== 3 || boss.finished || boss.locked) {
+            boss.waveTickAt = performance.now();
+            return;
+          }
+          var now = performance.now();
+          var dt = Math.min(200, now - (boss.waveTickAt || now));
+          boss.waveTickAt = now;
+          var iceLocked = buffActive("ice") && boss.waveValue <= 70;
+          if (!iceLocked) {
+            var period = boss.waveMax <= 120 ? 1800 : boss.waveMax <= 200 ? 2200 : 2800;
+            boss.wavePhase += dt / period * Math.PI * 2;
+            boss.waveValue = WAVE_MIN + (boss.waveMax - WAVE_MIN) *
+              (0.5 + 0.5 * Math.cos(boss.wavePhase));
+          }
           var killable = boss.waveValue <= WAVE_KILLABLE;
           if (killable && !boss.wasKillable) tone("sine", 1175, 1568, 0.14, 0.14);
           boss.wasKillable = killable;
+          butt.classList.toggle("tense", boss.waveValue <= 150);
+          $("stage").dataset.waistLoose = boss.waveValue <= 70 ? "1" : "";
           renderStats(false);
         }, 50);
 
         /* ----- final kill + settlement ----- */
+        function bossTitle() {
+          var st = boss.stats || { wallHits: 0, precise: 0, refundStreak: 0, weapons: {} };
+          var weaponIds = Object.keys(st.weapons);
+          if (st.refundStreak >= 3) return {
+            name: L("仅退款", "Refund Only"),
+            line: L("钱退了，刚才那几下能退吗？",
+                    "You got your money back. Can I get my dignity back?") };
+          if (boss.friendlyFire >= 2) return {
+            name: L("养蜂业终结者", "Beekeeping Terminator"),
+            line: L("半场下来，最先认怂的是队友。",
+                    "Halfway through, the first to surrender was your own teammate.") };
+          if (st.wallHits >= 20) return {
+            name: L("拆迁办主任", "Demolition Director"),
+            line: L("房东说你俩的事别牵扯承重墙。",
+                    "The landlord says keep the load-bearing wall out of this.") };
+          if (st.precise >= 3) return {
+            name: L("练过的手", "Practiced Hand"),
+            line: L("你有这手艺，干点什么不好？",
+                    "With hands like that, you could do anything. Anything.") };
+          if (weaponIds.length === 1 && weaponIds[0] === "foot") return {
+            name: L("足以服人", "Foot of Reason"),
+            line: L("我承认你说得对，先把鞋穿上。",
+                    "I admit you're right. Please put your shoe back on.") };
+          if (boss.maxCombo >= 30) return {
+            name: L("一气呵成", "One Breath"),
+            line: L("我连插句嘴的工夫都没有。",
+                    "I never even got a word in.") };
+          return {
+            name: L("气消了没", "Feeling Better?"),
+            line: L("你笑了就行。我去找条新裤子。",
+                    "As long as you laughed. I'll go find new pants.") };
+        }
         function bossRating() {
-          if (boss.attacks <= 50) return L("最终评价：屁股克星 · 宗师级——出手如电，他连重置卡都没掏出来。", "Final rating: Butt Bane · Grandmaster — so fast he never even reached for his reset card.");
-          if (boss.attacks <= 80) return L("最终评价：讨伐高手——节奏稳、破盾狠，屁股心服口服。", "Final rating: Boss Slayer — steady rhythm, ruthless shield-breaks. The butt concedes.");
-          if (boss.attacks <= 120) return L("最终评价：解气达人——虽然多抽了几下，但每一巴掌都算数。", "Final rating: Stress-Relief Pro — a few extra slaps, but every single one counted.");
-          return L("最终评价：持久战冠军——他不是被打服的，是被你的毅力感化的。", "Final rating: Endurance Champion — he wasn't slapped into submission, he was moved by your persistence.");
+          var t = bossTitle();
+          return L("称号「", "Title: ") + t.name + L("」——", " — ") + t.line;
         }
         function showSettlement() {
           if ($("bossModal").classList.contains("on")) return;
@@ -4354,6 +4707,7 @@
           boss.hp = 0;
           boss.score += 500;
           state.best = Math.max(state.best, boss.score);
+          saveBest();
           cancelAllCharges();
           clearCounterUI();
           clearObstacles();
@@ -4774,16 +5128,53 @@
         });
 
         /* ----- boss hit resolution ----- */
-        function bossHit(p, side, w, channel, aim) {
+        function friendlyFireRoll(w, side, cell) {
+          if (w.id !== "swatter" || !buffActive("bee")) return false;
+          if (performance.now() - boss.beeSpawnAt < 1000) return false; /* first-second protection */
+          if (Math.random() < 0.35) {
+            boss.buffs.bee.until = 0;
+            removeBee();
+            boss.friendlyFire += 1;
+            triggerCombo("friendly", L(
+              "⚠️ 友军遭到误伤！小蜜蜂包着绷带退场了，并对您的指挥能力表示失望。",
+              "⚠️ Friendly fire! The bee left wrapped in bandages, disappointed in your leadership."));
+            spawnFx(60, 0, "🐝🩹", side, cell);
+            tone("triangle", 392, 392, 0.22, 0.22);
+            tone("triangle", 370, 370, 0.22, 0.22, 0.24);
+            tone("triangle", 349, 311, 0.4, 0.22, 0.48);
+            renderBuffBar();
+            return true;
+          }
+          triggerCombo("friendly");
+          return false;
+        }
+        function bossHit(p, side, w, channel, aim, precise) {
           aim = aim || defaultAim(side);
           var cell = aim.cell;
           if (boss.locked || boss.finished) return;
           var now = performance.now();
           boss.attacks += 1;
           state.hits += 1;
-          setCooldown(channel);
+          if (boss.stats) boss.stats.weapons[w.id] = true;
+          setCooldown(channel, w);
+          var tier = tierOf(p);
 
-          /* counter warning: hitting now gets the weapon bounced away */
+          /* 1) magnet reroute (only out of trouble, never onto weak point) */
+          if (buffActive("magnet")) {
+            var aimed = magnetAim(aim, tier);
+            if (aimed !== aim) {
+              aim = aimed;
+              cell = aim.cell;
+              if (cell.c !== 2) side = cell.c < 2 ? "left" : "right";
+              if (state.handMode === "single") state.singleSide = side;
+              spawnFx(40, 0, L("🧲 改道！", "🧲 Rerouted!"), side, cell, aim);
+              tone("sine", 520, 1040, 0.16, 0.18);
+            }
+          }
+          var wall = !!aim.wall;
+          var weak = !wall && aim.d <= (w.id === "ruler" ? 0.20 : 0.15) && aim.mul > 1;
+
+          /* 2a) counter warning: hitting now gets the weapon bounced away */
           if (boss.phase === 1 && boss.counterUntil && now < boss.counterUntil) {
             counterSeq += 1;
             boss.counterUntil = 0;
@@ -4813,25 +5204,9 @@
             return;
           }
 
-          /* magnet: reroute to the nearest safe high-damage cell
-             (no shield / obstacle / afterimage; weak point if free) */
-          if (buffActive("magnet")) {
-            var aimed = magnetAim(aim, tierOf(p));
-            if (aimed !== aim) {
-              aim = aimed;
-              cell = aim.cell;
-              if (cell.c !== 2) side = cell.c < 2 ? "left" : "right";
-              if (state.handMode === "single") state.singleSide = side;
-                  spawnFx(40, 0, L("🧲 改道！", "🧲 Rerouted!"), side, cell, aim);
-              tone("sine", 520, 1040, 0.16, 0.18);
-            }
-          }
-
-          /* obstacle: slap the cactus cell, lose combo and rage */
+          /* 2b) obstacle */
           var obstacle = obstacleAtCell(cell);
           if (obstacle) {
-            clearCombo();
-            addRage(-25);
             state.lastHitAt = now;
             var obEl = obstacle.el;
             if (obEl) {
@@ -4841,6 +5216,19 @@
             }
             removeObstacle(obstacle);
             if (!boss.obstacles.length) scheduleNextObstacle(now);
+            if (w.id === "swatter") {
+              /* fly swatter clears hazards: combo kept, no rage loss */
+              refreshComboGrace();
+              playHitVisual(p, side, w, 0, L("拍碎了！", "SMASHED!"),
+                { dmg: 0, blocked: false, cell: cell, aim: aim });
+              spawnFx(50, 0, "💥", side, cell, aim);
+              friendlyFireRoll(w, side, cell);
+              say(L("苍蝇拍清障！专业对口！", "The swatter clears hazards. Right tool for the job!"), true);
+              renderStats(true);
+              return;
+            }
+            clearCombo();
+            addRage(-15);
             var osg = sideSign(side);
             var ows = $(side === "left" ? "weaponStageL" : "weaponStageR");
             swingUntil[side] = now + 560;
@@ -4862,12 +5250,12 @@
             return;
           }
 
-          var tier = tierOf(p);
+          /* 3) shield */
           var covering = shieldAtCell(cell);
-
-          /* shield: light tap fully blocked */
+          var shieldBrokenNow = false, shieldCrackedNow = false, poleBreak = false;
           if (covering && tier === "light") {
             state.lastHitAt = now;
+            refreshComboGrace();
             playHitVisual(16, side, w, 0, L("格挡！", "BLOCKED!"), { dmg: 0, blocked: true, cell: cell, aim: aim });
             if (covering.el) {
               covering.el.classList.remove("shake"); void covering.el.offsetWidth;
@@ -4879,94 +5267,176 @@
             return;
           }
 
+          /* 4) butt power gate */
           var gate = attrGate(p, side, w, cell, aim);
           if (gate.blocked) return;
+          if (gate.shieldBreak) shieldBrokenNow = true;
+
+          /* capitalist counting interrupted by weak point or burst */
+          var refunded = false;
+          if (attr.countingUntil > now && !wall && (weak || tier === "burst")) {
+            refunded = interruptCounting(false);
+          }
+
           touchCombo(now);
           boss.maxCombo = Math.max(boss.maxCombo, state.combo);
           state.bestCombo = Math.max(state.bestCombo, state.combo);
           boss.phaseHits += 1;
-          addRage(Math.min(8, 4 + Math.floor((state.combo - 1) / 4)));
+          if (wall && boss.stats) boss.stats.wallHits += 1;
+          if (state.butt.id === "normal" && state.combo > 0 && state.combo % 10 === 0 && !wall) {
+            spawnFx(70, 0, L("📄 投诉单！", "📄 Complaint form!"), side, cell, aim);
+          }
 
+          /* 5) damage */
           var dmg = bossDamage(p, w);
           var word = null, special = "", critHit = false;
-          var critMul = buffActive("iodine") ? 3 : 2;
+          var critMul = buffActive("iodine") ? 2.6 : 2;
+          var critUsed = false;
+          function applyCrit() {
+            if (critUsed) { critHit = true; return; }
+            critUsed = true; critHit = true; boss.crits += 1; dmg *= critMul;
+          }
 
-          if (boss.phase === 1 && boss.vulnUntil && now < boss.vulnUntil) {
-            dmg *= critMul;
-            critHit = true;
-            boss.crits += 1;
+          if (boss.phase === 1 && boss.vulnUntil && now < boss.vulnUntil && !wall) {
+            applyCrit();
             vulnSeq += 1; boss.vulnUntil = 0;
             $("vulnLabel").classList.remove("on");
             $("vulnRing").classList.remove("on");
             word = L("破绽暴击！！", "OPENING CRIT!!");
             special = L("疼得他直哆嗦！！", "He's trembling!!");
           }
-          if (covering && tier === "mid") {
+          if (covering && tier === "mid" && w.id === "pole") {
+            /* laundry pole pokes straight through normal/element shields */
+            poleBreak = true; shieldBrokenNow = true;
+            dmg *= 0.75;
+            boss.shieldBreaks += 1;
+            word = L("捅破了！", "POKED THROUGH!");
+            special = L("晾衣杆拆盾，专业！", "Laundry pole vs shield: no contest!");
+            setTimeout(breakSound, 100);
+          } else if (covering && tier === "mid") {
+            shieldCrackedNow = true;
             dmg *= 0.25;
             covering.cracked = true;
             if (covering.el) covering.el.classList.add("cracked");
             word = L("裂纹！", "CRACKED!");
             special = L("护罩裂了！！", "Shield cracked!!");
+            clangSound();
           } else if (covering && tier === "burst") {
-            dmg *= critMul;
-            critHit = true;
-            boss.crits += 1;
+            shieldBrokenNow = true;
+            applyCrit();
             boss.shieldBreaks += 1;
+            word = L("破盾暴击！！", "SHIELD BREAK!!");
+            special = L("护罩击碎！漂亮！！", "Shield shattered! Beautiful!!");
+            setTimeout(breakSound, 120);
+          }
+          if (shieldBrokenNow && covering) {
             if (covering.element) {
               covering.alive = false;
+              elementBreakFx(covering.element, side, cell);
               if (covering.el) {
                 covering.el.classList.add("broken");
                 (function (el) { setTimeout(function () { el.remove(); }, 380); })(covering.el);
                 covering.el = null;
               }
-            } else scheduleShieldRespawn(covering);
-            word = L("破盾暴击！！", "SHIELD BREAK!!");
-            special = L("护罩击碎！漂亮！！", "Shield shattered! Beautiful!!");
-            setTimeout(breakSound, 120);
+            } else if (boss.phase === 2) scheduleShieldRespawn(covering);
+            else {
+              covering.alive = false;
+              if (covering.el) { covering.el.remove(); covering.el = null; }
+            }
           }
+          /* weak rewards don't trigger through an unbroken shield */
+          var weakLive = weak && !shieldCrackedNow;
 
-          /* random crit: base 10%, chili +40%; iodine boosts crit damage */
-          if (!critHit && Math.random() < 0.10 + (buffActive("chili") ? 0.40 : 0)) {
-            critHit = true;
-            boss.crits += 1;
-            dmg *= critMul;
+          /* random crit: 10%, chili raises to 40% */
+          if (!critHit && !wall && Math.random() < (buffActive("chili") ? 0.40 : 0.10)) {
+            applyCrit();
             if (!word) word = L("暴击！！", "CRIT!!");
             if (!special) special = pickFresh(specialLines("crit"));
             setTimeout(function () { tone("sine", 1175, 1760, 0.2, 0.22); }, 90);
           }
-          /* continuous falloff: center weak point 200% + forced
-             crit, butt edge 100%, wall edge down to 35% shockwave */
-          var weak = aim.weak, wall = aim.wall;
           dmg *= aim.mul;
-          if (weak && buffActive("iodine")) dmg *= 1.5;
-          if (weak && !critHit) {
-            critHit = true;
-            boss.crits += 1;
-          }
-          if (weak && !word) word = weakWord();
+          if (weakLive && buffActive("iodine")) dmg *= 1.25;
+          if (weakLive && !critHit) { critHit = true; boss.crits += 1; }
+          if (weakLive && !word) word = weakWord();
           if (wall && !word) word = wallWord();
-          if (weak && !special) special = weakLine();
+          if (weakLive && !special) special = weakLine();
           if (wall && !special && Math.random() < 0.55) special = wallLine();
-          /* combo effects */
-          if (buffActive("chili") && buffActive("candy")) dmg *= 1.3;
-          if (critHit && buffActive("iodine") && w.id === "belt") addRage(10);
-          /* friendly fire: swatting while your own bee is out */
-          if (w.id === "swatter" && buffActive("bee")) {
-            if (Math.random() < 0.35) {
-              boss.buffs.bee.until = 0;
-              removeBee();
-              boss.friendlyFire += 1;
-              triggerCombo("friendly", L(
-                "⚠️ 友军遭到误伤！小蜜蜂已退出战斗，并对您的指挥能力表示失望。",
-                "⚠️ Friendly fire! The bee has left the battle and is disappointed in your leadership."));
-              special = L("友军误伤！蜜蜂对你失望了！", "Friendly fire! The bee is disappointed in you!");
-              tone("triangle", 392, 392, 0.22, 0.22);
-              tone("triangle", 370, 370, 0.22, 0.22, 0.24);
-              tone("triangle", 349, 311, 0.4, 0.22, 0.48);
-              renderBuffBar();
-            } else {
-              triggerCombo("friendly");
+          if (buffActive("chili") && buffActive("candy")) dmg *= 1.2; /* full firepower */
+
+          /* weapon traits (boss only, merged into this one settlement) */
+          var bodyHit = !wall;
+          if (bodyHit && w.id === "hand") {
+            attr.palmCount += 1;
+            if (attr.palmCount % 5 === 0) {
+              dmg *= 1.30;
+              spawnFx(70, 0, L("🖐️ 红手印！", "🖐️ Red handprint!"), side, cell, aim);
+              if (!word) word = L("第五掌！", "FIFTH PALM!");
             }
+          }
+          if (bodyHit && attr.hammerMarkUntil > now) {
+            attr.hammerMarkUntil = 0;
+            dmg *= 1.15;
+            spawnFx(60, 0, L("🥞 饼印加成！", "🥞 Pancake bonus!"), side, cell, aim);
+          }
+          if (bodyHit && w.id === "hammer" && tier === "burst") {
+            attr.hammerMarkUntil = now + 1500;
+            if (butt.animate && !reduced) {
+              butt.animate([
+                { transform: "scale(1.18,.55)" },
+                { transform: "scale(1.18,.55)", offset: 0.55 },
+                { transform: "scale(1,1)" }
+              ], { duration: 450, easing: "ease-out" });
+            }
+            spawnFx(80, 0, L("🥞 压成饼了！", "🥞 Flattened like a pancake!"), side, cell, aim);
+          }
+          if (bodyHit && w.id === "whip") {
+            dmg *= 1.10; /* back-whip, second crack on the other side */
+            setTimeout(function () {
+              spawnFx(46, 0, L("啪！", "Whap!"), side === "left" ? "right" : "left",
+                side === "left" ? { c: 3, r: 2 } : { c: 1, r: 2 });
+            }, 90);
+          }
+          if (bodyHit && w.id === "foot" && p >= 98) {
+            spawnFx(80, 0, L("👣 鞋印！砖灰四溅！", "👣 Shoe print! Brick dust everywhere!"), side, cell, aim);
+          }
+          if (bodyHit && w.id === "ruler" && weakLive) {
+            spawnFx(70, 0, L("🔶 金色印章！", "🔶 Golden stamp!"), side, cell, aim);
+          }
+          /* precise release: full charge, let go within 180ms */
+          var preciseLive = !!(precise && bodyHit && !shieldCrackedNow);
+          if (preciseLive) {
+            dmg *= 1.2;
+            if (boss.stats) boss.stats.precise += 1;
+            spawnFx(90, 0, L("✨ 精准松手！", "✨ Perfect release!"), side, cell, aim);
+            tone("sine", 1568, 2093, 0.14, 0.22);
+            if (!reduced) {
+              if (navigator.vibrate) navigator.vibrate(18);
+              if (stage.animate) {
+                stage.animate([
+                  { transform: "scale(1.012)" }, { transform: "scale(1.012)", offset: 0.6 },
+                  { transform: "scale(1)" }
+                ], { duration: 45, easing: "linear" }); /* 45ms hit-stop feel */
+              }
+            }
+          }
+
+          /* rage: tier base + combo bonus, body hits only */
+          if (bodyHit) {
+            var rageGain = tier === "burst" ? 12 : tier === "mid" ? 6 : 2;
+            if (state.combo >= 20) rageGain += 2;
+            else if (state.combo >= 10) rageGain += 1;
+            addRage(rageGain);
+            if (w.id === "belt" && now - attr.lastBeltRageAt >= 600) {
+              if (critHit && buffActive("iodine")) {
+                attr.lastBeltRageAt = now; addRage(6); /* doctor & warrior */
+              } else if (weakLive) {
+                attr.lastBeltRageAt = now; addRage(2);
+              }
+            }
+          }
+
+          if (friendlyFireRoll(w, side, cell)) {
+            special = L("友军误伤！蜜蜂包着绷带走了！", "Friendly fire! The bee left in bandages!");
           }
 
           var rawDmg = dmg;
@@ -4975,22 +5445,35 @@
           if (gate.word && !word) word = gate.word;
           var points = Math.round(dmg * 9);
           boss.score += points;
-          attrSteal(side);
+          if (bodyHit) attrSteal(side);
           state.best = Math.max(state.best, boss.score);
+          saveBest();
           playHitVisual(p, side, w, points, word, { dmg: dmg, crit: critHit, cell: cell, aim: aim });
-          attrPostHit(gate, rawDmg, side);
+          if (bodyHit) attrPostHit(gate, rawDmg, side);
 
+          /* 6) finish: phase-3 tier thresholds */
           if (boss.phase === 3) {
-            if (dmg * 10 >= boss.waveValue) {
+            if (wall) {
+              boss.waveMax = Math.max(120, boss.waveMax - 5);
+              if (special) say(special, true);
+              else sayOrdinary({ weapon: w, crit: false, heavy: p > 66, side: side });
+              renderStats(true);
+              return;
+            }
+            var threshold = tier === "burst" ? 230 : tier === "mid" ? 150 : 70;
+            if (weakLive) threshold *= 1.2;
+            if (!shieldCrackedNow && boss.waveValue <= threshold) {
               renderStats(true);
               finalKill(side);
               return;
             }
-            boss.waveMax = boss.waveMax > 300 ? 300 : boss.waveMax > 200 ? 200 : 120;
+            boss.waveHits += 1;
+            if (boss.waveHits % 2 === 0) {
+              boss.waveMax = boss.waveMax > 300 ? 300 : boss.waveMax > 200 ? 200 : 120;
+            }
             if (special) say(special, true);
-            else if (boss.phaseHits % 2 === 0) {
-              say(L("他快撑不住了！！", "He's almost done!!"), true);
-            } else sayOrdinary({ weapon: w, crit: critHit || p >= 83, heavy: p > 66, side: side });
+            else if (boss.waveValue <= 150) say(L("他快撑不住了！！", "He's almost done!!"), true);
+            else sayOrdinary({ weapon: w, crit: critHit || p >= 83, heavy: p > 66, side: side });
             renderStats(true);
             return;
           }
@@ -5001,9 +5484,11 @@
             breakLayer(side);
             return;
           }
+          maybeStartBusy();
 
           var saidRequiredNow = false;
-          if (special) say(special, true);
+          if (refunded) { /* interruptCounting already spoke */ }
+          else if (special) say(special, true);
           else if (boss.phase === 1 && !boss.saidRequired && boss.phaseHits >= 4) {
             boss.saidRequired = true;
             saidRequiredNow = true;
@@ -5026,7 +5511,7 @@
           });
           boss.rage = 0; boss.rageBursts = 0; boss.friendlyFire = 0; boss.combos = {};
           boss.cooldownUntil = { single: 0, left: 0, right: 0 };
-          boss.dotAccum = 0; rageWasFull = false;
+          boss.dotAccum = 0; boss.dotScoreAccum = 0; rageWasFull = false;
           clearObstacles();
           removeBee();
           boss.nextObstacleAt = performance.now() + 4200 + Math.random() * 1800;
@@ -5052,10 +5537,16 @@
           if (boss.rage < 100) rageWasFull = false;
           updateRageUI();
         }
-        function cooldownMs() { return buffActive("candy") ? 225 : 450; }
-        function setCooldown(channel) {
+        function cooldownMs(w) {
+          var base = w && w.cd ? w.cd : 450;
+          return buffActive("candy") ? base * 0.67 : base;
+        }
+        function setCooldown(channel, w) {
           if (!channel) channel = state.handMode === "double" ? "right" : "single";
-          boss.cooldownUntil[channel] = performance.now() + cooldownMs();
+          if (!w) w = channel === "single" ? state.weapon : weaponForSide(channel);
+          var ms = cooldownMs(w);
+          boss.cdTotal[channel] = ms;
+          boss.cooldownUntil[channel] = performance.now() + ms;
         }
         function whiff(side) {
           var now = performance.now();
@@ -5147,9 +5638,14 @@
             var now = performance.now();
             ["single", "left", "right"].forEach(function (ch) {
               if (boss.cooldownUntil[ch] > now) {
-                boss.cooldownUntil[ch] = now + (boss.cooldownUntil[ch] - now) / 2;
+                boss.cooldownUntil[ch] = now + (boss.cooldownUntil[ch] - now) * 0.67;
+                boss.cdTotal[ch] = (boss.cdTotal[ch] || 450) * 0.67;
               }
             });
+          }
+          if (id === "garlic") {
+            if (attr.countingUntil) interruptCounting(true);
+            if (attr.busyUntil) { attr.busyUntil = 0; attr.busyPending = false; }
           }
           if (id === "garlic" || id === "ice") {
             if (boss.counterUntil) {
@@ -5241,7 +5737,10 @@
           o.el.style.top = ctr.y + "%";
         }
         function clearObstacles() {
-          boss.obstacles.forEach(function (o) { if (o.el) o.el.remove(); });
+          boss.obstacles.forEach(function (o) {
+            if (o.el) o.el.remove();
+            if (o.projEl) o.projEl.remove();
+          });
           boss.obstacles = [];
         }
         function scheduleNextObstacle(from) {
@@ -5279,9 +5778,9 @@
           var ob = {
             c: cell.c, r: cell.r, side: cell.c < 2 ? "left" : "right",
             kind: kind, state: "warn", el: el,
-            warnUntil: now + 400,
-            until: now + 400 + Math.min(durCap, 2500 + Math.random() * 1500),
-            nextMoveAt: now + 400 + 1000 + Math.random() * 500
+            warnUntil: now + 550,
+            until: now + 550 + Math.min(durCap, 2500 + Math.random() * 1500),
+            nextMoveAt: now + 550 + 1000 + Math.random() * 500
           };
           placeObstacleEl(ob);
           boss.obstacles.push(ob);
@@ -5289,6 +5788,7 @@
         }
         function removeObstacle(o) {
           if (o.el) o.el.remove();
+          if (o.projEl) o.projEl.remove();
           boss.obstacles = boss.obstacles.filter(function (x) { return x !== o; });
         }
         /* ----- bee ----- */
@@ -5300,6 +5800,7 @@
           $("hazardLayer").appendChild(el);
           boss.beeEl = el;
           boss.beeStingAt = performance.now() + 1000;
+          boss.beeSpawnAt = performance.now();
         }
         function removeBee() {
           if (boss.beeEl) boss.beeEl.remove();
@@ -5309,30 +5810,28 @@
         function applyDotDamage(amount, label) {
           if (boss.locked || boss.finished) return;
           boss.dotAccum += amount;
+          boss.dotScoreAccum += amount * 9;
+          var whole = Math.floor(boss.dotScoreAccum);
+          if (whole > 0) {
+            boss.dotScoreAccum -= whole;
+            boss.score += whole;
+            state.best = Math.max(state.best, boss.score);
+          }
           if (boss.phase === 3) {
             boss.waveMax = Math.max(90, boss.waveMax - amount * 1.6);
-            if (boss.dotAccum >= 8) {
-              boss.dotAccum = 0;
-              boss.score += 72;
-              var dotSide = Math.random() < 0.5 ? "left" : "right";
-              spawnFx(30, 8, label || L("叮！", "Sting!"), dotSide, defaultCell(dotSide));
-              spawnDamageNumber(8, dotSide, 26, false, false, defaultCell(dotSide));
-              renderStats(false);
-            }
-            return;
+          } else {
+            boss.hp -= amount;
           }
-          boss.hp -= amount;
           if (boss.dotAccum >= 8) {
-            boss.dotAccum = 0;
-            boss.score += 72;
-            state.best = Math.max(state.best, boss.score);
+            boss.dotAccum -= 8;
             var dotSide = Math.random() < 0.5 ? "left" : "right";
-              spawnFx(30, 8, label || L("叮！", "Sting!"), dotSide, defaultCell(dotSide));
-              spawnDamageNumber(8, dotSide, 26, false, false, defaultCell(dotSide));
+            spawnFx(30, 8, label || L("叮！", "Sting!"), dotSide, defaultCell(dotSide));
+            spawnDamageNumber(8, dotSide, 26, false, false, defaultCell(dotSide));
             jellyPoke(dotSide, 1);
             renderStats(false);
           }
-          if (boss.hp <= 0) breakLayer("right");
+          if (boss.phase < 3 && boss.hp > 0) maybeStartBusy();
+          if (boss.phase < 3 && boss.hp <= 0) breakLayer("right");
         }
         /* ----- rage burst ----- */
         function rageBurst() {
@@ -5359,22 +5858,23 @@
           giant.classList.add("drop");
           setTimeout(function () { giant.classList.remove("drop"); }, 950);
           boss.crits += 1;
-          var points = 250 * 9;
+          var points = 180 * 9;
           boss.score += points;
           state.best = Math.max(state.best, boss.score);
-          playHitVisual(100, "right", w, points, L("怒气爆发！！", "RAGE BURST!!"), { dmg: 250, crit: true, cell: { c: 2, r: 2 }, aim: centerAim() });
+          playHitVisual(100, "right", w, points, L("怒气爆发！！", "RAGE BURST!!"), { dmg: 180, crit: true, cell: { c: 2, r: 2 }, aim: centerAim() });
           tone("sine", 160, 40, 0.55, 0.9);
           noise(0.4, "lowpass", 900, 120, 0.8, 0.7);
           say(L("这一下是替所有人打的！", "This one's for everybody!"), true);
           ["single", "left", "right"].forEach(function (ch) { setCooldown(ch); });
+          if (boss.stats) boss.stats.weapons[w.id] = true;
           updateRageUI();
           if (boss.phase === 3) {
-            if (250 >= boss.waveValue) { renderStats(true); finalKill("right"); return; }
+            if (boss.waveValue <= 150) { renderStats(true); finalKill("right"); return; }
             boss.waveMax = Math.min(boss.waveMax, 200);
             renderStats(true);
             return;
           }
-          boss.hp -= 250;
+          boss.hp -= 180;
           if (boss.hp <= 0) { renderStats(true); breakLayer("right"); return; }
           renderStats(true);
         }
@@ -5392,12 +5892,13 @@
           var cdSingle = Math.max(0, boss.cooldownUntil.single - now);
           var cdL = state.handMode === "double" ? Math.max(0, boss.cooldownUntil.left - now) : cdSingle;
           var cdR = state.handMode === "double" ? Math.max(0, boss.cooldownUntil.right - now) : cdSingle;
-          var total = cooldownMs();
           var cdOn = isBoss() && state.inGame;
-          $("powerTrack").style.setProperty("--cdw", (cdOn ? (state.handMode === "double" ? Math.max(0, boss.cooldownUntil.right - now) : cdSingle) / total * 100 : 0) + "%");
-          $("powerTrackL").style.setProperty("--cdw", (cdOn ? Math.max(0, boss.cooldownUntil.left - now) / total * 100 : 0) + "%");
-          $("cdHalfL").style.height = (isBoss() && state.inGame ? cdL / total * 100 : 0) + "%";
-          $("cdHalfR").style.height = (isBoss() && state.inGame ? cdR / total * 100 : 0) + "%";
+          var totR = boss.cdTotal[state.handMode === "double" ? "right" : "single"] || 450;
+          var totL = boss.cdTotal.left || 450;
+          $("powerTrack").style.setProperty("--cdw", (cdOn ? (state.handMode === "double" ? Math.max(0, boss.cooldownUntil.right - now) : cdSingle) / totR * 100 : 0) + "%");
+          $("powerTrackL").style.setProperty("--cdw", (cdOn ? Math.max(0, boss.cooldownUntil.left - now) / totL * 100 : 0) + "%");
+          $("cdHalfL").style.height = (isBoss() && state.inGame ? cdL / totL * 100 : 0) + "%";
+          $("cdHalfR").style.height = (isBoss() && state.inGame ? cdR / totR * 100 : 0) + "%";
           if (!state.inGame || !isBoss() || boss.finished) return;
           var paused = drawerOpen || boss.locked;
           if (paused) {
@@ -5423,7 +5924,7 @@
             boss.beeEl.style.left = (50 + Math.cos(t) * 33) + "%";
             boss.beeEl.style.top = (46 + Math.sin(t * 1.7) * 20) + "%";
             boss.beeEl.style.transform = "translate(-50%,-50%) scaleX(" + (Math.sin(t) > 0 ? -1 : 1) + ")";
-            applyDotDamage(8 * dt / 1000, L("叮！", "Sting!"));
+            applyDotDamage(12 * dt / 1000, L("叮！", "Sting!"));
             if (boss.finished || boss.locked) return;
           }
           /* ice + chili frostbite */
@@ -5431,9 +5932,8 @@
             applyDotDamage(10 * dt / 1000, L("冻伤！", "Frostbite!"));
             if (boss.finished || boss.locked) return;
           }
-          /* frozen: wave clock + obstacle clock stand still */
+          /* frozen: obstacle clock stands still (wave locks only at trough) */
           if (buffActive("ice")) {
-            boss.waveStart += dt;
             boss.obstacles.forEach(function (o) { o.warnUntil += dt; o.until += dt; });
             boss.nextObstacleAt += dt;
             return;
@@ -5450,19 +5950,34 @@
               changed = true;
               if (!boss.obstacles.length) scheduleNextObstacle(now);
             } else if (o.state === "active" && now >= o.nextMoveAt) {
-              /* hazards hop to an adjacent cell now and then */
+              /* projected destination was shown 250ms ago; now hop */
               o.nextMoveAt = now + 1000 + Math.random() * 600;
+              if (o.proj) {
+                o.c = o.proj.c; o.r = o.proj.r;
+                o.side = o.c < 2 ? "left" : "right";
+                if (o.projEl) { o.projEl.remove(); o.projEl = null; }
+                o.proj = null;
+                placeObstacleEl(o);
+              }
+            } else if (o.state === "active" && !o.proj && now >= o.nextMoveAt - 250) {
               var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]
                 .sort(function () { return Math.random() - 0.5; });
               for (var di = 0; di < dirs.length; di++) {
                 var nc = o.c + dirs[di][0], nr = o.r + dirs[di][1];
                 if (nc < 0 || nc > 4 || nr < 0 || nr > 4) continue;
                 if (!obstacleCellFree(nc, nr, o)) continue;
-                o.c = nc; o.r = nr;
-                o.side = nc < 2 ? "left" : "right";
-                placeObstacleEl(o);
+                o.proj = { c: nc, r: nr };
+                var pel = document.createElement("div");
+                pel.className = "obstacle warn proj";
+                pel.innerHTML = o.el ? o.el.innerHTML : "";
+                pel.style.opacity = "0.45";
+                $("hazardLayer").appendChild(pel);
+                o.projEl = pel;
+                var ctr = cellCenterPct(o.proj);
+                pel.style.left = ctr.x + "%"; pel.style.top = ctr.y + "%";
                 break;
               }
+              if (!o.proj) o.nextMoveAt = now + 600;
             }
           });
           var maxObstacles = boss.phase === 3 ? 2 : 1;
