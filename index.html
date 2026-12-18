@@ -325,6 +325,82 @@
         background: radial-gradient(circle, rgba(240,220,190,.95) 0%, rgba(240,220,190,0) 70%); }
       .fx-ring { position: absolute; border: 5px solid rgba(255,210,63,.95); border-radius: 50%;
         transform: translate(-50%,-50%); box-shadow: 0 0 0 3px rgba(227,63,46,.55); }
+      .fx-dmg.weak {
+        color: #ffbe0b; letter-spacing: .01em;
+        text-shadow: 2px 2px 0 #7a2b00, -2px 2px 0 #7a2b00, 2px -2px 0 #7a2b00, -2px -2px 0 #7a2b00,
+          0 3px 0 #fff, 0 6px 16px rgba(255,150,0,.8);
+      }
+      .fx-dmg.wall { color: #b5651d; }
+      .fx-word.weak-word { color: #ff9d00; }
+      .fx-word.wall-word { color: #8a5a28; }
+
+      /* ===== 5x5 stage grid: center cell = weak point ===== */
+      .grid-layer {
+        position: absolute; inset: 0; z-index: 5; pointer-events: none;
+        display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr);
+        opacity: 0; transition: opacity .18s ease;
+      }
+      .grid-layer.on { opacity: 1; }
+      .grid-cell {
+        position: relative; border: 1.5px dashed rgba(255,255,255,.5);
+        box-shadow: inset 0 0 0 1px rgba(58,36,24,.16);
+      }
+      .grid-cell.ring-inner { background: rgba(255,210,63,.10); }
+      .grid-cell.ring-outer { background: rgba(58,36,24,.10); }
+      .grid-cell.center {
+        background: radial-gradient(circle at 50% 50%, rgba(255,230,120,.75) 0%, rgba(255,170,0,.35) 55%, rgba(255,140,0,.12) 100%);
+        border: 3px solid rgba(255,217,77,.95);
+        box-shadow: inset 0 0 18px rgba(255,170,0,.65), 0 0 14px rgba(255,190,0,.55);
+        animation: weakPulse .55s ease-in-out infinite alternate;
+      }
+      @keyframes weakPulse {
+        from { box-shadow: inset 0 0 10px rgba(255,170,0,.45), 0 0 8px rgba(255,190,0,.4); }
+        to { box-shadow: inset 0 0 24px rgba(255,170,0,.85), 0 0 20px rgba(255,190,0,.8); }
+      }
+      .grid-cell.center::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(circle at 50% 50%, rgba(255,240,170,.95) 0%, rgba(255,190,0,.55) 55%, rgba(255,140,0,0) 100%);
+        opacity: var(--weak-glow, .35);
+      }
+      .grid-cell.center .weak-dot { z-index: 1;
+        position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
+        width: 22%; aspect-ratio: 1; border-radius: 50%;
+        background: radial-gradient(circle, #fff3b0 0%, #ffd23f 55%, #ff8a00 100%);
+        border: 2.5px solid #7a2b00; box-shadow: 0 0 10px rgba(255,190,0,.9);
+      }
+      .grid-cell.center .weak-label {
+        position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); z-index: 1;
+        white-space: nowrap; font-weight: 900; font-size: .72rem; line-height: 1.2;
+        color: #7a2b00; background: rgba(255,243,176,.92); border: 2px solid #7a2b00;
+        border-radius: 999px; padding: 0 8px;
+      }
+      .grid-cell.aim { background: rgba(255,255,255,.38); border: 2.5px solid rgba(255,255,255,.95); }
+      .grid-cell.center.aim { background: radial-gradient(circle at 50% 50%, rgba(255,246,180,.95) 0%, rgba(255,190,0,.6) 60%, rgba(255,140,0,.3) 100%); }
+      .grid-cell.flash-weak { background: rgba(255,210,63,.75) !important; }
+      .grid-cell.flash-wall { background: rgba(190,150,110,.65) !important; }
+      .grid-cell.flash-hit { background: rgba(255,255,255,.55) !important; }
+      .aim-dot {
+        position: absolute; z-index: 7; pointer-events: none; display: none;
+        width: 34px; height: 34px; transform: translate(-50%,-50%);
+        border: 3px solid rgba(255,255,255,.95); border-radius: 50%;
+        box-shadow: 0 0 0 2px rgba(58,36,24,.55), 0 0 14px rgba(255,190,0,.75);
+      }
+      .aim-dot.on { display: block; }
+      .aim-dot::before {
+        content: ""; position: absolute; left: 50%; top: 50%;
+        width: 6px; height: 6px; border-radius: 50%; background: #fff;
+        border: 1.5px solid rgba(58,36,24,.7); transform: translate(-50%,-50%);
+      }
+      .aim-dot .aim-mul {
+        position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%);
+        white-space: nowrap; font-weight: 900; font-size: .72rem; line-height: 1.25;
+        color: #7a2b00; background: rgba(255,243,176,.95); border: 2px solid #7a2b00;
+        border-radius: 999px; padding: 0 7px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .grid-cell.center { animation: none !important; }
+        .shield, .obstacle { transition: opacity .2s !important; }
+      }
 
       #buttGroup { transform-box: fill-box; transform-origin: 50% 88%; will-change: transform; }
       .cheek-fx { transform-box: fill-box; transform-origin: 50% 50%; }
@@ -524,8 +600,8 @@
       .boss-overlay { position:absolute; inset:0; pointer-events:none; z-index:12; }
       .shield-layer { position:absolute; inset:0; pointer-events:none; z-index:8; }
       .shield {
-        position:absolute; width:23%; max-width:150px; aspect-ratio:.92;
-        transform:translate(-50%,-50%);
+        position:absolute; width:40%; height:40%;
+        transform:scale(.95); transform-origin:50% 50%;
         clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
         background:
           linear-gradient(115deg, rgba(255,255,255,.0) 30%, rgba(190,240,255,.85) 48%, rgba(255,255,255,0) 62%),
@@ -551,8 +627,8 @@
           radial-gradient(circle at 50% 42%, rgba(160,225,255,.3), rgba(64,160,255,.42) 62%, rgba(30,110,230,.55));
       }
       .shield.shake { animation:shieldShake .35s ease, shieldShine 1.9s linear infinite; }
-      @keyframes shieldShake { 20%{transform:translate(-56%,-50%) rotate(-4deg)} 45%{transform:translate(-44%,-52%) rotate(4deg)} 70%{transform:translate(-53%,-48%) rotate(-2deg)} }
-      .shield.broken { opacity:0; transform:translate(-50%,-50%) scale(1.55) rotate(14deg); transition:all .32s ease-out; }
+      @keyframes shieldShake { 20%{transform:scale(.95) translateX(-3%) rotate(-4deg)} 45%{transform:scale(.95) translateX(3%) rotate(4deg)} 70%{transform:scale(.95) translateX(-1.5%) rotate(-2deg)} }
+      .shield.broken { opacity:0; transform:scale(1.45) rotate(14deg); transition:all .32s ease-out; }
       .counter-mark {
         position:absolute; left:50%; top:21%; transform:translate(-50%,-50%); display:none;
         width:58px; height:58px; border-radius:50%; background:#e33f2e; color:#fff;
@@ -724,11 +800,13 @@
       .buff-btn:active { transform:translateY(3px); }
       .hazard-layer { position:absolute; inset:0; pointer-events:none; z-index:9; }
       .obstacle {
-        position:absolute; width:clamp(58px,17%,86px); aspect-ratio:.95;
+        position:absolute; width:20%; height:20%;
         transform:translate(-50%,-50%); text-align:center; z-index:3;
+        display:flex; flex-direction:column; align-items:center; justify-content:center;
         filter:drop-shadow(0 7px 5px rgba(58,36,24,.45));
+        transition:left .45s cubic-bezier(.2,1.2,.4,1), top .45s cubic-bezier(.2,1.2,.4,1), opacity .25s;
       }
-      .obstacle .ob-icon { font-size:clamp(2.5rem,11vw,3.6rem); line-height:1; display:block; }
+      .obstacle .ob-icon { font-size:clamp(2rem,9vw,3.2rem); line-height:1; display:block; }
       .obstacle .ob-icon svg { width:82%; display:block; margin:0 auto; overflow:visible; }
       .obstacle .ob-name {
         display:inline-block; margin-top:1px; background:#fff; color:#b33a12;
@@ -902,14 +980,14 @@
       .stage[data-butt="king"] svg.scene { filter: sepia(.22) saturate(1.25); }
       .attr-toast {
         position: absolute; left: 50%; top: 16.5%; transform: translate(-50%,-50%) scale(.8) rotate(-1.5deg);
-        z-index: 23; pointer-events: none; white-space: nowrap; max-width: 94%;
+        z-index: 23; pointer-events: none; white-space: normal; text-align: center; line-height: 1.3; max-width: 94%;
         background: #3a2418; color: #ffd94d; border: 3px solid #ffd94d; border-radius: 999px;
         padding: 4px 16px; font-weight: 900; font-size: .95rem;
         box-shadow: 0 5px 0 rgba(58,36,24,.7); opacity: 0; transition: opacity .18s, transform .22s cubic-bezier(.2,1.5,.4,1);
       }
       .attr-toast.on { opacity: 1; transform: translate(-50%,-50%) scale(1) rotate(-1.5deg); }
       .clone-el {
-        position: absolute; top: 47%; z-index: 10; pointer-events: none; display: none;
+        position: absolute; top: 50%; z-index: 10; pointer-events: none; display: none;
         transform: translate(-50%,-50%); text-align: center; opacity: .62;
         filter: grayscale(.35) drop-shadow(0 0 12px rgba(139,92,246,.9));
       }
@@ -921,8 +999,8 @@
       }
       @keyframes cloneFlicker { 50% { opacity: .38; margin-left: 3px; } }
       .king-shield {
-        position: absolute; left: 50%; top: 47%; width: 72%; max-width: 430px; aspect-ratio: 1.35;
-        transform: translate(-50%,-50%); z-index: 9; pointer-events: none; display: none;
+        position: absolute; left: 20%; top: 20%; width: 60%; height: 60%;
+        z-index: 9; pointer-events: none; display: none;
         clip-path: polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
         background:
           linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,240,180,.9) 48%, rgba(255,255,255,0) 62%),
@@ -939,7 +1017,7 @@
           radial-gradient(circle at 50% 42%, rgba(255,217,77,.3), rgba(245,166,35,.45) 62%, rgba(200,120,10,.6));
       }
       .king-shield-label {
-        position: absolute; left: 50%; top: 20%; transform: translateX(-50%); z-index: 10;
+        position: absolute; left: 50%; top: 13%; transform: translateX(-50%); z-index: 10;
         display: none; pointer-events: none; white-space: nowrap;
         background: #ffd94d; color: #7a2b00; border: 3px solid #3a2418; border-radius: 999px;
         padding: 2px 14px; font-weight: 900; font-size: .85rem; box-shadow: 0 4px 0 rgba(58,36,24,.85);
@@ -1425,7 +1503,10 @@
           </svg>
 
           <div id="glWrap" aria-hidden="true"></div>
-          <div class="stage-hint" id="stageHint">点哪边打哪边 · 按住蓄力松手抽！</div>
+          <div class="grid-layer" id="gridLayer" aria-hidden="true"></div>
+          <div class="aim-dot" id="aimDot0" aria-hidden="true"><span class="aim-mul"></span></div>
+          <div class="aim-dot" id="aimDot1" aria-hidden="true"><span class="aim-mul"></span></div>
+          <div class="stage-hint" id="stageHint">点哪打哪 · 越靠正中心伤害越高，中心×2！</div>
           <div class="weapon-stage side-left hidden-side" id="weaponStageL" aria-hidden="true">
             <svg viewBox="0 0 120 120"><use id="weaponUseL" href="#w-hand"/></svg>
           </div>
@@ -1439,7 +1520,7 @@
         <div class="butt-badge" id="buttBadge" aria-hidden="true">🍑</div>
         <div class="clone-el" id="cloneEl" aria-hidden="true"><span class="clone-icon">🍑</span><span class="clone-name" id="cloneName">残影</span></div>
         <div class="king-shield" id="kingShield" aria-hidden="true"></div>
-        <div class="king-shield-label" id="kingShieldLabel">👑 共享护盾 · 蓄满击碎！</div>
+        <div class="king-shield-label" id="kingShieldLabel">👑 共享护盾盖住中心3×3 · 蓄满击碎！</div>
         <div class="frozen-badge" id="frozenBadge">❄️ 道具冻住了！连点轻击解冻</div>
         <div class="attr-toast" id="attrToast" aria-hidden="true"></div>
         <div class="shield-layer" id="shieldLayer" aria-hidden="true"></div>
@@ -1927,7 +2008,7 @@
             desc: "冻结5秒：障碍/反击/护罩/波动全停", descEn: "Freeze 5s: hazards, counters, shields & wave stop",
             line: "冷静的是我，为什么是我！", lineEn: "I'm the calm one — why am I frozen?!" },
           { id: "magnet", icon: "🧲", name: "磁铁",   nameEn: "Magnet", uses: 2, dur: 10000,
-            desc: "10秒攻击自动改道到安全侧", descEn: "Slaps auto-aim to the safe side, 10s",
+            desc: "10秒攻击自动改道到无护盾无障碍的高伤格", descEn: "Slaps auto-aim to the best safe cell, 10s",
             line: "你开自瞄了吧？！", lineEn: "You turned on aim assist, didn't you?!" },
           { id: "coffee", icon: "☕", name: "浓缩咖啡", nameEn: "Coffee", uses: 2, dur: 0,
             desc: "本阶段连击宽限延长至5秒", descEn: "Combo grace 5s for this phase",
@@ -1980,6 +2061,212 @@
         }
         function isBoss() { return state.playMode === "boss"; }
 
+        /* ================= 5x5 STAGE GRID + CONTINUOUS FALLOFF =====
+           Two layers: (1) the 5x5 grid only governs occupancy —
+           shields 2x2 cells, king shield 3x3, obstacles 1 cell,
+           ninja afterimage a side region, all sliding cell to cell.
+           (2) Damage is a continuous curve of the hit point's
+           normalized distance from the butt center: dead center
+           200% (weak point, gold, forced crit), near center ~150%,
+           butt edge 100%, wall edge down to 35% shockwave, cosine-
+           eased between anchors. Button / keyboard hits (no
+           coordinates) land on the center-adjacent cell at plain
+           100%: no weak bonus, no falloff. */
+        var GRID_N = 5;
+        function chebDist(c, r) { return Math.max(Math.abs(c - 2), Math.abs(r - 2)); }
+        function aimDist(point) {
+          var dx = (point.x - 0.5) * 2, dy = (point.y - 0.5) * 2;
+          return Math.sqrt(dx * dx + dy * dy);
+        }
+        var FALLOFF_ANCHORS = [[0, 2], [0.22, 1.5], [0.55, 1], [1.05, 0.35]];
+        function damageMulAt(point) {
+          var d = aimDist(point);
+          if (d >= FALLOFF_ANCHORS[FALLOFF_ANCHORS.length - 1][0]) return 0.35;
+          for (var i = 1; i < FALLOFF_ANCHORS.length; i++) {
+            var a = FALLOFF_ANCHORS[i - 1], b = FALLOFF_ANCHORS[i];
+            if (d <= b[0]) {
+              var t = (d - a[0]) / (b[0] - a[0]);
+              var ease = (1 - Math.cos(Math.PI * t)) / 2;
+              return a[1] + (b[1] - a[1]) * ease;
+            }
+          }
+          return 0.35;
+        }
+        function aimInfo(point, fromStage) {
+          var cell = {
+            c: Math.max(0, Math.min(GRID_N - 1, Math.floor(point.x * GRID_N))),
+            r: Math.max(0, Math.min(GRID_N - 1, Math.floor(point.y * GRID_N)))
+          };
+          var d = aimDist(point);
+          if (!fromStage) {
+            return { cell: cell, point: point, d: d, mul: 1, weak: false, wall: false };
+          }
+          return {
+            cell: cell, point: point, d: d,
+            mul: damageMulAt(point),
+            weak: d <= 0.15,
+            wall: d >= 0.8
+          };
+        }
+        function defaultAim(side) {
+          var cell = defaultCell(side);
+          return aimInfo({ x: (cell.c + 0.5) / GRID_N, y: 0.5 }, false);
+        }
+        function centerAim() { return aimInfo({ x: 0.5, y: 0.5 }, true); }
+        function defaultCell(side) { return side === "left" ? { c: 1, r: 2 } : { c: 3, r: 2 }; }
+        function cellCenterPct(cell) {
+          return { x: (cell.c + 0.5) * 20, y: (cell.r + 0.5) * 20 };
+        }
+        function cellInRect(cell, gx, gy, gw, gh) {
+          return cell.c >= gx && cell.c < gx + gw && cell.r >= gy && cell.r < gy + gh;
+        }
+        function rectsOverlap(a, b) {
+          return a.gx < b.gx + b.gw && b.gx < a.gx + a.gw &&
+                 a.gy < b.gy + b.gh && b.gy < a.gy + a.gh;
+        }
+        function shieldAtCell(cell) {
+          var found = null;
+          boss.shields.forEach(function (sh) {
+            if (sh.alive && cellInRect(cell, sh.gx, sh.gy, sh.gw, sh.gh)) found = sh;
+          });
+          return found;
+        }
+        function kingCoversCell(cell) { return chebDist(cell.c, cell.r) <= 1; }
+        function cloneCoversCell(cell) {
+          if (!(attr.cloneUntil > performance.now()) || !attr.cloneSide) return false;
+          if (cell.r < 1 || cell.r > 3) return false;
+          return attr.cloneSide === "left" ? cell.c <= 1 : cell.c >= 3;
+        }
+        function obstacleAtCell(cell) {
+          var found = null;
+          boss.obstacles.forEach(function (o) {
+            if (o.state === "active" && o.c === cell.c && o.r === cell.r) found = o;
+          });
+          return found;
+        }
+        function weakWord() { return L("弱点！！", "WEAK POINT!!"); }
+        function wallWord() { return L("震荡！", "SHOCKWAVE!"); }
+        function weakLine() {
+          return pickFresh([
+            L("嗷——！！正中心！你往哪儿戳呢！！", "AAAH——!! Dead center! Where are you poking?!"),
+            L("菊花一紧！！弱点被你找到了！！", "Cheeks clenched!! You found the weak point!!"),
+            L("这一戳，灵魂都出窍了！！", "That poke knocked my soul loose!!")
+          ]);
+        }
+        function wallLine() {
+          return pickFresh([
+            L("打墙上了！震得我屁股发麻……", "You hit the wall! The shock rattled my cheeks..."),
+            L("墙：我招你惹你了？（震荡伤害）", "Wall: what did I do to you? (shockwave damage)"),
+            L("没打中屁股，但震荡也够受的！", "Missed the butt, but the shockwave still stings!")
+          ]);
+        }
+        /* grid overlay: hidden normally, shown while charging (+brief
+           hold after release so the landed cell flash is readable) */
+        var gridCells = [], gridHoldUntil = 0, gridHideTimer = 0, gridAimKey = "";
+        (function buildGrid() {
+          var layer = $("gridLayer");
+          if (!layer) return;
+          for (var r = 0; r < GRID_N; r++) {
+            for (var c = 0; c < GRID_N; c++) {
+              var el = document.createElement("div");
+              var d = chebDist(c, r);
+              el.className = "grid-cell " + (d === 0 ? "center" : d === 1 ? "ring-inner" : "ring-outer");
+              if (d === 0) {
+                el.innerHTML = '<span class="weak-dot"></span>' +
+                  '<span class="weak-label" id="gridWeakLabel">弱点 ×2</span>';
+              }
+              layer.appendChild(el);
+              gridCells.push(el);
+            }
+          }
+        })();
+        function gridCellEl(cell) { return gridCells[cell.r * GRID_N + cell.c]; }
+        function refreshGrid() {
+          var layer = $("gridLayer");
+          if (!layer) return;
+          var on = (typeof channels !== "undefined" && channels &&
+                    (channels.single.active || channels.left.active || channels.right.active)) ||
+                   performance.now() < gridHoldUntil;
+          layer.classList.toggle("on", !!on);
+        }
+        function updateGridAim() {
+          var aims = [], glow = 0.3, dots = [null, null];
+          ["single", "left", "right"].forEach(function (name) {
+            var ch = channels[name];
+            if (!ch.active) return;
+            var cell = ch.cell || defaultCell(name === "single" ? ch.side : name);
+            aims.push(cell.c + "," + cell.r);
+            if (ch.fromStage && ch.point) {
+              var aim = aimInfo(ch.point, true);
+              glow = Math.max(glow, Math.max(0.3, Math.min(1, 1 - aim.d / 0.9)));
+              dots[name === "right" ? 1 : 0] = aim;
+            }
+          });
+          var layer = $("gridLayer");
+          if (layer) layer.style.setProperty("--weak-glow", glow.toFixed(2));
+          dots.forEach(function (aim, i) {
+            var dot = $("aimDot" + i);
+            if (!dot) return;
+            if (!aim) { dot.classList.remove("on"); return; }
+            dot.classList.add("on");
+            dot.style.left = aim.point.x * 100 + "%";
+            dot.style.top = aim.point.y * 100 + "%";
+            dot.querySelector(".aim-mul").textContent =
+              "×" + aim.mul.toFixed(2) + (aim.weak ? L(" 弱点", " WEAK") : "");
+          });
+          var key = aims.join("|");
+          if (key !== gridAimKey) {
+            gridAimKey = key;
+            gridCells.forEach(function (el) { el.classList.remove("aim"); });
+            aims.forEach(function (k) {
+              var parts = k.split(",");
+              var el = gridCellEl({ c: +parts[0], r: +parts[1] });
+              if (el) el.classList.add("aim");
+            });
+          }
+          refreshGrid();
+        }
+        function flashGridCell(cell, aim) {
+          var el = gridCellEl(cell);
+          if (!el) return;
+          var cls = aim && aim.weak ? "flash-weak" : aim && aim.wall ? "flash-wall" : "flash-hit";
+          el.classList.add(cls);
+          gridHoldUntil = performance.now() + 420;
+          refreshGrid();
+          setTimeout(function () { el.classList.remove(cls); }, 300);
+          clearTimeout(gridHideTimer);
+          gridHideTimer = setTimeout(refreshGrid, 450);
+        }
+        /* magnet: reroute to the best safe aim point — highest
+           falloff multiplier whose cell has no shield / king shield /
+           obstacle / afterimage, nearest to the original aim on ties */
+        function magnetAim(aim, tier) {
+          var now = performance.now();
+          var kingOn = state.butt.id === "king" && attr.kingShieldUntil > now;
+          function cellBad(cl) {
+            if (obstacleAtCell(cl)) return true;
+            if (cloneCoversCell(cl)) return true;
+            if (shieldAtCell(cl) && tier !== "burst") return true;
+            if (kingOn && kingCoversCell(cl) && tier !== "burst") return true;
+            return false;
+          }
+          var bad = cellBad(aim.cell);
+          if (!bad && aim.mul >= 1) return aim;
+          var best = null, bestScore = -1;
+          for (var r = 0; r < GRID_N; r++) {
+            for (var c = 0; c < GRID_N; c++) {
+              var cl = { c: c, r: r };
+              if (cellBad(cl)) continue;
+              var pt = { x: (c + 0.5) / GRID_N, y: (r + 0.5) / GRID_N };
+              var dist = Math.abs(c - aim.cell.c) + Math.abs(r - aim.cell.r);
+              var score = damageMulAt(pt) * 100 - dist;
+              if (score > bestScore) { bestScore = score; best = aimInfo(pt, true); }
+            }
+          }
+          if (!best) return aim;
+          return (bad || best.mul > aim.mul) ? best : aim;
+        }
+
         /* ================= ATTRIBUTE BUTT SYSTEM =================
            One butt at a time (state.butt). Powers run in free mode too;
            garlic silence / ice buff pause them in boss mode, and strong
@@ -2028,10 +2315,10 @@
         function refreshComboGrace() {
           if (state.combo > 0) comboExpiresAt = performance.now() + graceMs();
         }
-        function attrBlocked(p, side, w, word, line) {
+        function attrBlocked(p, side, w, word, line, cell, aim) {
           refreshComboGrace();
           state.lastHitAt = performance.now();
-          playHitVisual(16, side, w, 0, word, { dmg: 0, blocked: true });
+          playHitVisual(16, side, w, 0, word, { dmg: 0, blocked: true, cell: cell, aim: aim });
           clangSound();
           if (line) say(line, true);
           renderStats(false);
@@ -2055,7 +2342,8 @@
         }
         /* Gate every landed slap through the butt's power.
            Returns {blocked} or {mul, word, crit} to apply to damage. */
-        function attrGate(p, side, w) {
+        function attrGate(p, side, w, cell, aim) {
+          cell = cell || defaultCell(side);
           var now = performance.now(), tier = tierOf(p), id = state.butt.id;
           var gate = { blocked: false, mul: 1, word: null, crit: false };
           if (attr.frozenUntil > now) {
@@ -2067,20 +2355,20 @@
                 ["weaponStageL", "weaponStageR"].forEach(function (x) { $(x).classList.remove("frozen"); });
                 showAttrToast(L("🔥 解冻了！", "🔥 Thawed out!"));
                 return attrBlocked(p, side, w, L("解冻！", "THAWED!"),
-                  L("三下轻击解冻成功，继续抽！", "Three quick taps — thawed! Keep slapping!"));
+                  L("三下轻击解冻成功，继续抽！", "Three quick taps — thawed! Keep slapping!"), cell, aim);
               }
               showAttrToast(L("❄️ 解冻中 " + attr.thawHits + "/3", "❄️ Thawing " + attr.thawHits + "/3"));
             }
             return attrBlocked(p, side, w, L("冻住了！", "FROZEN!"),
-              L("道具冻住了没伤害——连续轻击 3 下解冻！", "Frozen weapon, no damage — land 3 quick taps to thaw!"));
+              L("道具冻住了没伤害——连续轻击 3 下解冻！", "Frozen weapon, no damage — land 3 quick taps to thaw!"), cell, aim);
           }
-          if (id === "ninja" && attr.cloneUntil > now && side === attr.cloneSide) {
+          if (id === "ninja" && cloneCoversCell(cell)) {
             attr.cloneUntil = 0;
             $("cloneEl").classList.remove("on");
-            spawnFx(30, 0, "💨", side);
-            return attrBlocked(p, side, w, L("打中了残影！", "AFTERIMAGE!"), buttLine());
+            spawnFx(30, 0, "💨", side, cell);
+            return attrBlocked(p, side, w, L("打中了残影！", "AFTERIMAGE!"), buttLine(), cell, aim);
           }
-          if (id === "king" && attr.kingShieldUntil > now) {
+          if (id === "king" && attr.kingShieldUntil > now && kingCoversCell(cell)) {
             if (tier === "burst") {
               attr.kingShieldUntil = 0;
               $("kingShield").classList.remove("on", "cracked");
@@ -2093,11 +2381,11 @@
             } else {
               if (tier === "mid") $("kingShield").classList.add("cracked");
               return attrBlocked(p, side, w, L("格挡！", "BLOCKED!"),
-                L("共享护盾挡住了——蓄满力才能击碎！", "The shared shield blocks it — full charge to shatter!"));
+                L("共享护盾挡住了中心 3×3——蓄满击碎，或打墙边震荡！", "The shared shield covers the center 3x3 — full-charge to shatter, or shockwave off the wall!"), cell, aim);
             }
           }
           if (!isBoss() && id === "magic") {
-            var covering = shieldCovering(side);
+            var covering = shieldAtCell(cell);
             if (covering) {
               if (tier === "light") {
                 if (covering.el) {
@@ -2105,7 +2393,7 @@
                   covering.el.classList.add("shake");
                 }
                 return attrBlocked(p, side, w, L("格挡！", "BLOCKED!"),
-                  L("元素护罩格挡！绕开它，或蓄满破盾！", "Elemental shield blocked it — go around, or full-charge!"));
+                  L("元素护罩格挡！打没被盖住的格子，或蓄满破盾！", "Elemental shield blocked it — slap an uncovered cell, or full-charge!"), cell, aim);
               } else if (tier === "mid") {
                 gate.mul *= 0.25;
                 covering.cracked = true;
@@ -2124,7 +2412,7 @@
               }
             }
           }
-          if (id === "iron") {
+          if (id === "iron" && !(aim && aim.wall)) {
             if (attr.armorBrokenUntil > now) {
               gate.mul *= 1.5;
             } else if (tier === "light") {
@@ -2139,7 +2427,7 @@
                   { transform: "rotate(0deg)", opacity: 1 }
                 ], { duration: 540, easing: "ease-out" });
               }
-              return attrBlocked(p, side, w, L("铛！", "CLANG!"), buttLine());
+              return attrBlocked(p, side, w, L("铛！", "CLANG!"), buttLine(), cell, aim);
             } else {
               attr.layers += 1;
               if (attr.layers >= 3) {
@@ -2177,7 +2465,7 @@
             ], { duration: 720, easing: "cubic-bezier(.2,1.4,.4,1)" });
           }
           if (state.mode === "3d" && s3()) s3().impact(100, 1.6, side);
-          spawnFx(100, 0, L("🪼 反弹！！", "🪼 REBOUND!!"), side);
+          spawnFx(100, 0, L("🪼 反弹！！", "🪼 REBOUND!!"), side, { c: 2, r: 2 });
           showAttrToast(L("🪼 弹力反弹！连击清零，疲软 5 秒伤害 +50%",
             "🪼 Rebound! Combo reset — wobbly 5s, +50% damage"));
           say(buttLine(), true);
@@ -2190,20 +2478,21 @@
           if (steal <= 0) return;
           if (isBoss()) boss.score -= steal; else state.score -= steal;
           attr.stolen += steal;
-          spawnFx(26, 0, "💰 -" + steal, side);
+          spawnFx(26, 0, "💰 -" + steal, side, defaultCell(side));
         }
         function spawnElementShield(now) {
           var kinds = ["fire", "ice", "bolt"];
           var icons = { fire: "🔥", ice: "❄️", bolt: "⚡" };
           var kind = kinds[attr.elemIdx % 3];
           attr.elemIdx += 1;
-          var side = Math.random() < 0.5 ? "left" : "right";
-          var sh = { side: side, x: side === "left" ? 37 : 63, y: 47, inner: true,
+          var spot = randomShieldSpot(true);
+          if (!spot) return;
+          var sh = { gx: spot.gx, gy: spot.gy, gw: 2, gh: 2,
                      cracked: false, alive: true, el: null, element: kind, expiresAt: now + 6000 };
+          syncShieldDerived(sh);
           boss.shields.push(sh);
           createShieldEl(sh);
-          if (sh.el) sh.el.classList.add("elem-" + kind);
-          showAttrToast(icons[kind] + L(" 元素护盾！打裸露的那边", " Elemental shield! Slap the exposed side"));
+          showAttrToast(icons[kind] + L(" 元素护盾占 2×2 格！打没被盖住的格子", " Elemental shield 2x2! Slap uncovered cells"));
           say(buttLine(), true);
         }
         setInterval(function () {
@@ -2264,10 +2553,11 @@
               attr.cloneUntil = now + 1500;
               attr.nextDodgeAt = now + 6000;
               var ce = $("cloneEl");
-              ce.style.left = attr.cloneSide === "left" ? "27%" : "73%";
+              ce.style.left = attr.cloneSide === "left" ? "20%" : "80%";
               ce.classList.add("on");
-              spawnFx(30, 0, "💨", attr.cloneSide === "left" ? "right" : "left");
-              showAttrToast(L("🥷 残影分身！打本体那侧", "🥷 Afterimage! Slap the real cheek"));
+              spawnFx(30, 0, "💨", attr.cloneSide === "left" ? "right" : "left",
+                attr.cloneSide === "left" ? { c: 3, r: 2 } : { c: 1, r: 2 });
+              showAttrToast(L("🥷 残影占了" + (attr.cloneSide === "left" ? "左" : "右") + "侧格子！打本体或正中心", "🥷 Afterimage on the " + attr.cloneSide + "! Slap the body or center"));
               tone("sine", 700, 1400, 0.14, 0.12);
             }
           }
@@ -2317,7 +2607,7 @@
               $("kingShield").classList.add("on");
               $("kingShield").classList.remove("cracked");
               $("kingShieldLabel").classList.add("on");
-              showAttrToast(L("👑 共享护盾展开！", "👑 Shared shield deployed!"));
+              showAttrToast(L("👑 共享护盾盖住中心 3×3！蓄满击碎或打墙震荡", "👑 Shared shield covers center 3x3! Shatter it or hit the wall"));
               say(buttLine(), true);
               tone("triangle", 523, 784, 0.25, 0.18);
             }
@@ -2447,7 +2737,7 @@
             ? L("Boss 战的屁股每局随机，自由模式才能任选", "Boss butts are random each run — pick freely in free mode")
             : L("自由模式任选一款屁股，属性立刻生效", "Pick any butt in free mode — powers apply instantly");
           $("cloneName").textContent = L("残影", "Afterimage");
-          $("kingShieldLabel").textContent = L("👑 共享护盾 · 蓄满击碎！", "👑 Shared shield · full-charge to shatter!");
+          $("kingShieldLabel").textContent = L("👑 共享护盾盖住中心3×3 · 蓄满击碎！", "👑 Shared shield covers center 3x3 · full-charge to shatter!");
           $("frozenBadge").textContent = L("❄️ 道具冻住了！连点轻击解冻", "❄️ Weapon frozen! Tap fast to thaw");
         }
         function setButt(bt, announce) {
@@ -2512,7 +2802,7 @@
           });
           $("chargeZone").classList.toggle("double", dbl);
           $("stageHint").textContent = isBoss() ? bossHintText()
-            : dbl ? L("左半屏左手 · 右半屏右手，各蓄各的！", "Left half = left hand · right half = right hand!") : L("点哪边打哪边 · 按住蓄力松手抽！", "Tap a side to slap it · hold to charge, release to whap!");
+            : dbl ? L("双手各瞄各的 · 越靠正中心伤害越高，中心×2！", "Each hand aims its own spot · closer to center = more damage, dead center x2!") : L("点哪打哪 · 越靠正中心伤害越高，中心×2！", "Tap where you slap · closer to center = more damage, dead center x2!");
           if (s3()) s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, state.singleSide);
           syncWeaponSides();
         }
@@ -3062,7 +3352,8 @@
         var swingUntil = { left: 0, right: 0 };
         function mkChannel(name) {
           return { name: name, active: false, pointerId: null, start: 0, power: 0, lastTick: 0,
-                   fullDinged: false, side: name === "left" ? "left" : "right", label: "" };
+                   fullDinged: false, side: name === "left" ? "left" : "right", label: "",
+                   cell: null, point: null, fromStage: false };
         }
         var channels = { single: mkChannel("single"), left: mkChannel("left"), right: mkChannel("right") };
         var chargeRAF = 0;
@@ -3083,9 +3374,9 @@
           channelBtn(ch).innerHTML = sub ? main + "<small>" + sub + "</small>" : main;
         }
         function idleBtnLabel(ch) {
-          if (ch.name === "single") setBtnLabel(ch, L("按住蓄力，松手抽！", "Hold to charge, release to slap!"), L("按左半边打左 · 按右半边打右", "Left half slaps left · right half slaps right"));
-          else if (ch.name === "left") setBtnLabel(ch, L("左手蓄力", "Left hand charge"), L("按住左半边 · 松手扇", "Hold left half · release to slap"));
-          else setBtnLabel(ch, L("右手蓄力", "Right hand charge"), L("按住右半边 · 松手扇", "Hold right half · release to slap"));
+          if (ch.name === "single") setBtnLabel(ch, L("按住蓄力，松手抽！", "Hold to charge, release to slap!"), L("舞台点哪打哪 · 越靠中心伤害越高", "Tap the stage to aim · closer to center = more damage"));
+          else if (ch.name === "left") setBtnLabel(ch, L("左手蓄力", "Left hand charge"), L("舞台左半边瞄准 · 松手扇", "Aim on the left · release to slap"));
+          else setBtnLabel(ch, L("右手蓄力", "Right hand charge"), L("舞台右半边瞄准 · 松手扇", "Aim on the right · release to slap"));
         }
         function setPowerUI() {
           var pL = sidePower("left"), pR = sidePower("right");
@@ -3138,6 +3429,7 @@
             butt.style.transform = "";
           }
           if (state.mode === "3d" && s3()) s3().setCharges(pL, pR);
+          updateGridAim();
         }
         function chargeTick() {
           chargeRAF = 0;
@@ -3163,7 +3455,7 @@
           setPowerUI();
           if (any) chargeRAF = requestAnimationFrame(chargeTick);
         }
-        function startCharge(name, pointerId, e, side) {
+        function startCharge(name, pointerId, e, side, point) {
           if (drawerOpen || !state.inGame) return;
           if (isBoss() && (boss.locked || boss.finished)) return;
           if (state.handMode === "double" && name === "single") return;
@@ -3186,6 +3478,9 @@
           ensureAudio();
           ch.active = true; ch.pointerId = pointerId; ch.fullDinged = false; ch.power = 0;
           ch.start = performance.now(); ch.lastTick = ch.start;
+          ch.point = point || null;
+          ch.cell = point ? aimInfo(point, true).cell : null;
+          ch.fromStage = !!point;
           if (name === "single") {
             ch.side = (side === "left" || side === "right") ? side : state.nextSide;
             state.singleSide = ch.side;
@@ -3198,7 +3493,7 @@
           if (!chargeRAF) chargeTick();
         }
         function endChannel(ch) {
-          ch.active = false; ch.pointerId = null; ch.power = 0;
+          ch.active = false; ch.pointerId = null; ch.power = 0; ch.cell = null; ch.point = null; ch.fromStage = false;
           channelBtn(ch).classList.remove("charging", "full");
           setPowerUI();
         }
@@ -3206,18 +3501,26 @@
           var ch = channels[name];
           if (!ch.active) return;
           if (pointerId !== undefined && ch.pointerId !== pointerId) return;
-          var p = Math.max(10, ch.power), side = ch.side;
+          var p = Math.max(10, ch.power);
+          /* aim: stage touches use their exact point (continuous
+             falloff); buttons/keyboard land center-adjacent at 100% */
+          var aim = ch.fromStage && ch.point ? aimInfo(ch.point, true)
+            : defaultAim(name === "single" ? ch.side : name);
+          var cell = aim.cell;
+          var side = ch.side;
+          if (ch.fromStage && cell.c !== 2) side = cell.c < 2 ? "left" : "right";
           if (name === "single" && attr.swapUntil > performance.now()) {
             side = side === "left" ? "right" : "left";
           }
-          var w = weaponForSide(side);
+          var w = state.handMode === "double" ? weaponForSide(name) : state.weapon;
           endChannel(ch);
+          flashGridCell(cell, aim);
           if (!isBoss()) $("stageHint").classList.add("gone");
           if (name === "single") {
             state.singleSide = side;
             state.nextSide = side === "left" ? "right" : "left";
           }
-          hit(p, side, w, name);
+          hit(p, side, w, name, aim);
           syncWeaponSides();
         }
         function cancelCharge(name, pointerId) {
@@ -3243,15 +3546,61 @@
           var r = el.getBoundingClientRect();
           return (e.clientX - r.left) < r.width / 2 ? "left" : "right";
         }
-        function bindHold(el, pickChannel, pickSide) {
+        var stageRectCache = null, stageRectAt = 0;
+        function stageRect() {
+          var now = performance.now();
+          if (!stageRectCache || now - stageRectAt > 1000) {
+            stageRectCache = stage.getBoundingClientRect();
+            stageRectAt = now;
+          }
+          return stageRectCache;
+        }
+        window.addEventListener("resize", function () { stageRectCache = null; });
+        function pointFromEvent(e, rect) {
+          return {
+            x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+            y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+          };
+        }
+        function bindHold(el, pickChannel, pickSide, isStage) {
           el.addEventListener("pointerdown", function (e) {
             var name = pickChannel(e);
             if (!name || channels[name].active) return;
             try { el.setPointerCapture(e.pointerId); } catch (err) {}
-            startCharge(name, e.pointerId, e, pickSide ? pickSide(e) : null);
+            var point = null;
+            if (isStage) {
+              stageRectCache = stage.getBoundingClientRect();
+              stageRectAt = performance.now();
+              point = pointFromEvent(e, stageRectCache);
+            }
+            startCharge(name, e.pointerId, e, pickSide ? pickSide(e) : null, point);
           });
+          if (isStage) {
+            /* sliding the finger while charging re-aims the cell */
+            el.addEventListener("pointermove", function (e) {
+              var name = channelForPointer(e.pointerId);
+              if (!name) return;
+              var ch = channels[name];
+              if (!ch.fromStage) return;
+              ch.point = pointFromEvent(e, stageRect());
+              ch.cell = aimInfo(ch.point, true).cell;
+              if (name === "single" && ch.cell.c !== 2) {
+                var newSide = ch.cell.c < 2 ? "left" : "right";
+                if (newSide !== ch.side) {
+                  ch.side = newSide;
+                  state.singleSide = ch.side;
+                  syncWeaponSides();
+                }
+              }
+              updateGridAim();
+            });
+          }
           el.addEventListener("pointerup", function (e) {
             var name = channelForPointer(e.pointerId);
+            if (name && isStage && channels[name].fromStage) {
+              channels[name].point = pointFromEvent(e, stageRect());
+              channels[name].cell = aimInfo(channels[name].point, true).cell;
+            }
             if (name) releaseCharge(name, e.pointerId);
           });
           el.addEventListener("pointercancel", function (e) {
@@ -3269,7 +3618,7 @@
           return sideFromEvent(e, stage);
         }, function (e) {
           return state.handMode === "single" ? sideFromEvent(e, stage) : null;
-        });
+        }, true);
         bindHold($("chargeBtn"), function () { return "single"; },
           function (e) { return sideFromEvent(e, $("chargeBtn")); });
         bindHold($("chargeBtnL"), function () { return "left"; });
@@ -3302,7 +3651,7 @@
            Normal = red, crit = bigger gold, blocked = grey 0. Size grows with charge. */
         var dmgPool = [], dmgSeq = 0, DMG_MAX = 14;
         var DMG_OFFSETS = [[0,0],[-5,-4],[5,-7],[-3,-10],[6,-2],[-7,-8],[3,-12],[0,-6],[-6,-13],[7,-10]];
-        function spawnDamageNumber(dmg, side, p, crit, blocked) {
+        function spawnDamageNumber(dmg, side, p, crit, blocked, cell, aim) {
           var el = null, i;
           for (i = 0; i < dmgPool.length; i++) if (!dmgPool[i].busy) { el = dmgPool[i]; break; }
           if (!el && dmgPool.length < DMG_MAX) {
@@ -3317,11 +3666,23 @@
           el.busy = true;
           var sg = sideSign(side || "right");
           var off = DMG_OFFSETS[dmgSeq % DMG_OFFSETS.length];
-          el.style.left = (50 + sg * 14 + off[0] + (Math.random() * 3 - 1.5)) + "%";
-          el.style.top = (47 + off[1] + (Math.random() * 3 - 1.5)) + "%";
-          el.className = "fx-dmg" + (blocked ? " blocked" : crit ? " crit" : "");
-          el.textContent = blocked ? "0" : "-" + Math.max(1, Math.round(dmg)) + (crit ? "!" : "");
-          var size = blocked ? 1.15 : (0.95 + (p / 100) * 0.95) * (crit ? 1.38 : 1);
+          var weak = !blocked && aim && aim.weak;
+          var wall = !blocked && aim && aim.wall;
+          if (aim && aim.point) {
+            el.style.left = (aim.point.x * 100 + off[0] * 0.55 + (Math.random() * 3 - 1.5)) + "%";
+            el.style.top = (aim.point.y * 100 + off[1] * 0.7 + (Math.random() * 3 - 1.5)) + "%";
+          } else if (cell) {
+            var ctr = cellCenterPct(cell);
+            el.style.left = (ctr.x + off[0] * 0.55 + (Math.random() * 3 - 1.5)) + "%";
+            el.style.top = (ctr.y + off[1] * 0.7 + (Math.random() * 3 - 1.5)) + "%";
+          } else {
+            el.style.left = (50 + sg * 14 + off[0] + (Math.random() * 3 - 1.5)) + "%";
+            el.style.top = (47 + off[1] + (Math.random() * 3 - 1.5)) + "%";
+          }
+          el.className = "fx-dmg" + (blocked ? " blocked" : weak ? " weak" : crit ? " crit" : wall ? " wall" : "");
+          el.textContent = blocked ? "0" : "-" + Math.max(1, Math.round(dmg)) + (crit || weak ? "!" : "");
+          var mulScale = aim ? 0.72 + aim.mul * 0.42 : 1;
+          var size = blocked ? 1.15 : (0.95 + (p / 100) * 0.95) * (crit && !weak ? 1.38 : 1) * mulScale;
           el.style.fontSize = size.toFixed(2) + "rem";
           el.style.opacity = "1";
           var drift = sg * (6 + Math.random() * 10);
@@ -3340,11 +3701,23 @@
           }, reduced ? 700 : dur);
         }
 
-        function spawnFx(p, points, word, side) {
+        function spawnFx(p, points, word, side, cell, aim) {
           var sg = sideSign(side || "right");
-          var cx = 50 + sg * (13 + Math.random() * 7), cy = 42 + Math.random() * 14;
+          var cx, cy;
+          if (aim && aim.point) {
+            cx = aim.point.x * 100 + (Math.random() * 4 - 2);
+            cy = aim.point.y * 100 + (Math.random() * 4 - 2);
+          } else if (cell) {
+            var ctr2 = cellCenterPct(cell);
+            cx = ctr2.x + (Math.random() * 4 - 2);
+            cy = ctr2.y + (Math.random() * 4 - 2);
+          } else {
+            cx = 50 + sg * (13 + Math.random() * 7); cy = 42 + Math.random() * 14;
+          }
           var wordEl = document.createElement("div");
-          wordEl.className = "fx-word"; wordEl.textContent = word;
+          wordEl.className = "fx-word" +
+            (aim && aim.weak ? " weak-word" : aim && aim.wall ? " wall-word" : "");
+          wordEl.textContent = word;
           wordEl.style.left = cx + "%"; wordEl.style.top = (cy - 10) + "%";
           wordEl.style.fontSize = (1.5 + p / 55) + "rem";
           wordEl.style.transform = "translate(-50%,-50%) rotate(" + (-sg * 8) + "deg)";
@@ -3370,12 +3743,17 @@
             s.style.fontSize = (0.9 + Math.random() * 1.1) + "rem";
             fx.appendChild(s); extras.push(s);
           }
-          var dustCount = reduced ? 0 : Math.round(2 + p / 22);
+          var dustCount = reduced ? 0 : Math.round(2 + p / 22) + (aim && aim.wall ? 5 : 0);
           for (var j = 0; j < dustCount; j++) {
             var d = document.createElement("div");
             d.className = "fx-dust";
-            d.style.left = (30 + Math.random() * 40) + "%";
-            d.style.top = (14 + Math.random() * 12) + "%";
+            if (aim && aim.wall) {
+              d.style.left = (cx + Math.random() * 16 - 8) + "%";
+              d.style.top = (cy + Math.random() * 14 - 7) + "%";
+            } else {
+              d.style.left = (30 + Math.random() * 40) + "%";
+              d.style.top = (14 + Math.random() * 12) + "%";
+            }
             var ds = 34 + Math.random() * 46;
             d.style.width = ds + "px"; d.style.height = ds + "px";
             fx.appendChild(d); extras.push(d);
@@ -3430,9 +3808,12 @@
           if (state.mode === "3d" && s3()) s3().swing(w.id, p, reduced ? 60 : w.swing, side);
 
           var impactDelay = reduced ? 0 : w.swing * 0.42;
+          var hitCell = opts && opts.cell ? opts.cell : null;
+          var hitAim = opts && opts.aim ? opts.aim : null;
+          var gridAmp = hitAim ? 0.35 + hitAim.mul * 0.55 : 1;
           setTimeout(function () {
-            if (state.mode === "3d" && s3()) s3().impact(p, w.squash, side);
-            var sq = (0.5 + p / 100) * w.squash;
+            if (state.mode === "3d" && s3()) s3().impact(Math.min(130, p * gridAmp), w.squash * gridAmp, side);
+            var sq = (0.5 + p / 100) * w.squash * gridAmp;
             butt.style.setProperty("--sqx", (1 + 0.16 * sq).toFixed(3));
             butt.style.setProperty("--sqy", (1 - 0.2 * sq).toFixed(3));
             butt.style.setProperty("--tilt", (-sg * (2 + p / 22)).toFixed(1) + "deg");
@@ -3443,7 +3824,8 @@
             /* hit cheek squashes/wobbles big, the other cheek only follows a little */
             if (!reduced) {
               [["left", "cheekShadeL", "cheekPocketL"], ["right", "cheekShadeR", "cheekPocketR"]].forEach(function (ck) {
-                var amp = (ck[0] === side ? 1 : 0.32) * (0.35 + p / 100);
+                var cheekShare = hitAim && hitAim.weak ? 1 : ck[0] === side ? 1 : 0.32;
+                var amp = cheekShare * (0.35 + p / 100) * gridAmp;
                 [$(ck[1]), $(ck[2])].forEach(function (cel) {
                   if (!cel || !cel.animate) return;
                   if (cel.getAnimations) cel.getAnimations().forEach(function (a) { a.cancel(); });
@@ -3483,29 +3865,35 @@
               $("eyesNormal").setAttribute("opacity", 1);
               $("mouthPath").setAttribute("d", "M44 92 C52 86 68 86 76 92");
             }, 750);
-            spawnFx(p, points, word || (p >= 98 ? L("爆表！！", "MAX!!!") : wWord(w)), side);
-            if (opts) spawnDamageNumber(opts.dmg, side, p, opts.crit, opts.blocked);
+            spawnFx(p, points, word || (p >= 98 ? L("爆表！！", "MAX!!!") : wWord(w)), side, hitCell, hitAim);
+            if (opts) spawnDamageNumber(opts.dmg, side, p, opts.crit, opts.blocked, hitCell, hitAim);
           }, impactDelay);
 
         }
-        function hit(p, side, w, channel) {
+        function hit(p, side, w, channel, aim) {
           side = side || "right"; w = w || weaponForSide(side);
-          if (isBoss()) { bossHit(p, side, w, channel); return; }
-          var gate = attrGate(p, side, w);
+          aim = aim || defaultAim(side);
+          var cell = aim.cell;
+          if (isBoss()) { bossHit(p, side, w, channel, aim); return; }
+          var gate = attrGate(p, side, w, cell, aim);
           if (gate.blocked) return;
           var now = performance.now();
           touchCombo(now);
           state.bestCombo = Math.max(state.bestCombo, state.combo);
           state.hits += 1;
+          var gMul = aim.mul;
+          var weak = aim.weak, wall = aim.wall;
           var points = Math.round(w.base * (0.5 + p / 42) * (1 + (state.combo - 1) * 0.06));
           if (p >= 98) points = Math.round(points * 1.5);
-          points = Math.round(points * gate.mul);
+          points = Math.max(1, Math.round(points * gate.mul * gMul));
           state.score += points;
           attrSteal(side);
           state.best = Math.max(state.best, state.score);
-          var rawDmg = (3 + p / 7 + w.base / 6) * comboDamageMul();
+          var rawDmg = (3 + p / 7 + w.base / 6) * comboDamageMul() * gMul;
           state.momentum -= rawDmg * gate.mul;
-          playHitVisual(p, side, w, points, gate.word, { dmg: rawDmg * gate.mul, crit: !!gate.crit || p >= 98 });
+          var word = gate.word || (weak ? weakWord() : wall ? wallWord() : null);
+          playHitVisual(p, side, w, points, word,
+            { dmg: rawDmg * gate.mul, crit: !!gate.crit || weak || p >= 98, cell: cell, aim: aim });
           attrPostHit(gate, rawDmg * 6, side);
           var surrendered = false;
           if (state.momentum <= 0) {
@@ -3519,6 +3907,10 @@
             setTimeout(function () {
               if (performance.now() - state.lastHitAt > 1600) say(L("……我又支棱起来了，再来啊！", "...I've recovered. Come at me again!"), false);
             }, 2600);
+          } else if (weak) {
+            say(weakLine(), true);
+          } else if (wall && Math.random() < 0.55) {
+            say(wallLine(), false);
           } else {
             sayOrdinary({ weapon: w, crit: p >= 83, heavy: p > 66, side: side });
           }
@@ -3527,9 +3919,9 @@
 
         /* ================= BOSS MODE LOGIC ================= */
         function bossHintText() {
-          if (boss.phase === 1) return L("嘴硬期：红叹号停手 · 躲开障碍攒怒气！", "All Talk: red ! = stop · dodge hazards, build rage!");
-          if (boss.phase === 2) return L("动摇期：绕开护罩与障碍，蓄满破盾！", "Let's Negotiate: dodge shields & hazards, full-charge breaks shields!");
-          return L("强撑期：盯住气势低谷，就是现在！", "Last Cheeks Standing: watch for the dip — NOW!");
+          if (boss.phase === 1) return L("嘴硬期：红叹号停手 · 越靠正中心伤害越高！", "All Talk: red ! = stop · closer to center = more damage!");
+          if (boss.phase === 2) return L("动摇期：护罩占2×2格会挪动，打没被盖住的格子！", "Let's Negotiate: shields cover 2x2 cells and slide around — slap uncovered cells!");
+          return L("强撑期：盯住气势低谷，越靠中心打得越狠！", "Last Cheeks Standing: watch the dip — closer to center hits harder!");
         }
         function sayBossLine(yell) {
           var line = pickFresh(bossLines()[boss.phase]);
@@ -3671,7 +4063,7 @@
           if (next === 2) {
             spawnShields();
             showBanner(L("第二阶段——咱们可以谈谈！", "Phase 2 — Let's Talk!"),
-              L("动摇期 · 护罩护住一侧：绕开打裸露边，或蓄满力击碎护罩打暴击！", "Let's Negotiate · Shields cover one side: slap the exposed cheek, or full-charge to shatter them!"), 1600);
+              L("动摇期 · 护罩占 2×2 格还会挪动：打没被盖住的格子，或蓄满力击碎护罩！", "Let's Negotiate · Shields cover 2x2 cells and slide around: slap uncovered cells, or full-charge to shatter them!"), 1600);
           } else {
             $("shieldLayer").innerHTML = ""; boss.shields = [];
             boss.waveMax = WAVE_MAX_START; boss.waveValue = WAVE_MAX_START; boss.wasKillable = false;
@@ -3744,22 +4136,55 @@
           }, 650);
         }
 
-        /* ----- phase 2: shields ----- */
-        var SHIELD_SLOTS = [
-          { side: "left", x: 37, y: 47, inner: true },
-          { side: "left", x: 26, y: 31, inner: false },
-          { side: "left", x: 28, y: 64, inner: false },
-          { side: "right", x: 63, y: 47, inner: true },
-          { side: "right", x: 74, y: 31, inner: false },
-          { side: "right", x: 72, y: 64, inner: false }
-        ];
+        /* ----- phase 2: shields (2x2 grid blocks that slide) ----- */
+        function shieldInnerCount(gx, gy) {
+          var n = 0;
+          for (var r = gy; r < gy + 2; r++)
+            for (var c = gx; c < gx + 2; c++)
+              if (chebDist(c, r) <= 1) n += 1;
+          return n;
+        }
+        function syncShieldDerived(sh) {
+          sh.side = sh.gx <= 1 ? "left" : "right";
+          sh.inner = shieldInnerCount(sh.gx, sh.gy) >= 2;
+          sh.x = (sh.gx + 1) * 20;
+          sh.y = (sh.gy + 1) * 20;
+        }
+        function shieldSpotFree(gx, gy, except) {
+          var cand = { gx: gx, gy: gy, gw: 2, gh: 2 };
+          var ok = true;
+          boss.shields.forEach(function (o) {
+            if (o.alive && o !== except && rectsOverlap(cand, o)) ok = false;
+          });
+          boss.obstacles.forEach(function (o) {
+            if (cellInRect({ c: o.c, r: o.r }, gx, gy, 2, 2)) ok = false;
+          });
+          return ok;
+        }
+        function randomShieldSpot(preferInner, except) {
+          var spots = [];
+          for (var gy = 0; gy <= 3; gy++)
+            for (var gx = 0; gx <= 3; gx++)
+              if (shieldSpotFree(gx, gy, except)) spots.push({ gx: gx, gy: gy });
+          if (!spots.length) return null;
+          if (preferInner) {
+            var inner = spots.filter(function (s) { return shieldInnerCount(s.gx, s.gy) >= 2; });
+            if (inner.length) spots = inner;
+          }
+          return spots[Math.floor(Math.random() * spots.length)];
+        }
+        function placeShieldEl(sh) {
+          if (!sh.el) return;
+          sh.el.style.left = sh.gx * 20 + "%";
+          sh.el.style.top = sh.gy * 20 + "%";
+        }
         function createShieldEl(sh) {
           var el = document.createElement("div");
-          el.className = "shield" + (sh.cracked ? " cracked" : "");
-          el.style.left = sh.x + "%";
-          el.style.top = sh.y + "%";
+          el.className = "shield" + (sh.cracked ? " cracked" : "") +
+            (sh.element ? " elem-" + sh.element : "");
           $("shieldLayer").appendChild(el);
           sh.el = el;
+          placeShieldEl(sh);
           if (el.animate && !reduced) {
             el.animate([
               { opacity: 0, scale: 0.4 },
@@ -3770,24 +4195,18 @@
         }
         function spawnShields() {
           $("shieldLayer").innerHTML = "";
-          boss.shields = [];
-          var covered = Math.random() < 0.5 ? "left" : "right";
-          var total = 2 + Math.floor(Math.random() * 3);
-          var inner = SHIELD_SLOTS.filter(function (sl) { return sl.inner && sl.side === covered; })[0];
-          var outers = SHIELD_SLOTS.filter(function (sl) { return !sl.inner; })
-            .sort(function () { return Math.random() - 0.5; });
-          [inner].concat(outers.slice(0, total - 1)).forEach(function (sl) {
-            var sh = { side: sl.side, x: sl.x, y: sl.y, inner: sl.inner, cracked: false, alive: true, el: null };
+          boss.shields = boss.shields.filter(function (sh) { return sh.element && sh.alive; });
+          boss.shields.forEach(function (sh) { createShieldEl(sh); });
+          var total = 2 + (Math.random() < 0.35 ? 1 : 0);
+          for (var k = 0; k < total; k++) {
+            var spot = randomShieldSpot(k === 0);
+            if (!spot) break;
+            var sh = { gx: spot.gx, gy: spot.gy, gw: 2, gh: 2,
+                       cracked: false, alive: true, el: null };
+            syncShieldDerived(sh);
             boss.shields.push(sh);
             createShieldEl(sh);
-          });
-        }
-        function shieldCovering(side) {
-          var found = null;
-          boss.shields.forEach(function (sh) {
-            if (sh.alive && sh.inner && sh.side === side) found = sh;
-          });
-          return found;
+          }
         }
         function scheduleShieldRespawn(sh) {
           sh.alive = false;
@@ -3799,49 +4218,38 @@
           bossTimer(function attemptRespawn() {
             if (!state.inGame || !isBoss() || boss.phase !== 2 || boss.finished) return;
             if (buffActive("ice") || buffActive("garlic")) { bossTimer(attemptRespawn, 700); return; }
-            var occupied = boss.shields.filter(function (o) { return o.alive; })
-              .map(function (o) { return o.x + "," + o.y; });
-            var otherInner = boss.shields.some(function (o) { return o.alive && o.inner; });
-            var cands = SHIELD_SLOTS.filter(function (sl) {
-              if (occupied.indexOf(sl.x + "," + sl.y) >= 0) return false;
-              if (sl.inner && otherInner) return false;
-              return true;
-            });
-            if (!cands.length) return;
-            var sl = cands[Math.floor(Math.random() * cands.length)];
-            sh.side = sl.side; sh.x = sl.x; sh.y = sl.y; sh.inner = sl.inner;
+            var anyInner = boss.shields.some(function (o) { return o.alive && o.inner; });
+            var spot = randomShieldSpot(!anyInner, sh);
+            if (!spot) { bossTimer(attemptRespawn, 900); return; }
+            sh.gx = spot.gx; sh.gy = spot.gy;
+            syncShieldDerived(sh);
             sh.cracked = false; sh.alive = true;
             createShieldEl(sh);
-            say(L("护罩又补上了！打裸露的那边！", "Shield's back! Slap the exposed side!"), false);
+            say(L("护罩又补上了！打没被盖住的格子！", "Shield's back! Slap an uncovered cell!"), false);
           }, 3400 + Math.random() * 1800);
         }
+        /* shields slide one cell at a time between inner/outer cells */
         setInterval(function () {
-          if (!state.inGame || !isBoss() || boss.phase !== 2 || boss.locked || boss.finished) return;
-          if (buffActive("ice") || buffActive("garlic")) return;
+          if (!state.inGame || drawerOpen) return;
+          if (isBoss() && (boss.locked || boss.finished)) return;
+          if (isBoss() && (buffActive("ice") || buffActive("garlic"))) return;
           var alive = boss.shields.filter(function (sh) { return sh.alive; });
           if (!alive.length) return;
-          var innerSh = alive.filter(function (sh) { return sh.inner; })[0];
-          if (innerSh && Math.random() < 0.45) {
-            var target = SHIELD_SLOTS.filter(function (sl) {
-              return sl.inner && sl.side !== innerSh.side;
-            })[0];
-            innerSh.side = target.side; innerSh.x = target.x; innerSh.y = target.y;
-            if (innerSh.el) { innerSh.el.style.left = target.x + "%"; innerSh.el.style.top = target.y + "%"; }
-            say(L("护罩换位了！打裸露的那边！", "Shield swapped sides! Slap the exposed side!"), false);
-          } else {
-            var outers = alive.filter(function (sh) { return !sh.inner; });
-            if (!outers.length) return;
-            var sh = outers[Math.floor(Math.random() * outers.length)];
-            var occupied = alive.map(function (o) { return o.x + "," + o.y; });
-            var free = SHIELD_SLOTS.filter(function (sl) {
-              return !sl.inner && occupied.indexOf(sl.x + "," + sl.y) < 0;
-            });
-            if (!free.length) return;
-            var sl2 = free[Math.floor(Math.random() * free.length)];
-            sh.side = sl2.side; sh.x = sl2.x; sh.y = sl2.y;
-            if (sh.el) { sh.el.style.left = sl2.x + "%"; sh.el.style.top = sl2.y + "%"; }
-          }
-        }, 7000);
+          alive.forEach(function (sh) {
+            if (Math.random() >= 0.55) return;
+            var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+              .sort(function () { return Math.random() - 0.5; });
+            for (var i = 0; i < dirs.length; i++) {
+              var nx = sh.gx + dirs[i][0], ny = sh.gy + dirs[i][1];
+              if (nx < 0 || nx > 3 || ny < 0 || ny > 3) continue;
+              if (!shieldSpotFree(nx, ny, sh)) continue;
+              sh.gx = nx; sh.gy = ny;
+              syncShieldDerived(sh);
+              placeShieldEl(sh);
+              break;
+            }
+          });
+        }, 3000);
 
         /* ----- phase 3: wave ----- */
         setInterval(function () {
@@ -3944,7 +4352,9 @@
         });
 
         /* ----- boss hit resolution ----- */
-        function bossHit(p, side, w, channel) {
+        function bossHit(p, side, w, channel, aim) {
+          aim = aim || defaultAim(side);
+          var cell = aim.cell;
           if (boss.locked || boss.finished) return;
           var now = performance.now();
           boss.attacks += 1;
@@ -3975,30 +4385,29 @@
             }
             playHit(w.sound, 30);
             clangSound();
-            spawnDamageNumber(0, side, 30, false, true);
+            spawnDamageNumber(0, side, 30, false, true, cell, aim);
             say(L("被弹飞了！红色叹号时要停手——连击清零，怒气 -15！", "Bounced off! Red ! means stop — combo reset, rage -15!"), true);
             renderStats(true);
             return;
           }
 
-          /* magnet: reroute to the side with no shield and no obstacle */
+          /* magnet: reroute to the nearest safe high-damage cell
+             (no shield / obstacle / afterimage; weak point if free) */
           if (buffActive("magnet")) {
-            var otherSide = side === "left" ? "right" : "left";
-            var cloneBad = function (sd) {
-              return attr.cloneUntil > now && attr.cloneSide === sd;
-            };
-            var sideBad = obstacleOnSide(side) || shieldCovering(side) || cloneBad(side);
-            var otherBad = obstacleOnSide(otherSide) || shieldCovering(otherSide) || cloneBad(otherSide);
-            if (sideBad && !otherBad) {
-              side = otherSide;
+            var aimed = magnetAim(aim, tierOf(p));
+            if (aimed !== aim) {
+              aim = aimed;
+              cell = aim.cell;
+              if (cell.c !== 2) side = cell.c < 2 ? "left" : "right";
               if (state.handMode === "single") state.singleSide = side;
-              spawnFx(40, 0, L("🧲 改道！", "🧲 Rerouted!"), side);
+              flashGridCell(cell, aim);
+              spawnFx(40, 0, L("🧲 改道！", "🧲 Rerouted!"), side, cell, aim);
               tone("sine", 520, 1040, 0.16, 0.18);
             }
           }
 
-          /* obstacle: slap the cactus, lose combo and rage */
-          var obstacle = obstacleOnSide(side);
+          /* obstacle: slap the cactus cell, lose combo and rage */
+          var obstacle = obstacleAtCell(cell);
           if (obstacle) {
             clearCombo();
             addRage(-25);
@@ -4025,31 +4434,31 @@
             }
             playHit(w.sound, 26);
             noise(0.18, "bandpass", 1800, 500, 0.55, 1.4);
-            spawnFx(46, 0, L("扎手！！", "OUCH!!"), side);
-            spawnDamageNumber(0, side, 46, false, true);
+            spawnFx(46, 0, L("扎手！！", "OUCH!!"), side, cell, aim);
+            spawnDamageNumber(0, side, 46, false, true, cell, aim);
             say(isEn() ? obstacle.kind.lineEn : obstacle.kind.line, true);
             renderStats(true);
             return;
           }
 
           var tier = tierOf(p);
-          var covering = shieldCovering(side);
+          var covering = shieldAtCell(cell);
 
           /* shield: light tap fully blocked */
           if (covering && tier === "light") {
             state.lastHitAt = now;
-            playHitVisual(16, side, w, 0, L("格挡！", "BLOCKED!"), { dmg: 0, blocked: true });
+            playHitVisual(16, side, w, 0, L("格挡！", "BLOCKED!"), { dmg: 0, blocked: true, cell: cell, aim: aim });
             if (covering.el) {
               covering.el.classList.remove("shake"); void covering.el.offsetWidth;
               covering.el.classList.add("shake");
             }
             clangSound();
-            say(L("护罩格挡！轻拍打不穿——绕开它，或蓄满破盾！", "Shield blocked it! Light taps won't break through — go around, or full-charge!"), true);
+            say(L("护罩格挡！轻拍打不穿——打没被盖住的格子，或蓄满破盾！", "Shield blocked it! Light taps won't break through — slap an uncovered cell, or full-charge!"), true);
             renderStats(false);
             return;
           }
 
-          var gate = attrGate(p, side, w);
+          var gate = attrGate(p, side, w, cell, aim);
           if (gate.blocked) return;
           touchCombo(now);
           boss.maxCombo = Math.max(boss.maxCombo, state.combo);
@@ -4104,6 +4513,19 @@
             if (!special) special = pickFresh(specialLines("crit"));
             setTimeout(function () { tone("sine", 1175, 1760, 0.2, 0.22); }, 90);
           }
+          /* continuous falloff: center weak point 200% + forced
+             crit, butt edge 100%, wall edge down to 35% shockwave */
+          var weak = aim.weak, wall = aim.wall;
+          dmg *= aim.mul;
+          if (weak && buffActive("iodine")) dmg *= 1.5;
+          if (weak && !critHit) {
+            critHit = true;
+            boss.crits += 1;
+          }
+          if (weak && !word) word = weakWord();
+          if (wall && !word) word = wallWord();
+          if (weak && !special) special = weakLine();
+          if (wall && !special && Math.random() < 0.55) special = wallLine();
           /* combo effects */
           if (buffActive("chili") && buffActive("candy")) dmg *= 1.3;
           if (critHit && buffActive("iodine") && w.id === "belt") addRage(10);
@@ -4134,7 +4556,7 @@
           boss.score += points;
           attrSteal(side);
           state.best = Math.max(state.best, boss.score);
-          playHitVisual(p, side, w, points, word, { dmg: dmg, crit: critHit });
+          playHitVisual(p, side, w, points, word, { dmg: dmg, crit: critHit, cell: cell, aim: aim });
           attrPostHit(gate, rawDmg, side);
 
           if (boss.phase === 3) {
@@ -4204,7 +4626,7 @@
           if (boss.rage >= 100 && before < 100 && !rageWasFull) {
             rageWasFull = true;
             tone("sine", 880, 1568, 0.28, 0.24);
-            spawnFx(100, 0, L("怒气满了！！", "RAGE FULL!!"), "right");
+            spawnFx(100, 0, L("怒气满了！！", "RAGE FULL!!"), "right", { c: 2, r: 2 });
           }
           if (boss.rage < 100) rageWasFull = false;
           updateRageUI();
@@ -4233,7 +4655,7 @@
             ], { duration: 320, easing: "ease-out" });
           }
           if (state.mode === "3d" && s3()) s3().swing(w.id, 24, 220, side);
-          spawnFx(18, 0, L("挥空！冷却中…", "Whiff! Cooling down…"), side);
+          spawnFx(18, 0, L("挥空！冷却中…", "Whiff! Cooling down…"), side, defaultCell(side));
         }
         /* ----- buff bar ----- */
         function buildBuffBar() {
@@ -4381,12 +4803,21 @@
           }
           return kind.icon;
         }
-        function obstacleOnSide(side) {
-          var found = null;
+        function obstacleCellFree(c, r, except) {
+          if (c === 2 && r === 2) return false; /* never camp the weak point */
+          if (shieldAtCell({ c: c, r: r })) return false;
+          if (cloneCoversCell({ c: c, r: r })) return false;
+          var ok = true;
           boss.obstacles.forEach(function (o) {
-            if (o.side === side && o.state === "active") found = o;
+            if (o !== except && o.c === c && o.r === r) ok = false;
           });
-          return found;
+          return ok;
+        }
+        function placeObstacleEl(o) {
+          if (!o.el) return;
+          var ctr = cellCenterPct(o);
+          o.el.style.left = ctr.x + "%";
+          o.el.style.top = ctr.y + "%";
         }
         function clearObstacles() {
           boss.obstacles.forEach(function (o) { if (o.el) o.el.remove(); });
@@ -4397,18 +4828,23 @@
           boss.nextObstacleAt = from + base + Math.random() * 2600;
         }
         function spawnObstacle(now) {
-          var occupied = boss.obstacles.map(function (o) { return o.side; });
-          var sides = ["left", "right"].filter(function (s) { return occupied.indexOf(s) < 0; });
-          if (!sides.length) return;
-          var side = sides[Math.floor(Math.random() * sides.length)];
-          var durCap = 4000;
-          if (boss.phase === 2) {
-            var covering = shieldCovering("left") ? "left" : shieldCovering("right") ? "right" : null;
-            if (covering && Math.random() < 0.65) side = covering;
-            else if (covering && side !== covering) durCap = 2200;
+          /* one grid cell: mostly the inner ring (threatens the 100%
+             zone), sometimes the outer wall ring; never the center */
+          var innerCells = [], outerCells = [];
+          for (var r = 0; r < GRID_N; r++) {
+            for (var c = 0; c < GRID_N; c++) {
+              if (!obstacleCellFree(c, r, null)) continue;
+              if (chebDist(c, r) === 1) innerCells.push({ c: c, r: r });
+              else if (chebDist(c, r) === 2) outerCells.push({ c: c, r: r });
+            }
           }
+          var pool = (innerCells.length && Math.random() < 0.78) ? innerCells
+            : outerCells.length ? outerCells : innerCells;
+          if (!pool.length) return;
+          var cell = pool[Math.floor(Math.random() * pool.length)];
+          var durCap = 4000;
           if (boss.obstacles.length >= 1) {
-            /* phase 3 second obstacle: both sides blocked at most ~1.4s */
+            /* phase 3 second obstacle: overlap stays brief */
             var other = boss.obstacles[0];
             durCap = Math.min(durCap, Math.max(700, other.until - now - 400));
             if (other.until - now > 1800) durCap = 1400;
@@ -4416,16 +4852,18 @@
           var kind = pick(OBSTACLE_KINDS);
           var el = document.createElement("div");
           el.className = "obstacle warn";
-          el.style.left = side === "left" ? "23%" : "77%";
-          el.style.top = "54%";
           el.innerHTML = '<span class="ob-icon">' + obstacleIconHtml(kind) + '</span>' +
             '<span class="ob-name">' + (isEn() ? kind.nameEn : kind.name) + '</span>';
           $("hazardLayer").appendChild(el);
-          boss.obstacles.push({
-            side: side, kind: kind, state: "warn", el: el,
+          var ob = {
+            c: cell.c, r: cell.r, side: cell.c < 2 ? "left" : "right",
+            kind: kind, state: "warn", el: el,
             warnUntil: now + 400,
-            until: now + 400 + Math.min(durCap, 2500 + Math.random() * 1500)
-          });
+            until: now + 400 + Math.min(durCap, 2500 + Math.random() * 1500),
+            nextMoveAt: now + 400 + 1000 + Math.random() * 500
+          };
+          placeObstacleEl(ob);
+          boss.obstacles.push(ob);
           tone("square", 740, 740, 0.07, 0.1);
         }
         function removeObstacle(o) {
@@ -4456,8 +4894,8 @@
               boss.dotAccum = 0;
               boss.score += 72;
               var dotSide = Math.random() < 0.5 ? "left" : "right";
-              spawnFx(30, 8, label || L("叮！", "Sting!"), dotSide);
-              spawnDamageNumber(8, dotSide, 26, false, false);
+              spawnFx(30, 8, label || L("叮！", "Sting!"), dotSide, defaultCell(dotSide));
+              spawnDamageNumber(8, dotSide, 26, false, false, defaultCell(dotSide));
               renderStats(false);
             }
             return;
@@ -4468,8 +4906,8 @@
             boss.score += 72;
             state.best = Math.max(state.best, boss.score);
             var dotSide = Math.random() < 0.5 ? "left" : "right";
-              spawnFx(30, 8, label || L("叮！", "Sting!"), dotSide);
-              spawnDamageNumber(8, dotSide, 26, false, false);
+              spawnFx(30, 8, label || L("叮！", "Sting!"), dotSide, defaultCell(dotSide));
+              spawnDamageNumber(8, dotSide, 26, false, false, defaultCell(dotSide));
             butt.classList.remove("jiggle"); void butt.getBoundingClientRect(); butt.classList.add("jiggle");
             renderStats(false);
           }
@@ -4503,7 +4941,7 @@
           var points = 250 * 9;
           boss.score += points;
           state.best = Math.max(state.best, boss.score);
-          playHitVisual(100, "right", w, points, L("怒气爆发！！", "RAGE BURST!!"), { dmg: 250, crit: true });
+          playHitVisual(100, "right", w, points, L("怒气爆发！！", "RAGE BURST!!"), { dmg: 250, crit: true, cell: { c: 2, r: 2 }, aim: centerAim() });
           tone("sine", 160, 40, 0.55, 0.9);
           noise(0.4, "lowpass", 900, 120, 0.8, 0.7);
           say(L("这一下是替所有人打的！", "This one's for everybody!"), true);
@@ -4591,6 +5029,20 @@
               removeObstacle(o);
               changed = true;
               if (!boss.obstacles.length) scheduleNextObstacle(now);
+            } else if (o.state === "active" && now >= o.nextMoveAt) {
+              /* hazards hop to an adjacent cell now and then */
+              o.nextMoveAt = now + 1000 + Math.random() * 600;
+              var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+                .sort(function () { return Math.random() - 0.5; });
+              for (var di = 0; di < dirs.length; di++) {
+                var nc = o.c + dirs[di][0], nr = o.r + dirs[di][1];
+                if (nc < 0 || nc > 4 || nr < 0 || nr > 4) continue;
+                if (!obstacleCellFree(nc, nr, o)) continue;
+                o.c = nc; o.r = nr;
+                o.side = nc < 2 ? "left" : "right";
+                placeObstacleEl(o);
+                break;
+              }
             }
           });
           var maxObstacles = boss.phase === 3 ? 2 : 1;
@@ -4685,8 +5137,8 @@
           setText("note3d", "还有一个不太好看的3D版本。", "There's also a not-very-pretty 3D version.");
           setText("coverBigline", "可以装饰屁股和选择道具！", "Dress up the butt & pick your weapon!");
           $("coverInfo").innerHTML = isEn()
-            ? "How to play: tap the ball at bottom-right to pick weapons, pants and butts — one hand or two. Hold to charge, release to slap. \u201cStart Slapping\u201d is free-form (pick any of 8 butts, powers included); \u201cBoss Fight\u201d reveals a random butt, you bring exactly 2 weapons and 2 buff items (2 uses each), then fight through 3 phases.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
-            : "玩法：点右下角小球选道具、换裤子、换屁股，单手双手都能打；按住蓄力、松手就扇。「开始抽」是自由解气（8 款屁股任选，属性生效），「Boss讨伐」先揭晓随机屁股、只能携带 2 件武器和 2 件增益（每件用 2 次），再过三阶段。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
+            ? "How to play: tap the ball at bottom-right to pick weapons, pants and butts — one hand or two. Aim anywhere on the stage: damage falls off smoothly with distance from the butt's center — dead center is the weak point (200%, always crit), near center ~150%, the butt's edge 100%, and the far wall only 35% shockwave. A 5x5 grid governs occupancy: shields cover 2x2 cells and slide around, hazards occupy 1 cell. \u201cStart Slapping\u201d is free-form (pick any of 8 butts, powers included); \u201cBoss Fight\u201d reveals a random butt, you bring exactly 2 weapons and 2 buff items (2 uses each), then fight through 3 phases.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
+            : "玩法：点右下角小球选道具、换裤子、换屁股，单手双手都能打。舞台上点哪打哪，按住蓄力、松手就扇；伤害按离屁股中心的距离连续衰减：正中心是弱点（200% 必暴击），近中心约 150%，屁股边缘 100%，墙边只有 35% 震荡。舞台另有 5×5 格子管占位：护罩占 2×2 格还会挪动，障碍物占 1 格。「开始抽」是自由解气（8 款屁股任选，属性生效），「Boss讨伐」先揭晓随机屁股、只能携带 2 件武器和 2 件增益（每件用 2 次），再过三阶段。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
           document.querySelectorAll(".brand-label").forEach(function (el) {
             el.textContent = L("坏蛋牌", "BAD GUY");
             el.setAttribute("font-size", isEn() ? "9" : "15");
@@ -4699,6 +5151,7 @@
           setText("counterLabel", "屁股绷紧了——停手！！", "Cheeks clenched — STOP!!");
           setText("vulnLabel", "破绽！下一击伤害 ×2", "Opening! Next hit ×2 damage");
           setText("killNow", "就是现在！！！", "NOW!!!");
+          setText("gridWeakLabel", "弱点 ×2", "WEAK ×2");
           setText("powerLightLabel", "轻拍", "Tap");
           setText("powerMidLabel", "使劲", "Hard");
           setText("powerHeavyLabel", "爆表", "MAX");
@@ -4761,7 +5214,7 @@
           setAria("enemyBar", "讨厌的人信息", "Info about that person");
           setAria("avatarFrame", "点击更换头像", "Tap to change avatar");
           setAria("enemyName", "他的名字", "His name");
-          setAria("stage", "主舞台：按住蓄力，松手抽打屁股", "Main stage: hold to charge, release to slap the butt");
+          setAria("stage", "主舞台：点哪打哪，越靠正中心伤害越高，正中心是弱点，按住蓄力松手抽打", "Main stage: tap where you slap, closer to center deals more damage, dead center is the weak point, hold to charge and release");
           setAria("fab", "打开道具和裤子菜单", "Open weapons and pants menu");
           setAria("drawer", "道具和裤子菜单", "Weapons and pants menu");
           setAria("handToggle", "单手打还是双手打", "One hand or two hands");
@@ -4797,7 +5250,7 @@
           if ($("phaseBanner").classList.contains("on")) {
             var banners = {
               1: [L("第一阶段——你能奈我何？", "Phase 1 — That All You Got?"), L("嘴硬期 · 小心屁股反击：冒出红色叹号立刻停手，熬过去就有破绽！", "All Talk · Beware the counter: red ! means stop, survive it for an opening!")],
-              2: [L("第二阶段——咱们可以谈谈！", "Phase 2 — Let's Talk!"), L("动摇期 · 护罩护住一侧：绕开打裸露边，或蓄满力击碎护罩打暴击！", "Let's Negotiate · Shields cover one side: slap the exposed cheek, or full-charge to shatter them!")],
+              2: [L("第二阶段——咱们可以谈谈！", "Phase 2 — Let's Talk!"), L("动摇期 · 护罩占 2×2 格还会挪动：打没被盖住的格子，或蓄满力击碎护罩！", "Let's Negotiate · Shields cover 2x2 cells and slide around: slap uncovered cells, or full-charge to shatter them!")],
               3: [L("第三阶段——最后的倔强", "Phase 3 — The Last Stand"), L("强撑期 · 气势像心电图一样波动，抓住低谷一击击破！打不破也会压低波动上限。", "Last Cheeks Standing · His guts swing like a heartbeat — strike at the dip! Every hit lowers the ceiling.")]
             };
             $("pbTitle").textContent = banners[boss.phase][0];
