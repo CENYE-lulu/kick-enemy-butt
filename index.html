@@ -429,31 +429,35 @@
       .power-row { display: flex; gap: 8px; }
       .power-row .power-track { flex: 1; }
       .power-fill.fill-left { background: linear-gradient(270deg, #58c472 0%, #ffd23f 55%, #ff8a00 80%, #e33f2e 100%); margin-left: auto; }
-      .charge-btns { display: flex; gap: 8px; }
-      .charge-btns .charge-btn { flex: 1; }
       .charge-zone:not(.double) .only-double { display: none !important; }
       .charge-zone.double .only-single { display: none !important; }
-      .charge-btn { height: 68px; }
-      .charge-zone.double .charge-btn { font-size: clamp(1.15rem, 5vw, 1.5rem); padding: 6px 8px 8px; }
-      .charge-btn.btn-left { background: linear-gradient(180deg, #ffb52e, #ff8a00); }
-      .charge-btn.btn-right { background: linear-gradient(180deg, #ff6b4a, #e33f2e); }
-      .charge-btn small { display: block; font-family: "Noto Sans SC", sans-serif; font-size: .68rem; font-weight: 900; opacity: .92; }
+      /* charge status line above the power bar: fun tier copy, not a button */
+      .charge-status {
+        height: 26px; display: flex; align-items: center; justify-content: center; text-align: center;
+        font-family: "ZCOOL KuaiLe", sans-serif; font-size: 1.02rem; line-height: 1.15; color: #9a6a3f;
+        white-space: nowrap; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none;
+      }
+      .charge-status.t1 { color: #d97706; }
+      .charge-status.t2 { color: #ea580c; font-size: 1.1rem; }
+      .charge-status.t3 { color: #e33f2e; font-size: 1.18rem; }
+      .charge-status.full { color: #b45309; font-size: 1.24rem; animation: fullPulse .22s ease-in-out infinite alternate; }
       .power-track {
         height: 22px; border: 3px solid #3a2418; border-radius: 999px; background: #fffdf4;
         overflow: hidden; box-shadow: 0 3px 0 rgba(58,36,24,.85); position: relative;
       }
       .power-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #58c472 0%, #ffd23f 55%, #ff8a00 80%, #e33f2e 100%); }
       .power-labels { display: flex; justify-content: space-between; font-size: .7rem; font-weight: 900; color: #7a4a21; padding: 2px 5px 0; }
-      .charge-btn {
-        width: 100%; margin-top: 5px; border: 4px solid #3a2418; border-radius: 20px;
-        background: linear-gradient(180deg, #ff6b4a, #e33f2e); color: #fff;
-        font-family: "ZCOOL KuaiLe", sans-serif; font-size: clamp(1.45rem, 6vw, 1.9rem);
-        padding: 11px 10px 13px; box-shadow: 0 6px 0 rgba(58,36,24,.9);
-        text-shadow: 0 2px 0 rgba(58,36,24,.35); touch-action: none; user-select: none; -webkit-user-select: none;
+      .power-labels span { transition: color .12s ease, transform .12s ease; }
+      .power-labels span.on { color: #e33f2e; transform: scale(1.2); }
+      #powerHeavyLabel.on { color: #b45309; }
+      /* instruction strip where the big red button used to be: read-only */
+      .charge-hint {
+        margin-top: 5px; border: 3px solid #3a2418; border-radius: 14px; background: #fff6df; color: #7a4a21;
+        font-size: .82rem; font-weight: 700; line-height: 1.35; text-align: center; padding: 7px 12px;
+        box-shadow: 0 3px 0 rgba(58,36,24,.55); pointer-events: none; user-select: none; -webkit-user-select: none;
       }
-      .charge-btn:active, .charge-btn.charging { transform: translateY(4px); box-shadow: 0 2px 0 rgba(58,36,24,.9); }
-      .charge-btn.full { background: linear-gradient(180deg, #ffd23f, #ff8a00); color: #7a2b00; animation: fullPulse .22s ease-in-out infinite alternate; }
-      @keyframes fullPulse { from { transform: translateY(4px) scale(1); } to { transform: translateY(4px) scale(1.025) rotate(-.5deg); } }
+      .charge-hint b { color: #e33f2e; font-weight: 900; }
+      @keyframes fullPulse { from { transform: scale(1); } to { transform: scale(1.045) rotate(-.5deg); } }
 
       /* ================= FLOATING BALL + DRAWER ================= */
       .fab {
@@ -864,12 +868,12 @@
         border-bottom:3px solid rgba(255,255,255,.85);
       }
       .cd-half.left { left:0; } .cd-half.right { right:0; }
-      .charge-btn { position:relative; overflow:hidden; }
-      .charge-btn::after {
+      .power-track::after {
         content:""; position:absolute; left:0; top:0; bottom:0; width:var(--cdw,0%); pointer-events:none;
         background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.12));
         border-right:3px solid rgba(255,255,255,.9);
       }
+      .power-track.cd-left::after { left:auto; right:0; border-right:0; border-left:3px solid rgba(255,255,255,.9); }
       .weapon-stage.iodine-tint { filter:drop-shadow(0 6px 4px rgba(58,36,24,.35)) sepia(1) saturate(2.6) hue-rotate(-18deg) brightness(.82); }
       .boss-stats div.wide { grid-column:1 / -1; }
       .boss-stats .v.combo-list { font-family:inherit; font-size:.92rem; font-weight:900; line-height:1.5; }
@@ -900,7 +904,7 @@
       .tb-lang { height: 44px; padding: 0 9px; }
       html[lang="en"] body { font-family: "Fredoka", "Noto Sans SC", system-ui, sans-serif; }
       html[lang="en"] .cover-title, html[lang="en"] .start-btn, html[lang="en"] .boss-btn,
-      html[lang="en"] .cover-bigline, html[lang="en"] .bubble, html[lang="en"] .charge-btn,
+      html[lang="en"] .cover-bigline, html[lang="en"] .bubble, html[lang="en"] .charge-status,
       html[lang="en"] .boss-card h2, html[lang="en"] .boss-btns button, html[lang="en"] .kill-now,
       html[lang="en"] .fx-word, html[lang="en"] .fx-score, html[lang="en"] .badge .v,
       html[lang="en"] .mode-toggle .mode-now, html[lang="en"] .phase-banner .pb-title,
@@ -923,9 +927,11 @@
       html[lang="en"] .stat-line { font-size: .74rem; gap: 10px; }
       html[lang="en"] .combo-grace .cg-lbl { font-size: .58rem; }
       html[lang="en"] .stage-hint { font-size: .68rem; white-space: normal; text-align: center; width: max-content; max-width: 92%; line-height: 1.3; }
-      html[lang="en"] .charge-btn { font-size: clamp(1.15rem, 5.2vw, 1.55rem); }
-      html[lang="en"] .charge-zone.double .charge-btn { font-size: clamp(.98rem, 4.4vw, 1.25rem); }
-      html[lang="en"] .charge-btn small { font-size: .62rem; font-family: "Fredoka", sans-serif; }
+      html[lang="en"] .charge-status { font-size: .92rem; }
+      html[lang="en"] .charge-status.t2 { font-size: .98rem; }
+      html[lang="en"] .charge-status.t3 { font-size: 1.04rem; }
+      html[lang="en"] .charge-status.full { font-size: 1.08rem; }
+      html[lang="en"] .charge-hint { font-size: .74rem; }
       html[lang="en"] .fab .fab-name { font-size: .56rem; }
       html[lang="en"] .fab .fab-badge { font-size: .56rem; }
       html[lang="en"] .tool-btn .tname { font-size: .76rem; line-height: 1.12; }
@@ -1155,7 +1161,7 @@
         .clone-el.on, .king-shield { animation: none !important; }
       }
       @media (prefers-reduced-motion: reduce) {
-        #legL, #legR, .cover-leg-l, .cover-leg-r, .charge-btn.full, .start-btn, .fab,
+        #legL, #legR, .cover-leg-l, .cover-leg-r, .charge-status.full, .start-btn, .fab,
         .avatar-frame.dizzy-on .dizzy { animation: none !important; }
         #buttGroup.jiggle { animation-duration: .01s; }
         .avatar-frame.shake, .badge.pop, .bubble.pop { animation: none; }
@@ -1305,7 +1311,7 @@
 
       <p class="cover-bigline" id="coverBigline">可以装饰屁股和选择道具！</p>
       <p class="cover-info" id="coverInfo">
-        玩法：点右下角小球选道具、换裤子，单手双手都能打；按住蓄力、松手就扇。「开始抽」是自由解气，「Boss讨伐」要过三阶段：躲反击、破护罩、抓波动低谷。<br/>
+        玩法：点右下角小球选道具、换裤子，单手双手都能打；直接按住墙面蓄力、松手就扇。「开始抽」是自由解气，「Boss讨伐」要过三阶段：躲反击、破护罩、抓波动低谷。<br/>
         免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。
       </p>
       <div class="cover-toast" id="coverToast" role="status"></div>
@@ -1555,16 +1561,13 @@
       <section class="buff-bar" id="buffBar" aria-label="增益道具栏"></section>
 
       <section class="charge-zone" id="chargeZone">
+        <div class="charge-status" id="chargeStatus" aria-hidden="true">屁股卡在墙里瑟瑟发抖…</div>
         <div class="power-row" aria-hidden="true">
-          <div class="power-track only-double"><div class="power-fill fill-left" id="powerFillL"></div></div>
-          <div class="power-track"><div class="power-fill" id="powerFill"></div></div>
+          <div class="power-track cd-left only-double" id="powerTrackL"><div class="power-fill fill-left" id="powerFillL"></div></div>
+          <div class="power-track" id="powerTrack"><div class="power-fill" id="powerFill"></div></div>
         </div>
         <div class="power-labels"><span id="powerLightLabel">轻拍</span><span id="powerMidLabel">使劲</span><span id="powerHeavyLabel">爆表</span></div>
-        <div class="charge-btns">
-          <button type="button" class="charge-btn btn-left only-double" id="chargeBtnL">左手蓄力<small>按住左半边 · 松手扇</small></button>
-          <button type="button" class="charge-btn only-single" id="chargeBtn">按住蓄力，松手抽！<small>按左半边打左 · 按右半边打右</small></button>
-          <button type="button" class="charge-btn btn-right only-double" id="chargeBtnR">右手蓄力<small>按住右半边 · 松手扇</small></button>
-        </div>
+        <div class="charge-hint" id="chargeHint"><b>按住墙面蓄力，松手抽！</b>点哪打哪，越靠中心越疼</div>
       </section>
 
       <!-- floating ball -->
@@ -2801,6 +2804,9 @@
             tag.classList.toggle("on", !!label);
           });
           $("chargeZone").classList.toggle("double", dbl);
+          $("chargeHint").innerHTML = dbl
+            ? L("<b>左手按左半边、右手按右半边，松手双抽！</b>越靠中心越疼", "<b>Left hand on the left half, right hand on the right — release to double-slap!</b> Closer to center hurts more")
+            : L("<b>按住墙面蓄力，松手抽！</b>点哪打哪，越靠中心越疼", "<b>Hold right on the wall to charge, release to slap!</b> Aim anywhere — closer to center hurts more");
           $("stageHint").textContent = isBoss() ? bossHintText()
             : dbl ? L("双手各瞄各的 · 越靠正中心伤害越高，中心×2！", "Each hand aims its own spot · closer to center = more damage, dead center x2!") : L("点哪打哪 · 越靠正中心伤害越高，中心×2！", "Tap where you slap · closer to center = more damage, dead center x2!");
           if (s3()) s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, state.singleSide);
@@ -2877,6 +2883,7 @@
           $("handDoubleBtn").setAttribute("aria-pressed", mode === "double" ? "true" : "false");
           drawer.classList.toggle("double", mode === "double");
           syncWeaponsUI();
+          setPowerUI();
           checkCombos();
           say(mode === "double"
             ? L("双手开打！左半屏归左手，右半屏归右手！", "Two hands! Left half is yours, right half is yours too!")
@@ -3352,7 +3359,7 @@
         var swingUntil = { left: 0, right: 0 };
         function mkChannel(name) {
           return { name: name, active: false, pointerId: null, start: 0, power: 0, lastTick: 0,
-                   fullDinged: false, side: name === "left" ? "left" : "right", label: "",
+                   fullDinged: false, side: name === "left" ? "left" : "right",
                    cell: null, point: null, fromStage: false };
         }
         var channels = { single: mkChannel("single"), left: mkChannel("left"), right: mkChannel("right") };
@@ -3360,39 +3367,45 @@
         function anyCharging() {
           return channels.single.active || channels.left.active || channels.right.active;
         }
-        function channelBtn(ch) {
-          return $(ch.name === "single" ? "chargeBtn" : ch.name === "left" ? "chargeBtnL" : "chargeBtnR");
-        }
+        var statusKey = "";
         function sidePower(side) {
           if (state.handMode === "double") return channels[side].active ? channels[side].power : 0;
           return (channels.single.active && channels.single.side === side) ? channels.single.power : 0;
         }
-        function setBtnLabel(ch, main, sub) {
-          var key = main + "|" + (sub || "");
-          if (ch.label === key) return;
-          ch.label = key;
-          channelBtn(ch).innerHTML = sub ? main + "<small>" + sub + "</small>" : main;
+        /* fun tier copy lives on the status line above the power bar */
+        function chargeTierText(ch) {
+          var dbl = state.handMode === "double";
+          var who = ch.name === "left" ? L("左手", "Left hand") : ch.name === "right" ? L("右手", "Right hand")
+            : (ch.side === "left" ? L("左边", "Left side") : L("右边", "Right side"));
+          if (ch.power >= 100) return who + (dbl ? L("满了！松手！", " MAX! Release!") : L("满蓄力！松手扇爆它！", " MAX! Release to destroy!"));
+          if (ch.power > 66) return who + (dbl ? L("快爆表！", " almost MAX!") : L("快爆表了！！", " almost MAX!!"));
+          if (ch.power > 33) return who + (dbl ? L("使劲！", ": harder!") : L("使劲！再憋一点！", ": harder! Hold it…"));
+          return who + (dbl ? L("蓄力中…", " charging…") : L("蓄力中…屁股在发抖", " charging… the butt trembles"));
         }
-        function idleBtnLabel(ch) {
-          if (ch.name === "single") setBtnLabel(ch, L("按住蓄力，松手抽！", "Hold to charge, release to slap!"), L("舞台点哪打哪 · 越靠中心伤害越高", "Tap the stage to aim · closer to center = more damage"));
-          else if (ch.name === "left") setBtnLabel(ch, L("左手蓄力", "Left hand charge"), L("舞台左半边瞄准 · 松手扇", "Aim on the left · release to slap"));
-          else setBtnLabel(ch, L("右手蓄力", "Right hand charge"), L("舞台右半边瞄准 · 松手扇", "Aim on the right · release to slap"));
+        function updateChargeStatus(pMax) {
+          var names = state.handMode === "double" ? ["left", "right"] : ["single"];
+          var parts = [];
+          names.forEach(function (n) { if (channels[n].active) parts.push(chargeTierText(channels[n])); });
+          var text = parts.length ? parts.join(" · ")
+            : L("屁股卡在墙里瑟瑟发抖…", "The butt trembles in the wall…");
+          var cls = "charge-status" + (!parts.length ? "" : pMax >= 100 ? " full" : pMax > 66 ? " t3" : pMax > 33 ? " t2" : " t1");
+          var key = cls + "|" + text;
+          if (key !== statusKey) {
+            statusKey = key;
+            var el = $("chargeStatus");
+            el.className = cls;
+            el.textContent = text;
+          }
+          $("powerLightLabel").classList.toggle("on", parts.length > 0 && pMax <= 33);
+          $("powerMidLabel").classList.toggle("on", parts.length > 0 && pMax > 33 && pMax <= 66);
+          $("powerHeavyLabel").classList.toggle("on", parts.length > 0 && pMax > 66);
         }
         function setPowerUI() {
           var pL = sidePower("left"), pR = sidePower("right");
           $("powerFillL").style.width = pL + "%";
           $("powerFill").style.width = (state.handMode === "double" ? pR
             : channels.single.active ? channels.single.power : 0) + "%";
-          ["single", "left", "right"].forEach(function (name) {
-            var ch = channels[name], btn = channelBtn(ch);
-            btn.classList.toggle("full", ch.active && ch.power >= 100);
-            if (!ch.active) { idleBtnLabel(ch); return; }
-            var who = name === "left" ? L("左手", "Left hand ") : name === "right" ? L("右手", "Right hand ") : (ch.side === "left" ? L("左边", "Left side ") : L("右边", "Right side "));
-            if (ch.power >= 100) setBtnLabel(ch, who + L("满蓄力！松手扇爆它！", "MAX! Release to destroy!"), L("爆表啦", "Off the charts!"));
-            else if (ch.power > 66) setBtnLabel(ch, who + L("蓄力中…快爆表了！", "charging… almost max!"), L("松手就扇", "Release to slap"));
-            else if (ch.power > 33) setBtnLabel(ch, who + L("蓄力中…使劲！", "charging… harder!"), L("松手就扇", "Release to slap"));
-            else setBtnLabel(ch, who + L("蓄力中…", "charging…"), L("松手就扇", "Release to slap"));
-          });
+          updateChargeStatus(Math.max(pL, pR));
           var nowMs = performance.now();
           ["left", "right"].forEach(function (side) {
             var el = $(side === "left" ? "weaponStageL" : "weaponStageR");
@@ -3485,7 +3498,6 @@
             ch.side = (side === "left" || side === "right") ? side : state.nextSide;
             state.singleSide = ch.side;
           }
-          channelBtn(ch).classList.add("charging");
           if (state.mode === "3d" && s3()) {
             s3().setWeapons(weaponForSide("left").id, weaponForSide("right").id, state.handMode, ch.side);
           }
@@ -3494,7 +3506,6 @@
         }
         function endChannel(ch) {
           ch.active = false; ch.pointerId = null; ch.power = 0; ch.cell = null; ch.point = null; ch.fromStage = false;
-          channelBtn(ch).classList.remove("charging", "full");
           setPowerUI();
         }
         function releaseCharge(name, pointerId) {
@@ -3619,10 +3630,8 @@
         }, function (e) {
           return state.handMode === "single" ? sideFromEvent(e, stage) : null;
         }, true);
-        bindHold($("chargeBtn"), function () { return "single"; },
-          function (e) { return sideFromEvent(e, $("chargeBtn")); });
-        bindHold($("chargeBtnL"), function () { return "left"; });
-        bindHold($("chargeBtnR"), function () { return "right"; });
+        /* no charge button anymore: hold right on the wall/stage.
+           Keyboard (Space / A / L) stays as an invisible fallback. */
         var KEY_CHANNEL = { Space: "single", KeyA: "left", ArrowLeft: "left", KeyL: "right", ArrowRight: "right" };
         window.addEventListener("keydown", function (e) {
           if (e.code === "Escape" && drawerOpen) { closeDrawer(); return; }
@@ -4967,15 +4976,14 @@
           var now = performance.now();
           var dt = Math.min(120, now - lastBossTick);
           lastBossTick = now;
-          /* cooldown sweep UI (buttons + stage halves) */
+          /* cooldown sweep UI (power bars + stage halves) */
           var cdSingle = Math.max(0, boss.cooldownUntil.single - now);
           var cdL = state.handMode === "double" ? Math.max(0, boss.cooldownUntil.left - now) : cdSingle;
           var cdR = state.handMode === "double" ? Math.max(0, boss.cooldownUntil.right - now) : cdSingle;
           var total = cooldownMs();
           var cdOn = isBoss() && state.inGame;
-          $("chargeBtn").style.setProperty("--cdw", (cdOn ? cdSingle / total * 100 : 0) + "%");
-          $("chargeBtnL").style.setProperty("--cdw", (cdOn ? Math.max(0, boss.cooldownUntil.left - now) / total * 100 : 0) + "%");
-          $("chargeBtnR").style.setProperty("--cdw", (cdOn ? Math.max(0, boss.cooldownUntil.right - now) / total * 100 : 0) + "%");
+          $("powerTrack").style.setProperty("--cdw", (cdOn ? (state.handMode === "double" ? Math.max(0, boss.cooldownUntil.right - now) : cdSingle) / total * 100 : 0) + "%");
+          $("powerTrackL").style.setProperty("--cdw", (cdOn ? Math.max(0, boss.cooldownUntil.left - now) / total * 100 : 0) + "%");
           $("cdHalfL").style.height = (isBoss() && state.inGame ? cdL / total * 100 : 0) + "%";
           $("cdHalfR").style.height = (isBoss() && state.inGame ? cdR / total * 100 : 0) + "%";
           if (!state.inGame || !isBoss() || boss.finished) return;
@@ -5137,8 +5145,8 @@
           setText("note3d", "还有一个不太好看的3D版本。", "There's also a not-very-pretty 3D version.");
           setText("coverBigline", "可以装饰屁股和选择道具！", "Dress up the butt & pick your weapon!");
           $("coverInfo").innerHTML = isEn()
-            ? "How to play: tap the ball at bottom-right to pick weapons, pants and butts — one hand or two. Aim anywhere on the stage: damage falls off smoothly with distance from the butt's center — dead center is the weak point (200%, always crit), near center ~150%, the butt's edge 100%, and the far wall only 35% shockwave. A 5x5 grid governs occupancy: shields cover 2x2 cells and slide around, hazards occupy 1 cell. \u201cStart Slapping\u201d is free-form (pick any of 8 butts, powers included); \u201cBoss Fight\u201d reveals a random butt, you bring exactly 2 weapons and 2 buff items (2 uses each), then fight through 3 phases.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
-            : "玩法：点右下角小球选道具、换裤子、换屁股，单手双手都能打。舞台上点哪打哪，按住蓄力、松手就扇；伤害按离屁股中心的距离连续衰减：正中心是弱点（200% 必暴击），近中心约 150%，屁股边缘 100%，墙边只有 35% 震荡。舞台另有 5×5 格子管占位：护罩占 2×2 格还会挪动，障碍物占 1 格。「开始抽」是自由解气（8 款屁股任选，属性生效），「Boss讨伐」先揭晓随机屁股、只能携带 2 件武器和 2 件增益（每件用 2 次），再过三阶段。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
+            ? "How to play: tap the ball at bottom-right to pick weapons, pants and butts — one hand or two. Hold right on the wall to charge, release to slap — aim anywhere: damage falls off smoothly with distance from the butt's center — dead center is the weak point (200%, always crit), near center ~150%, the butt's edge 100%, and the far wall only 35% shockwave. A 5x5 grid governs occupancy: shields cover 2x2 cells and slide around, hazards occupy 1 cell. \u201cStart Slapping\u201d is free-form (pick any of 8 butts, powers included); \u201cBoss Fight\u201d reveals a random butt, you bring exactly 2 weapons and 2 buff items (2 uses each), then fight through 3 phases.<br/>Disclaimer: a purely fictional cartoon stress-relief game. Your photo only shows in your browser and is never uploaded anywhere."
+            : "玩法：点右下角小球选道具、换裤子、换屁股，单手双手都能打。直接按住墙面蓄力、松手就扇，点哪打哪；伤害按离屁股中心的距离连续衰减：正中心是弱点（200% 必暴击），近中心约 150%，屁股边缘 100%，墙边只有 35% 震荡。舞台另有 5×5 格子管占位：护罩占 2×2 格还会挪动，障碍物占 1 格。「开始抽」是自由解气（8 款屁股任选，属性生效），「Boss讨伐」先揭晓随机屁股、只能携带 2 件武器和 2 件增益（每件用 2 次），再过三阶段。<br/>免责声明：纯属虚构的卡通解气小游戏；头像只在你的浏览器里显示，不会上传到任何地方。";
           document.querySelectorAll(".brand-label").forEach(function (el) {
             el.textContent = L("坏蛋牌", "BAD GUY");
             el.setAttribute("font-size", isEn() ? "9" : "15");
@@ -5240,7 +5248,7 @@
             b.querySelector(".tword").textContent = wWord(w) + " · " + w.base + L("分起", " pts+");
           });
           /* dynamic labels + stateful text */
-          ["single", "left", "right"].forEach(function (n) { channels[n].label = ""; });
+          statusKey = "";
           setPowerUI();
           syncWeaponsUI();
           syncCoverMode();
