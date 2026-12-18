@@ -974,12 +974,12 @@
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
       .butt-badge {
-        position: absolute; left: 66%; top: 33%; z-index: 11; pointer-events: none;
-        transform: translateX(-50%) rotate(-8deg);
-        width: 52px; height: 52px; border-radius: 50%;
-        background: rgba(255,253,244,.94); border: 3.5px solid #3a2418;
-        box-shadow: 0 4px 0 rgba(58,36,24,.8);
-        display: grid; place-items: center; font-size: 1.75rem; line-height: 1;
+        position: absolute; right: 10px; top: 10px; z-index: 11; pointer-events: none;
+        transform: rotate(-8deg);
+        width: 42px; height: 42px; border-radius: 50%;
+        background: rgba(255,253,244,.94); border: 3px solid #3a2418;
+        box-shadow: 0 3px 0 rgba(58,36,24,.8);
+        display: grid; place-items: center; font-size: 1.4rem; line-height: 1;
       }
       .stage[data-butt="iron"] svg.scene { filter: contrast(1.08) saturate(.82); }
       .stage[data-butt="ninja"] svg.scene { filter: brightness(.94) saturate(.9); }
@@ -1147,7 +1147,7 @@
       html[lang="en"] .butt-btn .butt-name { font-size: .86rem; }
       @media (max-width: 420px) {
         .enemy-bar { height: 146px; }
-        .butt-badge { width: 46px; height: 46px; font-size: 1.55rem; }
+        .butt-badge { width: 38px; height: 38px; font-size: 1.25rem; right: 8px; top: 8px; }
         .loadout-grid { gap: 7px; }
         .loadout-btn { padding: 7px 8px 8px; }
         .loadout-btn .lo-icon { font-size: 1.5rem; }
