@@ -3282,7 +3282,7 @@
            Displacement drives translate + volume-conserving
            scaleX/scaleY + skew: side hits stretch wide and squash flat,
            top/bottom hits do the reverse. Each cheek's surface group
-           has its own spring; the far cheek's impulse is queued ~68ms
+           has its own spring; the far cheek's impulse is queued ~82ms
            late so the wobble visibly travels across. Combo hits stack
            new impulses on the live springs instead of resetting them,
            so rapid fire gets progressively more chaotic (capped). */
@@ -3294,7 +3294,7 @@
         var cheekWaveEls = { left: $("cheekWaveL"), right: $("cheekWaveR") };
         var jellyQueue = [];
         var jellyRAF = 0, jellyLast = 0;
-        var JELLY_K = 215; /* omega ~14.7 rad/s, ~0.43s per wobble */
+        var JELLY_K = 140; /* soft jelly: omega ~11.8 rad/s, ~0.53s per wobble */
         function springStep(s, dt) {
           var sub = 2, h = dt / sub, i;
           for (i = 0; i < sub; i++) {
@@ -3307,12 +3307,12 @@
           s.vx = jellyClamp(s.vx, -430, 430); s.vy = jellyClamp(s.vy, -360, 360);
         }
         function springAlive(s) {
-          return Math.abs(s.x) > 0.04 || Math.abs(s.y) > 0.04 ||
-                 Math.abs(s.vx) > 1.2 || Math.abs(s.vy) > 1.2;
+          return Math.abs(s.x) > 0.3 || Math.abs(s.y) > 0.3 ||
+                 Math.abs(s.vx) > 6 || Math.abs(s.vy) > 6;
         }
         /* charge fear-tremble and jelly share one transform */
         function renderButtTransform() {
-          var ex = jellyClamp(0.0105 * Math.abs(jelly.x) - 0.0085 * Math.abs(jelly.y), -0.15, 0.23);
+          var ex = jellyClamp(0.0115 * Math.abs(jelly.x) - 0.0085 * Math.abs(jelly.y), -0.15, 0.25);
           if (!springAlive(jelly) && !chargePose.tx && !chargePose.ty && !chargePose.rot) {
             butt.style.transform = "";
             return;
@@ -3329,7 +3329,7 @@
           var s = cheekSprings[side], el = cheekWaveEls[side];
           if (!el) return;
           if (!springAlive(s)) { el.style.transform = ""; return; }
-          var ex = jellyClamp(0.017 * Math.abs(s.x) - 0.013 * Math.abs(s.y), -0.17, 0.26);
+          var ex = jellyClamp(0.0185 * Math.abs(s.x) - 0.013 * Math.abs(s.y), -0.17, 0.28);
           el.style.transform =
             "translate(" + (s.x * 0.5).toFixed(2) + "px," + (s.y * 0.45).toFixed(2) +
             "px) skewX(" + jellyClamp(s.x * 0.32, -7, 7).toFixed(2) + "deg) scale(" +
@@ -3382,10 +3382,10 @@
           var len = Math.sqrt(dirX * dirX + dirY * dirY) || 1;
           dirX /= len; dirY /= len;
           var pf = Math.pow(jellyClamp(p, 0, 130) / 100, 1.12);
-          var mag = (0.34 + 1.5 * pf) * (boost || 1) * 148;
+          var mag = (0.34 + 1.5 * pf) * (boost || 1) * 165;
           /* light taps: heavy damping, settles in a wobble or two;
-             max charge: soft damping, three-four full wobbles */
-          var c = 9.2 - 5.0 * Math.min(1, pf) * Math.min(1, boost || 1);
+             max charge: low damping, four-five soft wobbles over ~2s */
+          var c = 8.0 - 5.6 * Math.min(1, pf) * Math.min(1, boost || 1);
           jelly.vx += dirX * mag; jelly.vy += dirY * mag;
           jelly.c = c;
           var near = side === "left" ? "left" : "right";
@@ -3394,7 +3394,7 @@
           var ns = cheekSprings[near];
           ns.vx += dirX * mag * 0.92; ns.vy += dirY * mag * 0.92; ns.c = c;
           jellyQueue.push({
-            at: performance.now() + (weakHit ? 42 : 68),
+            at: performance.now() + (weakHit ? 52 : 82),
             side: far,
             ix: dirX * mag * (weakHit ? 0.85 : 0.58),
             iy: dirY * mag * (weakHit ? 0.85 : 0.58),
@@ -3823,7 +3823,7 @@
           if (wordEl.animate && !reduced) {
             var rot = -sg * 8;
             /* the slap word wobbles in time with the butt's jelly
-               spring (~0.43s period): overshoot, counter-tilt, settle */
+               spring (~0.53s period): overshoot, counter-tilt, settle */
             var wJit = 1.6 + p / 26;
             wordEl.animate([
               { transform: "translate(-50%,-50%) rotate(" + rot + "deg) scale(.4)", opacity: 0 },
@@ -3831,7 +3831,7 @@
               { transform: "translate(calc(-50% - 2.5px),-76%) rotate(" + (rot - wJit * 0.85) + "deg) scale(1.1)", opacity: 1, offset: 0.5 },
               { transform: "translate(calc(-50% + 1px),-92%) rotate(" + (rot + wJit * 0.4) + "deg) scale(1.04)", opacity: 1, offset: 0.74 },
               { transform: "translate(-50%,-105%) rotate(" + (rot * 0.6) + "deg) scale(1)", opacity: 0 }
-            ], { duration: 820, easing: "ease-out" });
+            ], { duration: 920, easing: "ease-out" });
             scoreEl.animate([
               { transform: "translate(-50%,-50%) scale(.6)", opacity: 0 },
               { transform: "translate(-50%,-90%) scale(1.1)", opacity: 1, offset: 0.3 },
@@ -5745,7 +5745,7 @@
         var chargeTargetL = 0, chargeTargetR = 0, chargeCurL = 0, chargeCurR = 0;
         var comp = 0, compV = 0, wob = 0, wobV = 0, kickBoost = 0, shakeAmp = 0;
         /* jelly spring-dampers mirroring the 2D stage: whole-butt x/y
-           plus one spring per cheek, far cheek fed ~68ms late */
+           plus one spring per cheek, far cheek fed ~82ms late */
         var jelly3 = { x: 0, y: 0, vx: 0, vy: 0, c: 6 };
         var cheekSpr3 = [
           { x: 0, y: 0, vx: 0, vy: 0, c: 6 },
@@ -5753,8 +5753,8 @@
         ];
         var jellyQueue3 = [];
         function springStep3(s, h) {
-          s.vx += (-215 * s.x - s.c * s.vx) * h;
-          s.vy += (-215 * s.y - s.c * s.vy) * h;
+          s.vx += (-140 * s.x - s.c * s.vx) * h;
+          s.vy += (-140 * s.y - s.c * s.vy) * h;
           s.x += s.vx * h; s.y += s.vy * h;
           s.x = Math.max(-27, Math.min(27, s.x));
           s.y = Math.max(-21, Math.min(21, s.y));
@@ -6494,8 +6494,8 @@
             var leanX = (chargeCurL - chargeCurR) / 100 * 0.09;
             /* jelly displacement -> volume-conserving scale + drift;
                screen-space y flips into three.js y-up */
-            var ex3 = Math.max(-0.15, Math.min(0.23,
-              0.0105 * Math.abs(jelly3.x) - 0.0085 * Math.abs(jelly3.y)));
+            var ex3 = Math.max(-0.15, Math.min(0.25,
+              0.0115 * Math.abs(jelly3.x) - 0.0085 * Math.abs(jelly3.y)));
             buttGroup.scale.set((1 + comp * 0.24) * (1 + ex3),
               (1 - comp * 0.16) / (1 + ex3), Math.max(0.45, 1 - comp * 0.34));
             buttGroup.position.set(tremble + leanX + wob * 0.07 + jelly3.x * 0.011,
@@ -6508,8 +6508,8 @@
                so the wobble rolls across the butt */
             [[cheekL, -1, 0], [cheekR, 1, 1]].forEach(function (ck) {
               var s = cheekSpr3[ck[2]];
-              var ex = Math.max(-0.17, Math.min(0.26,
-                0.017 * Math.abs(s.x) - 0.013 * Math.abs(s.y)));
+              var ex = Math.max(-0.17, Math.min(0.28,
+                0.0185 * Math.abs(s.x) - 0.013 * Math.abs(s.y)));
               ck[0].scale.set(1 + ex, 1.14 / (1 + ex), 0.95 * (1 + ex * 0.5));
               ck[0].position.x = ck[1] * 0.74 + s.x * 0.008;
               ck[0].position.y = -s.y * 0.007;
@@ -6649,8 +6649,8 @@
               dirX /= len; dirY /= len;
               var pf = Math.pow(Math.max(0, Math.min(130, p)) / 100, 1.12);
               var mag = (0.34 + 1.5 * pf) * (boost || 1) *
-                (0.8 + 0.2 * (squash || 1)) * 148;
-              var c = 9.2 - 5.0 * Math.min(1, pf) * Math.min(1, boost || 1);
+                (0.8 + 0.2 * (squash || 1)) * 165;
+              var c = 8.0 - 5.6 * Math.min(1, pf) * Math.min(1, boost || 1);
               jelly3.vx += dirX * mag; jelly3.vy += dirY * mag; jelly3.c = c;
               var nearIdx = side === "left" ? 0 : 1;
               var weakHit = point && Math.sqrt(dx * dx + dy * dy) <= 0.3;
@@ -6658,7 +6658,7 @@
               cheekSpr3[nearIdx].vy += dirY * mag * 0.92;
               cheekSpr3[nearIdx].c = c;
               jellyQueue3.push({
-                at: elapsed + (weakHit ? 0.042 : 0.068),
+                at: elapsed + (weakHit ? 0.052 : 0.082),
                 idx: 1 - nearIdx,
                 ix: dirX * mag * (weakHit ? 0.85 : 0.58),
                 iy: dirY * mag * (weakHit ? 0.85 : 0.58),
